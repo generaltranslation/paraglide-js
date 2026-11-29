@@ -1,4 +1,5 @@
 import { toLocale } from "./check-locale.js";
+import { locales } from "./variables.js";
 
 // qvalue grammar from https://www.rfc-editor.org/rfc/rfc9110#section-12.4.2
 const qvaluePattern = /^(?:0(?:\.\d{0,3})?|1(?:\.0{0,3})?)$/;
@@ -35,10 +36,16 @@ export function extractLocaleFromHeader(request) {
       .filter((lang) => lang.q > 0)
       .sort((a, b) => b.q - a.q);
 
+    // No locale can match more subtags than the longest configured one has.
+    // The limit keeps the lookup cheap for headers with very long tags.
+    const maxSubtags = Math.max(
+      ...locales.map((locale) => locale.split("-").length)
+    );
+
     for (const lang of languages) {
       // Drop one subtag at a time, so that `zh-Hant-TW` matches `zh-Hant`
       // before `zh` (RFC 4647 lookup)
-      const subtags = lang.tag.split("-");
+      const subtags = lang.tag.split("-", maxSubtags);
       while (subtags.length > 0) {
         const locale = toLocale(subtags.join("-"));
         if (locale) {

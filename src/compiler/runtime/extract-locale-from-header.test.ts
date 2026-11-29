@@ -1,4 +1,4 @@
-import { test, expect } from "vitest";
+import { test, expect, vi } from "vitest";
 import { createParaglide } from "../create-paraglide.js";
 import { newProject } from "@inlang/sdk";
 
@@ -157,4 +157,26 @@ test.each([
   });
 
   expect(runtime.extractLocaleFromHeader(request)).toBe(expected);
+});
+
+test("looks up a tag with many subtags only as far as a locale could match", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "zh", "zh-Hant"],
+      },
+    }),
+  });
+  const request = new Request("http://example.com", {
+    headers: { "accept-language": "zh-Hant" + "-a".repeat(5000) },
+  });
+  const lookups = vi.spyOn(String.prototype, "toLowerCase");
+
+  const locale = runtime.extractLocaleFromHeader(request);
+  const lookupCount = lookups.mock.calls.length;
+  lookups.mockRestore();
+
+  expect(locale).toBe("zh-Hant");
+  expect(lookupCount).toBeLessThan(10);
 });
