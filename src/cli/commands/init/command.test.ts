@@ -232,5 +232,20 @@ test("unreadable provider configuration requires repair before translation", () 
       baseLocale: "en",
       targetLocales: ["de"],
     })
-  ).toContain("resolve the unreadable provider configuration before running");
+  ).toContain(
+    "fix the machine translation provider configuration before running"
+  );
+});
+
+test("the next step points an unchosen provider to the BYOK docs", () => {
+  expect(
+    machineTranslateNextStep({
+      provider: "unchosen",
+      sourceFile: "messages/en.json",
+      baseLocale: "en",
+      targetLocales: ["de"],
+    })
+  ).toContain(
+    "The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok."
+  );
 });

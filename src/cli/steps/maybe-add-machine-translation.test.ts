@@ -4,13 +4,16 @@ import { Logger } from "../../services/logger/index.js";
 import * as utils from "../utils.js";
 import { maybeAddMachineTranslation } from "./maybe-add-machine-translation.js";
 
-const git = vi.hoisted(() => ({ ignored: 1, tracked: false }));
+const git = vi.hoisted(() => ({
+  ignored: 1 as number | undefined,
+  tracked: false,
+}));
 vi.mock("node:child_process", () => ({
   execFile: (
     _file: string,
     args: string[],
     _options: object,
-    callback: (error: { code: number } | null) => void
+    callback: (error: { code?: number } | null) => void
   ) => {
     const code = args[0] === "ls-files" ? (git.tracked ? 0 : 1) : git.ignored;
     callback(code === 0 ? null : { code });
@@ -368,14 +371,24 @@ test("other providers don't get GT version warnings", async () => {
 });
 
 test.each([
-  ["outside Git", 128],
-  ["already ignored", 0],
-])("%s leaves .gitignore alone", async (_, exitCode) => {
-  git.ignored = exitCode as number;
-  const result = await run({ files: { "/.gitignore": "*.local\n" } });
-  expect(result.gitignore).toBe("*.local\n");
-  expect(result.envLocal).toBe("INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n");
-});
+  ["git ignores .env.local", 0, "*.local\n", "*.local\n"],
+  ["outside Git", 128, "*.local\n", "*.local\n.env.local\n"],
+  ["without Git", undefined, "dist", "dist\n.env.local\n"],
+  [
+    "outside Git, rule already last",
+    128,
+    "dist\n/.env.local \n",
+    "dist\n/.env.local \n",
+  ],
+] as const)(
+  "%s: .gitignore rule is added unless the file is ignored",
+  async (_, exitCode, before, after) => {
+    git.ignored = exitCode;
+    const result = await run({ files: { "/.gitignore": before } });
+    expect(result.gitignore).toBe(after);
+    expect(result.envLocal).toBe("INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n");
+  }
+);
 
 test("a symlinked .gitignore is preserved with an actionable warning", async () => {
   const result = await run({
@@ -390,20 +403,31 @@ test("a symlinked .gitignore is preserved with an actionable warning", async () 
   ]);
 });
 
+const unsavable = (reason: string) => ({
+  files: {
+    [reason === "symlink" ? "/shared/.env" : "/.env.local"]: "OTHER=1\n",
+  },
+  prepare: (fs: ReturnType<typeof memfs>["fs"]) => {
+    if (reason === "symlink") fs.symlinkSync("/shared/.env", "/.env.local");
+    if (reason === "write failure") fs.mkdirSync("/.gitignore");
+  },
+});
+
+test.each(["symlink", "tracked", "write failure"])(
+  "unattended --machine-translation gt fails when %s prevents saving",
+  async (reason) => {
+    git.tracked = reason === "tracked";
+    await expect(run(unsavable(reason))).rejects.toThrow(
+      /Couldn't choose General Translation in \.env\.local/
+    );
+  }
+);
+
 test.each(["symlink", "tracked", "write failure"])(
   "%s prevents saving the provider, with a warning",
   async (reason) => {
     git.tracked = reason === "tracked";
-    const result = await run({
-      files:
-        reason === "symlink"
-          ? { "/shared/.env": "OTHER=1\n" }
-          : { "/.env.local": "OTHER=1\n" },
-      prepare: (fs) => {
-        if (reason === "symlink") fs.symlinkSync("/shared/.env", "/.env.local");
-        if (reason === "write failure") fs.mkdirSync("/.gitignore");
-      },
-    });
+    const result = await run({ interactive: true, ...unsavable(reason) });
     expect(result.provider).toBe("unchosen");
     expect(result.pkg.scripts["machine-translate"]).toBeDefined();
     expect(result.envLocal).toBe("OTHER=1\n");
@@ -480,4 +504,48 @@ test("a generated command with spaces, apostrophes and dollar signs survives a r
   expect(rerun.envLocal).toBe(initial.envLocal);
   expect(utils.prompt).not.toHaveBeenCalled();
   expect(utils.promptSelection).not.toHaveBeenCalled();
+});
+
+test("skipping the menu keeps an existing script and its agent guidance", async () => {
+  const script = "inlang machine translate --project ./project.inlang";
+  vi.mocked(utils.promptSelection).mockResolvedValueOnce("none");
+  const result = await run({
+    ...chooseInteractively,
+    files: packageFile({ scripts: { "machine-translate": script } }),
+  });
+  const [, options] = vi.mocked(utils.promptSelection).mock.calls[0]!;
+  expect(options?.options.at(-1)?.hint).toMatch(/keep the script/);
+  expect(result.provider).toBe("unchosen");
+  expect(result.pkg.scripts["machine-translate"]).toBe(script);
+  expect(result.envLocal).toBeUndefined();
+});
+
+test.each(["gtx", "community"])(
+  "an unsupported provider name %s is reported, not treated as chosen",
+  async (name) => {
+    const result = await run({
+      files: { "/.env": `INLANG_MACHINE_TRANSLATE_PROVIDER=${name}\n` },
+    });
+    expect(result.provider).toBe("unknown");
+    expect(result.envLocal).toBeUndefined();
+    expect(result.warned).toEqual([
+      expect.stringContaining(
+        `"${name}", which the inlang CLI doesn't support`
+      ),
+    ]);
+  }
+);
+
+test("messages name .env.local and .gitignore in the project's folder", async () => {
+  const projectPath = "./i18n/project.inlang";
+  const added = await run({ projectPath, files: { "/i18n/.keep": "" } });
+  expect(await added.read("/i18n/.env.local")).toBe(
+    "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n"
+  );
+  git.tracked = true;
+  await expect(
+    run({ projectPath, files: { "/i18n/.keep": "" } })
+  ).rejects.toThrow(
+    "Couldn't choose General Translation in i18n/.env.local: git tracks i18n/.env.local. Untrack it with `git rm --cached i18n/.env.local`."
+  );
 });

@@ -1,6 +1,11 @@
 import type { Logger } from "../../services/logger/index.js";
 import type { CliStep } from "../utils.js";
-import { prompt, promptSelection, shellArgument } from "../utils.js";
+import {
+  prompt,
+  promptSelection,
+  shellArgument,
+  toRelativeDisplayPath,
+} from "../utils.js";
 import { detectJsonFormatting } from "../../utilities/detect-json-formatting.js";
 import nodePath from "node:path";
 import { execFile } from "node:child_process";
@@ -19,8 +24,14 @@ const OWN_KEY =
   /^(?:INLANG_GOOGLE_TRANSLATE_API_KEY|INLANG_DEEPL_API_KEY|INLANG_OPENAI_API_KEY)$/;
 const GT_CREDENTIAL =
   /^(?:GT_API_KEY|(?:\w*_)?GT_DEV_API_KEY|(?:\w*_)?GT_PROJECT_ID)$/;
+/** The provider names the inlang CLI accepts, case-insensitively. */
+const PROVIDERS = ["google", "deepl", "openai", "gt", "demosjarco"];
+export const BYOK_URL = "https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok";
 
-/** `unknown` means configuration couldn't be read; `unchosen` means none was found. */
+/**
+ * `unknown` means the configuration couldn't be read or names a provider the
+ * inlang CLI rejects; `unchosen` means none was found.
+ */
 export type MachineTranslationProvider =
   | "gt"
   | "other"
@@ -76,6 +87,7 @@ export const maybeAddMachineTranslation: CliStep<
   const providerContext = {
     fs: ctx.fs,
     logger: ctx.logger,
+    root: ctx.root,
     dir: nodePath.dirname(projectPath),
   };
   let provider = await chosenProvider(providerContext);
@@ -108,11 +120,18 @@ export const maybeAddMachineTranslation: CliStep<
             value: "script",
             hint: "community service or other machine translation provider",
           },
-          { label: "Skip", value: "none", hint: "no machine-translate script" },
+          {
+            label: "Skip",
+            value: "none",
+            hint: initial.script
+              ? "keep the script; its first run asks"
+              : "no machine-translate script",
+          },
         ],
       }
     );
-  if (action === "none") return done();
+  // An existing script still runs, and asks for a provider on its first run.
+  if (action === "none") return done(initial.script ? provider : undefined);
 
   let version: string | undefined;
   let pinned: string | undefined;
@@ -158,12 +177,17 @@ export const maybeAddMachineTranslation: CliStep<
   if (action === "gt") provider = await chosenProvider(providerContext);
   if (ctx.machineTranslation === "gt" && provider === "other")
     ctx.logger.info(
-      `Kept this project's machine translation provider. To use General Translation, remove ${PROVIDER_ENV} and provider API keys from the shell, ${ENV_LOCAL} and .env.`
+      `Kept this project's machine translation provider. To use General Translation, remove ${PROVIDER_ENV} and provider API keys from the shell, ${shown(providerContext, ENV_LOCAL)} and ${shown(providerContext, ".env")}.`
     );
   if (
     action === "gt" &&
     provider === "unchosen" &&
-    (await saveGtChoice(providerContext))
+    // Unattended, a requested choice that can't be saved fails init, as a
+    // package.json failure does, rather than leaving the provider to chance.
+    (await saveGtChoice({
+      ...providerContext,
+      strict: ctx.interactive === false,
+    }))
   )
     provider = "gt";
 
@@ -204,57 +228,87 @@ function scriptForProject(
   return matchesPath ? { version: match[1] } : undefined;
 }
 
-async function saveGtChoice({
-  fs,
-  logger,
-  dir,
-}: {
+type ProviderContext = {
   fs: Context["fs"];
   logger: Logger;
+  /** The package root, which messages show paths relative to. */
+  root: string;
+  /** Where the inlang CLI reads its settings: the project's folder. */
   dir: string;
-}): Promise<boolean> {
+};
+
+/** `name` in `dir`, as messages show it. */
+function shown({ root, dir }: ProviderContext, name: string) {
+  return toRelativeDisplayPath(root, nodePath.join(dir, name));
+}
+
+/** Saves the choice, or warns (throws when `strict`) and resolves false. */
+async function saveGtChoice(
+  args: ProviderContext & { strict: boolean }
+): Promise<boolean> {
+  const { fs, logger, dir } = args;
+  const envLocal = shown(args, ENV_LOCAL);
+  const gitignore = shown(args, ".gitignore");
   try {
     const file = nodePath.join(dir, ENV_LOCAL);
     if ((await fs.lstat(file).catch(() => undefined))?.isSymbolicLink())
       throw new Error(
-        `${ENV_LOCAL} is a symbolic link, which init doesn't change.`
+        `${envLocal} is a symbolic link, which init doesn't change.`
       );
     if ((await git(dir, "ls-files", "--error-unmatch")) === 0)
       throw new Error(
-        `git tracks ${ENV_LOCAL}. Untrack it with \`git rm --cached ${ENV_LOCAL}\`.`
+        `git tracks ${envLocal}. Untrack it with \`git rm --cached ${envLocal}\`.`
       );
 
-    // Exit 1 means unignored. Outside Git, the CLI checks again before saving keys.
-    if ((await git(dir, "check-ignore", "-q")) === 1) {
-      const ignoreFile = nodePath.join(dir, ".gitignore");
+    // As the inlang CLI: add the rule unless git ignores the file, outside a
+    // work tree too, or a later `git init` would commit it.
+    const ignoreFile = nodePath.join(dir, ".gitignore");
+    if (!(await envLocalIgnored(fs, dir, ignoreFile))) {
       if ((await fs.lstat(ignoreFile).catch(() => undefined))?.isSymbolicLink())
         logger.warn(
-          `Git doesn't ignore ${ENV_LOCAL}, and .gitignore is a symbolic link, which init doesn't change. Ignore ${ENV_LOCAL} before the first run so the inlang CLI can save its key.`
+          `Git doesn't ignore ${envLocal}, and ${gitignore} is a symbolic link, which init doesn't change. Ignore ${envLocal} before the first run so the inlang CLI can save its key.`
         );
       else {
         await appendLine(fs, ignoreFile, ENV_LOCAL);
-        logger.success(`Added ${ENV_LOCAL} to .gitignore.`);
+        logger.success(`Added ${ENV_LOCAL} to ${gitignore}.`);
       }
     }
     await appendLine(fs, file, `${PROVIDER_ENV}=gt`, 0o600);
     logger.success(
-      `Chose General Translation for machine translation in ${ENV_LOCAL}.`
+      `Chose General Translation for machine translation in ${envLocal}.`
     );
     return true;
   } catch (error) {
+    const reason = `Couldn't choose General Translation in ${envLocal}: ${error instanceof Error ? error.message : String(error)}`;
+    if (args.strict) throw new Error(reason);
     logger.warn(
-      `Didn't choose General Translation in ${ENV_LOCAL}: ${error instanceof Error ? error.message : String(error)} The inlang CLI asks for a provider on its first run.`
+      `${reason} The inlang CLI asks for a provider on its first run.`
     );
     return false;
   }
 }
 
+/**
+ * Whether `.env.local` needs no `.gitignore` rule, as the inlang CLI decides:
+ * git ignores it, or, where git can't tell, it is the last line of `.gitignore`.
+ */
+async function envLocalIgnored(
+  fs: Context["fs"],
+  dir: string,
+  ignoreFile: string
+): Promise<boolean> {
+  if ((await git(dir, "check-ignore", "-q")) === 0) return true;
+  const lines = ((await readOptional(fs, ignoreFile).catch(() => "")) ?? "")
+    .split(/\r?\n/)
+    .filter((line) => line.trim());
+  // git ignores trailing spaces, and a leading slash anchors the rule here.
+  return lines.at(-1)?.trimEnd().replace(/^\//, "") === ENV_LOCAL;
+}
+
 /** Match the inlang CLI's provider precedence; never replace an existing choice. */
-async function chosenProvider(args: {
-  fs: typeof import("node:fs/promises");
-  logger: Logger;
-  dir: string;
-}): Promise<MachineTranslationProvider> {
+async function chosenProvider(
+  args: ProviderContext
+): Promise<MachineTranslationProvider> {
   // As the inlang CLI: the shell wins over `.env.local`, which wins over
   // `.env`, except that a blank provider setting in the shell falls back to
   // the files.
@@ -275,7 +329,7 @@ async function chosenProvider(args: {
     projectId = config && JSON.parse(config)?.projectId;
   } catch (error) {
     args.logger.warn(
-      `Couldn't read ${file}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
+      `Couldn't read ${shown(args, file)}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
     );
     return "unknown";
   }
@@ -284,7 +338,15 @@ async function chosenProvider(args: {
       ([name, value]) => pattern.test(name) && Boolean(value?.trim())
     );
   const provider = env[PROVIDER_ENV]?.trim();
-  if (provider) return provider.toLowerCase() === "gt" ? "gt" : "other";
+  if (provider) {
+    const name = provider.toLowerCase();
+    if (name === "gt") return "gt";
+    if (PROVIDERS.includes(name)) return "other";
+    args.logger.warn(
+      `${PROVIDER_ENV} is "${provider}", which the inlang CLI doesn't support. Set it to one of ${PROVIDERS.join(", ")}, or remove it.`
+    );
+    return "unknown";
+  }
   if (set(OWN_KEY)) return "other";
   if (set(GT_CREDENTIAL)) return "gt";
   if (typeof projectId === "string" && projectId.trim()) return "gt";

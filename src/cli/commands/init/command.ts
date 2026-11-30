@@ -17,6 +17,7 @@ import { detectBundler } from "../../steps/detect-bundler.js";
 import { addVitePlugin } from "../../steps/add-vite-plugin.js";
 import { compile } from "../../../compiler/compile.js";
 import {
+  BYOK_URL,
   MACHINE_TRANSLATE_SCRIPT_NAME,
   maybeAddMachineTranslation,
   type MachineTranslationProvider,
@@ -249,7 +250,7 @@ export function machineTranslateNextStep(args: {
   targetLocales: string[];
 }): string {
   if (args.provider === "unknown")
-    return `Next: resolve the unreadable provider configuration before running \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\`.`;
+    return `Next: fix the machine translation provider configuration before running \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\`.`;
   const into = args.targetLocales.length
     ? ` into ${args.targetLocales.join(", ")}`
     : "";
@@ -260,7 +261,9 @@ export function machineTranslateNextStep(args: {
     `Next: add messages ${where}, then run \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\` to translate them${into}.` +
     (args.provider === "gt"
       ? " If sign-in is needed, the command opens your browser."
-      : "")
+      : args.provider === "unchosen"
+        ? ` The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see ${BYOK_URL}.`
+        : "")
   );
 }
 
