@@ -91,7 +91,7 @@ export const maybeAddMachineTranslation: CliStep<
     const command = scriptForProject(script, relativePath, projectPath);
     if (script && !command) {
       ctx.logger.info(
-        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}. If it does, run it once in a terminal to choose a provider, or set ${PROVIDER_ENV} (gt for General Translation) in the .env.local next to the project it translates.`
+        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}. If it does, run it once in a terminal to choose a provider, or set ${PROVIDER_ENV} (gt for General Translation) in the .env.local next to the project it translates. Both need ${INLANG_CLI_PACKAGE} 3.7.0 or later.`
       );
       return undefined;
     }

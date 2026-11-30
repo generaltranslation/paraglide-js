@@ -303,7 +303,7 @@ test.each([
       expect(result.gitignore).toBeUndefined();
       expect(result.informed).toContainEqual(
         expect.stringContaining(
-          "If it does, run it once in a terminal to choose a provider, or set INLANG_MACHINE_TRANSLATE_PROVIDER (gt for General Translation)"
+          "If it does, run it once in a terminal to choose a provider, or set INLANG_MACHINE_TRANSLATE_PROVIDER (gt for General Translation) in the .env.local next to the project it translates. Both need @inlang/cli 3.7.0 or later."
         )
       );
     }
