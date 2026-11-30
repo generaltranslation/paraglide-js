@@ -229,23 +229,29 @@ function scriptForProject(
     );
   if (!match) return undefined;
   const windows = nodePath.sep === "\\";
-  const barePath = windows ? /^[\w.\\/:@+-]+$/ : /^[\w./:@+-]+$/;
-  // Accept either separator, so Windows recognizes `./a/b` and `.\a\b`.
-  const matchesPath = [relativePath, "./" + relativePath, projectPath]
-    .flatMap((path) => [
-      path.replaceAll("\\", "/"),
-      path.replaceAll("/", nodePath.sep),
-    ])
-    .some((path) =>
-      [
-        shellArgument(path),
-        ...(path.includes("'") ? [] : ["'" + path + "'"]),
-        '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
-        // cmd.exe preserves quoted backslashes, but expands %VAR% and !VAR!.
-        ...(windows && !/["%!]/.test(path) ? ['"' + path + '"'] : []),
-        ...(barePath.test(path) ? [path] : []),
-      ].includes(match[2]!)
-    );
+  // Only Windows treats `\` as a separator, so only there do `./a/b` and
+  // `.\a\b` name the same project.
+  const paths = [relativePath, "./" + relativePath, projectPath].flatMap(
+    (path) =>
+      windows
+        ? [path.replaceAll("\\", "/"), path.replaceAll("/", "\\")]
+        : [path]
+  );
+  const matchesPath = paths.some((path) =>
+    (windows
+      ? // npm runs scripts with cmd.exe, which keeps quoted backslashes but
+        // expands %VAR% and !VAR!, and doesn't treat ' as a quote.
+        /["%!]/.test(path)
+        ? []
+        : ['"' + path + '"', ...(/^[\w.\\/:@+-]+$/.test(path) ? [path] : [])]
+      : [
+          shellArgument(path),
+          ...(path.includes("'") ? [] : ["'" + path + "'"]),
+          '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
+          ...(/^[\w./:@+-]+$/.test(path) ? [path] : []),
+        ]
+    ).includes(match[2]!)
+  );
   return matchesPath ? { version: match[1] } : undefined;
 }
 

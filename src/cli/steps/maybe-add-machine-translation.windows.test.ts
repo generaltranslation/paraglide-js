@@ -38,6 +38,8 @@ test.each([
   ["i18n/project.inlang", ".\\other\\project.inlang", false],
   ["i18n/project.inlang", ".\\i18n\\project.inlang && echo done", false],
   ["%LANG%/project.inlang", '"%LANG%\\project.inlang"', false],
+  ["%LANG%/project.inlang", '"%LANG%/project.inlang"', false],
+  ["i18n/project.inlang", "'./i18n/project.inlang'", false],
 ])(
   "Windows project %s with argument %s configures GT: %s",
   async (project, argument, configured) => {

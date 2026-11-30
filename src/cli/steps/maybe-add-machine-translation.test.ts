@@ -655,3 +655,15 @@ test("skipping after the script was removed during the menu gives no guidance", 
   expect(result.provider).toBeUndefined();
   expect(result.pkg).toEqual({});
 });
+
+test("on POSIX, a project in a\\b.inlang doesn't match a script for a/b.inlang", async () => {
+  const result = await run({
+    projectPath: "./a\\b.inlang",
+    files: packageFile({
+      scripts: {
+        "machine-translate": "inlang machine translate --project a/b.inlang",
+      },
+    }),
+  });
+  expect(result.provider).toBeUndefined();
+});
