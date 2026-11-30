@@ -204,6 +204,11 @@ test("GT setup and reruns explain translation and conditional sign-in", async ()
     expect(info).toHaveBeenCalledWith(
       expect.stringContaining("If sign-in is needed")
     );
+    expect(info).toHaveBeenCalledWith(
+      expect.stringContaining(
+        "Then commit gt.config.json, where sign-in saves the project ID, so teammates and CI use General Translation too. In CI, set GT_API_KEY and GT_PROJECT_ID."
+      )
+    );
     const printed = stdout.mock.calls.map(([chunk]) => String(chunk)).join("");
     expect(printed).toContain("npm run machine-translate -- --no-browser");
     info.mockClear();
@@ -248,4 +253,19 @@ test("the next step points an unchosen provider to the BYOK docs", () => {
   ).toContain(
     "The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok."
   );
+});
+
+test("the GT next step asks to commit gt.config.json only until it has a project ID", () => {
+  const step = (gtConfigToCommit?: string) =>
+    machineTranslateNextStep({
+      provider: "gt",
+      gtConfigToCommit,
+      sourceFile: "messages/en.json",
+      baseLocale: "en",
+      targetLocales: ["de"],
+    });
+  expect(step("src/gt.config.json")).toContain(
+    "Then commit src/gt.config.json, where sign-in saves the project ID"
+  );
+  expect(step(undefined)).not.toContain("commit");
 });

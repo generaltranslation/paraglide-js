@@ -78,6 +78,7 @@ async function run({
       .catch(() => undefined);
   return {
     provider: result.machineTranslationProvider,
+    gtConfigToCommit: result.gtConfigToCommit,
     pkg: JSON.parse((await read("/package.json"))!),
     envLocal: await read("/.env.local"),
     gitignore: await read("/.gitignore"),
@@ -300,6 +301,11 @@ test.each([
       expect(result.pkg).toEqual(pkg);
       expect(result.envLocal).toBeUndefined();
       expect(result.gitignore).toBeUndefined();
+      expect(result.informed).toContainEqual(
+        expect.stringContaining(
+          "If it does, run it once in a terminal to choose a provider, or set INLANG_MACHINE_TRANSLATE_PROVIDER (gt for General Translation)"
+        )
+      );
     }
     expect(utils.prompt).not.toHaveBeenCalled();
     expect(utils.promptSelection).not.toHaveBeenCalled();
@@ -666,4 +672,38 @@ test("on POSIX, a project in a\\b.inlang doesn't match a script for a/b.inlang",
     }),
   });
   expect(result.provider).toBeUndefined();
+});
+
+test.each([
+  ["a new GT choice", {}, "gt.config.json"],
+  [
+    "a GT choice without a project ID",
+    { "/gt.config.json": '{"locales":["de"]}' },
+    "gt.config.json",
+  ],
+  ["a saved project ID", { "/gt.config.json": '{"projectId":"p"}' }, undefined],
+])(
+  "%s says which gt.config.json teammates and CI need",
+  async (_, files, expected) => {
+    const result = await run({ files });
+    expect(result.provider).toBe("gt");
+    expect(result.gtConfigToCommit).toBe(expected);
+  }
+);
+
+test("the gt.config.json to commit is the one next to the project", async () => {
+  const result = await run({
+    projectPath: "./src/project.inlang",
+    files: { "/src/project.inlang/settings.json": "{}" },
+  });
+  expect(result.provider).toBe("gt");
+  expect(result.gtConfigToCommit).toBe("src/gt.config.json");
+});
+
+test("other providers have no gt.config.json to commit", async () => {
+  const result = await run({
+    files: { "/.env": "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n" },
+  });
+  expect(result.provider).toBe("other");
+  expect(result.gtConfigToCommit).toBeUndefined();
 });

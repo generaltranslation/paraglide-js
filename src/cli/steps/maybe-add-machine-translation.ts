@@ -51,11 +51,24 @@ type Context = {
 
 export const maybeAddMachineTranslation: CliStep<
   Context,
-  { machineTranslationProvider: MachineTranslationProvider | undefined }
+  {
+    machineTranslationProvider: MachineTranslationProvider | undefined;
+    /**
+     * For General Translation, the gt.config.json to commit after sign-in
+     * saves the project ID to it, if it has none yet. As for the inlang CLI,
+     * a committed project ID is how teammates and CI know the project chose
+     * General Translation; without it, keyless CI uses the community service.
+     */
+    gtConfigToCommit?: string;
+  }
 > = async (ctx) => {
-  const done = (machineTranslationProvider?: MachineTranslationProvider) => ({
+  const done = (
+    machineTranslationProvider?: MachineTranslationProvider,
+    gtConfigToCommit?: string
+  ) => ({
     ...ctx,
     machineTranslationProvider,
+    gtConfigToCommit,
   });
   if (
     ctx.machineTranslation === false ||
@@ -78,7 +91,7 @@ export const maybeAddMachineTranslation: CliStep<
     const command = scriptForProject(script, relativePath, projectPath);
     if (script && !command) {
       ctx.logger.info(
-        "Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for this project."
+        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}. If it does, run it once in a terminal to choose a provider, or set ${PROVIDER_ENV} (gt for General Translation) in the .env.local next to the project it translates.`
       );
       return undefined;
     }
@@ -106,6 +119,16 @@ export const maybeAddMachineTranslation: CliStep<
     root: ctx.root,
     dir: nodePath.dirname(projectPath),
   };
+  // A malformed gt.config.json makes the provider "unknown", so a read error
+  // here can't hide a GT choice.
+  const doneWith = async (provider: MachineTranslationProvider) =>
+    done(
+      provider,
+      provider === "gt" &&
+        !(await gtConfigProjectId(providerContext).catch(() => undefined))
+        ? shown(providerContext, "gt.config.json")
+        : undefined
+    );
   let provider = await chosenProvider(providerContext);
   let action: "gt" | "script" | "none";
   if (ctx.machineTranslation === true) action = "script";
@@ -152,7 +175,7 @@ export const maybeAddMachineTranslation: CliStep<
     const current = await readPackage().catch(() => undefined);
     if (!current?.script) return done();
     warnIfOldCli(current);
-    return done(await chosenProvider(providerContext));
+    return doneWith(await chosenProvider(providerContext));
   }
 
   let current: Awaited<ReturnType<typeof readPackage>>;
@@ -212,7 +235,7 @@ export const maybeAddMachineTranslation: CliStep<
     provider = "gt";
 
   warnIfOldCli(current);
-  return done(provider);
+  return doneWith(provider);
 };
 
 /** Recognize commands we can verify, without interpreting arbitrary shell scripts. */
@@ -368,20 +391,27 @@ async function chosenProvider(
 
   // Like the CLI, read gt.config.json only for General Translation, which
   // fails on a malformed one.
-  let projectId: unknown;
+  let projectId: string | undefined;
   try {
-    const config = await readOptional(
-      args.fs,
-      nodePath.join(args.dir, "gt.config.json")
-    );
-    projectId = config && JSON.parse(config)?.projectId;
+    projectId = await gtConfigProjectId(args);
   } catch (error) {
     return unreadable("gt.config.json", error);
   }
-  return (
-    chosen ??
-    (typeof projectId === "string" && projectId.trim() ? "gt" : "unchosen")
+  return chosen ?? (projectId ? "gt" : "unchosen");
+}
+
+/** The project ID in gt.config.json, which teammates and CI share once it's committed. */
+async function gtConfigProjectId(
+  args: ProviderContext
+): Promise<string | undefined> {
+  const config = await readOptional(
+    args.fs,
+    nodePath.join(args.dir, "gt.config.json")
   );
+  const projectId = config && JSON.parse(config)?.projectId;
+  return typeof projectId === "string" && projectId.trim()
+    ? projectId
+    : undefined;
 }
 
 /** The provider `env` chooses: the setting, then API keys, then GT credentials. */

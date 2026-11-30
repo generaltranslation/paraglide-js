@@ -220,6 +220,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       logger.info(
         machineTranslateNextStep({
           provider: ctx9.machineTranslationProvider,
+          gtConfigToCommit: ctx9.gtConfigToCommit,
           sourceFile: pathPattern?.replaceAll("{locale}", settings.baseLocale),
           baseLocale: settings.baseLocale,
           targetLocales: settings.locales.filter(
@@ -244,6 +245,8 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
 
 export function machineTranslateNextStep(args: {
   provider: MachineTranslationProvider;
+  /** The gt.config.json to commit once sign-in saves the project ID to it. */
+  gtConfigToCommit?: string;
   /** The base locale's message file, if init knows it. */
   sourceFile: string | undefined;
   baseLocale: string;
@@ -260,7 +263,10 @@ export function machineTranslateNextStep(args: {
   return (
     `Next: add messages ${where}, then run \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\` to translate them${into}.` +
     (args.provider === "gt"
-      ? " If sign-in is needed, the command opens your browser."
+      ? " If sign-in is needed, the command opens your browser." +
+        (args.gtConfigToCommit
+          ? ` Then commit ${args.gtConfigToCommit}, where sign-in saves the project ID, so teammates and CI use General Translation too. In CI, set GT_API_KEY and GT_PROJECT_ID.`
+          : "")
       : args.provider === "unchosen"
         ? ` The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see ${BYOK_URL}.`
         : "")
