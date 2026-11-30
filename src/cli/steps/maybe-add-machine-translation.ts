@@ -228,6 +228,8 @@ function scriptForProject(
       /^(?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate[ \t]+--project(?:=|[ \t]+)(.+)$/
     );
   if (!match) return undefined;
+  const windows = nodePath.sep === "\\";
+  const barePath = windows ? /^[\w.\\/:@+-]+$/ : /^[\w./:@+-]+$/;
   // Accept either separator, so Windows recognizes `./a/b` and `.\a\b`.
   const matchesPath = [relativePath, "./" + relativePath, projectPath]
     .flatMap((path) => [
@@ -239,7 +241,9 @@ function scriptForProject(
         shellArgument(path),
         ...(path.includes("'") ? [] : ["'" + path + "'"]),
         '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
-        ...(/^[\w./:@+-]+$/.test(path) ? [path] : []),
+        // cmd.exe preserves quoted backslashes, but expands %VAR% and !VAR!.
+        ...(windows && !/["%!]/.test(path) ? ['"' + path + '"'] : []),
+        ...(barePath.test(path) ? [path] : []),
       ].includes(match[2]!)
     );
   return matchesPath ? { version: match[1] } : undefined;
