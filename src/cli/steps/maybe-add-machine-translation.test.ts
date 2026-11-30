@@ -633,3 +633,25 @@ test.each([
     expect.stringContaining("Couldn't read gt.config.json"),
   ]);
 });
+
+test("skipping after the script was removed during the menu gives no guidance", async () => {
+  let removeScript = () => {};
+  vi.mocked(utils.promptSelection).mockImplementationOnce(async () => {
+    removeScript();
+    return "none";
+  });
+  const result = await run({
+    ...chooseInteractively,
+    files: packageFile({
+      scripts: {
+        "machine-translate":
+          "inlang machine translate --project ./project.inlang",
+      },
+    }),
+    prepare: (fs) => {
+      removeScript = () => fs.writeFileSync("/package.json", "{}");
+    },
+  });
+  expect(result.provider).toBeUndefined();
+  expect(result.pkg).toEqual({});
+});

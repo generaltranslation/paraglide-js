@@ -64,7 +64,11 @@ export const maybeAddMachineTranslation: CliStep<
     return done();
 
   const projectPath = nodePath.resolve(ctx.root, ctx.projectPath);
-  const relativePath = nodePath.relative(ctx.root, projectPath);
+  // Forward slashes work in package scripts on every platform.
+  const relativePath = nodePath
+    .relative(ctx.root, projectPath)
+    .split(nodePath.sep)
+    .join("/");
   const readPackage = async () => {
     const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
     const pkg = JSON.parse(text);
@@ -144,9 +148,11 @@ export const maybeAddMachineTranslation: CliStep<
     );
   // An existing script still runs, and asks for a provider on its first run.
   if (action === "none") {
-    if (!initial.script) return done();
-    warnIfOldCli(initial);
-    return done(provider);
+    // The script or provider may have changed while the prompt was open.
+    const current = await readPackage().catch(() => undefined);
+    if (!current?.script) return done();
+    warnIfOldCli(current);
+    return done(await chosenProvider(providerContext));
   }
 
   let current: Awaited<ReturnType<typeof readPackage>>;
@@ -222,15 +228,20 @@ function scriptForProject(
       /^(?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate[ \t]+--project(?:=|[ \t]+)(.+)$/
     );
   if (!match) return undefined;
-  const matchesPath = [relativePath, "./" + relativePath, projectPath].some(
-    (path) =>
+  // Accept either separator, so Windows recognizes `./a/b` and `.\a\b`.
+  const matchesPath = [relativePath, "./" + relativePath, projectPath]
+    .flatMap((path) => [
+      path.replaceAll("\\", "/"),
+      path.replaceAll("/", nodePath.sep),
+    ])
+    .some((path) =>
       [
         shellArgument(path),
         ...(path.includes("'") ? [] : ["'" + path + "'"]),
         '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
         ...(/^[\w./:@+-]+$/.test(path) ? [path] : []),
       ].includes(match[2]!)
-  );
+    );
   return matchesPath ? { version: match[1] } : undefined;
 }
 
