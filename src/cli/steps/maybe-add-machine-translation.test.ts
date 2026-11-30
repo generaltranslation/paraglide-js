@@ -358,17 +358,71 @@ test.each([
   }
 );
 
-test("other providers don't get GT version warnings", async () => {
+test.each([
+  ["a key in .env", "file", true],
+  ["a key in the shell", "shell", false],
+] as const)(
+  "with CLI 3.4, %s is kept and warned about: %s",
+  async (_, where, warns) => {
+    if (where === "shell") process.env.INLANG_DEEPL_API_KEY = "k";
+    const result = await run({
+      files: {
+        ...packageFile({ devDependencies: { "@inlang/cli": "^3.4.0" } }),
+        ...(where === "file" ? { "/.env": "INLANG_DEEPL_API_KEY=k\n" } : {}),
+      },
+    });
+    expect(result.provider).toBe("other");
+    expect(result.informed.join(" ")).toMatch(/kept/i);
+    expect(result.warned).toEqual(
+      warns ? [expect.stringContaining("reads .env files")] : []
+    );
+  }
+);
+
+test("with CLI 3.4, an unchosen provider is warned about", async () => {
+  const result = await run({
+    machineTranslation: true,
+    files: packageFile({ devDependencies: { "@inlang/cli": "3.4.0" } }),
+  });
+  expect(result.provider).toBe("unchosen");
+  expect(result.warned).toEqual([
+    expect.stringContaining("asks for a provider on its first run"),
+  ]);
+});
+
+test("a malformed gt.config.json doesn't hide a provider chosen before it", async () => {
   const result = await run({
     files: {
-      ...packageFile({ devDependencies: { "@inlang/cli": "^3.4.0" } }),
-      "/.env": "INLANG_DEEPL_API_KEY=k\n",
+      "/.env.local": "INLANG_DEEPL_API_KEY=k\n",
+      "/gt.config.json": "{",
     },
   });
   expect(result.provider).toBe("other");
   expect(result.warned).toEqual([]);
-  expect(result.informed.join(" ")).toMatch(/kept/i);
+  const unchosen = await run({ files: { "/gt.config.json": "{" } });
+  expect(unchosen.provider).toBe("unknown");
+  expect(unchosen.warned).toEqual([
+    expect.stringContaining("Couldn't read gt.config.json"),
+  ]);
 });
+
+test.each([
+  ["git says unignored", 1],
+  ["git can't tell, .gitignore is a symlink", 128],
+] as const)(
+  "%s: a trailing .env.local rule doesn't count",
+  async (_, exitCode) => {
+    git.ignored = exitCode;
+    const result = await run({
+      files: { "/shared/ignore": "dist\n.env.local\n" },
+      prepare: (fs) => fs.symlinkSync("/shared/ignore", "/.gitignore"),
+    });
+    expect(await result.read("/shared/ignore")).toBe("dist\n.env.local\n");
+    expect(result.warned).toEqual([
+      expect.stringMatching(/\.gitignore.*symbolic link/),
+    ]);
+  }
+);
 
 test.each([
   ["git ignores .env.local", 0, "*.local\n", "*.local\n"],

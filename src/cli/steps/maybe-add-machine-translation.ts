@@ -192,13 +192,15 @@ export const maybeAddMachineTranslation: CliStep<
     provider = "gt";
 
   version = pinned ?? version;
+  // Before 3.7, the CLI reads only the shell: no .env files, no General
+  // Translation, no provider menu. A provider the shell chooses still works.
   if (
-    provider === "gt" &&
     version &&
-    mayBeOlderThan(version, { major: 3, minor: 7 })
+    mayBeOlderThan(version, { major: 3, minor: 7 }) &&
+    !(provider === "other" && providerIn(process.env) === "other")
   )
     ctx.logger.warn(
-      `General Translation needs ${INLANG_CLI_PACKAGE} 3.7.0 or later. Your ${pinned ? "machine-translate script" : "package.json"} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+      `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${pinned ? "machine-translate script" : "package.json"} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
     );
   return done(provider);
 };
@@ -289,15 +291,19 @@ async function saveGtChoice(
 }
 
 /**
- * Whether `.env.local` needs no `.gitignore` rule, as the inlang CLI decides:
- * git ignores it, or, where git can't tell, it is the last line of `.gitignore`.
+ * Whether `.env.local` needs no `.gitignore` rule: git ignores it, or, where
+ * git can't tell, it is the last line of a `.gitignore` that git would read.
  */
 async function envLocalIgnored(
   fs: Context["fs"],
   dir: string,
   ignoreFile: string
 ): Promise<boolean> {
-  if ((await git(dir, "check-ignore", "-q")) === 0) return true;
+  const code = await git(dir, "check-ignore", "-q");
+  if (code === 0 || code === 1) return code === 0;
+  // git doesn't read a symlinked .gitignore.
+  if ((await fs.lstat(ignoreFile).catch(() => undefined))?.isSymbolicLink())
+    return false;
   const lines = ((await readOptional(fs, ignoreFile).catch(() => "")) ?? "")
     .split(/\r?\n/)
     .filter((line) => line.trim());
@@ -309,27 +315,58 @@ async function envLocalIgnored(
 async function chosenProvider(
   args: ProviderContext
 ): Promise<MachineTranslationProvider> {
+  const unreadable = (file: string, error: unknown) => {
+    args.logger.warn(
+      `Couldn't read ${shown(args, file)}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
+    );
+    return "unknown" as const;
+  };
   // As the inlang CLI: the shell wins over `.env.local`, which wins over
   // `.env`, except that a blank provider setting in the shell falls back to
   // the files.
   let fileEnv: Record<string, string> = {};
-  let env: Record<string, string | undefined>;
-  let projectId: unknown;
-  let file = "gt.config.json";
-  try {
-    for (file of [".env", ENV_LOCAL]) {
+  for (const file of [".env", ENV_LOCAL]) {
+    try {
       const text = await readOptional(args.fs, nodePath.join(args.dir, file));
       if (text !== undefined) fileEnv = { ...fileEnv, ...parseEnv(text) };
+    } catch (error) {
+      return unreadable(file, error);
     }
-    env = { ...fileEnv, ...process.env };
-    env[PROVIDER_ENV] =
-      process.env[PROVIDER_ENV]?.trim() || fileEnv[PROVIDER_ENV];
-    file = "gt.config.json";
-    const config = await readOptional(args.fs, nodePath.join(args.dir, file));
+  }
+  const env: Record<string, string | undefined> = {
+    ...fileEnv,
+    ...process.env,
+    [PROVIDER_ENV]: process.env[PROVIDER_ENV]?.trim() || fileEnv[PROVIDER_ENV],
+  };
+  const chosen = providerIn(env, (message) => args.logger.warn(message));
+  if (chosen) return chosen;
+
+  // Like the CLI, read gt.config.json only once no other provider is chosen.
+  let projectId: unknown;
+  try {
+    const config = await readOptional(
+      args.fs,
+      nodePath.join(args.dir, "gt.config.json")
+    );
     projectId = config && JSON.parse(config)?.projectId;
   } catch (error) {
-    args.logger.warn(
-      `Couldn't read ${shown(args, file)}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
+    return unreadable("gt.config.json", error);
+  }
+  return typeof projectId === "string" && projectId.trim() ? "gt" : "unchosen";
+}
+
+/** The provider `env` chooses: the setting, then API keys, then GT credentials. */
+function providerIn(
+  env: Record<string, string | undefined>,
+  warn?: (message: string) => void
+): MachineTranslationProvider | undefined {
+  const provider = env[PROVIDER_ENV]?.trim();
+  if (provider) {
+    const name = provider.toLowerCase();
+    if (name === "gt") return "gt";
+    if (PROVIDERS.includes(name)) return "other";
+    warn?.(
+      `${PROVIDER_ENV} is "${provider}", which the inlang CLI doesn't support. Set it to one of ${PROVIDERS.join(", ")}, or remove it.`
     );
     return "unknown";
   }
@@ -337,20 +374,9 @@ async function chosenProvider(
     Object.entries(env).some(
       ([name, value]) => pattern.test(name) && Boolean(value?.trim())
     );
-  const provider = env[PROVIDER_ENV]?.trim();
-  if (provider) {
-    const name = provider.toLowerCase();
-    if (name === "gt") return "gt";
-    if (PROVIDERS.includes(name)) return "other";
-    args.logger.warn(
-      `${PROVIDER_ENV} is "${provider}", which the inlang CLI doesn't support. Set it to one of ${PROVIDERS.join(", ")}, or remove it.`
-    );
-    return "unknown";
-  }
   if (set(OWN_KEY)) return "other";
   if (set(GT_CREDENTIAL)) return "gt";
-  if (typeof projectId === "string" && projectId.trim()) return "gt";
-  return "unchosen";
+  return undefined;
 }
 
 async function readOptional(
