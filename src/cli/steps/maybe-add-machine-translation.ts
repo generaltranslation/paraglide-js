@@ -82,6 +82,18 @@ export const maybeAddMachineTranslation: CliStep<
   };
   const initial = await readPackage();
   if (!initial) return done();
+  // Before 3.7, the CLI reads only the shell: no .env files, no General
+  // Translation, no provider menu.
+  const warnIfOldCli = ({ pkg, command }: NonNullable<typeof initial>) => {
+    const version =
+      command?.version ??
+      pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
+      pkg.dependencies?.[INLANG_CLI_PACKAGE];
+    if (version && mayBeOlderThan(version, { major: 3, minor: 7 }))
+      ctx.logger.warn(
+        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${command?.version ? "machine-translate script" : "package.json"} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+      );
+  };
 
   // The inlang CLI reads its settings next to the project.
   const providerContext = {
@@ -131,19 +143,21 @@ export const maybeAddMachineTranslation: CliStep<
       }
     );
   // An existing script still runs, and asks for a provider on its first run.
-  if (action === "none") return done(initial.script ? provider : undefined);
+  if (action === "none") {
+    if (!initial.script) return done();
+    warnIfOldCli(initial);
+    return done(provider);
+  }
 
-  let version: string | undefined;
-  let pinned: string | undefined;
+  let current: Awaited<ReturnType<typeof readPackage>>;
   try {
     // A user or another tool may have edited the script while the prompt was open.
-    const current = await readPackage();
+    current = await readPackage();
     if (!current) return done();
-    const { pkg, text, script, command } = current;
-    version =
+    const { pkg, text, script } = current;
+    const version =
       pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
       pkg.dependencies?.[INLANG_CLI_PACKAGE];
-    pinned = command?.version;
     if (!version)
       pkg.devDependencies = {
         ...pkg.devDependencies,
@@ -191,17 +205,7 @@ export const maybeAddMachineTranslation: CliStep<
   )
     provider = "gt";
 
-  version = pinned ?? version;
-  // Before 3.7, the CLI reads only the shell: no .env files, no General
-  // Translation, no provider menu. A provider the shell chooses still works.
-  if (
-    version &&
-    mayBeOlderThan(version, { major: 3, minor: 7 }) &&
-    !(provider === "other" && providerIn(process.env) === "other")
-  )
-    ctx.logger.warn(
-      `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${pinned ? "machine-translate script" : "package.json"} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
-    );
+  warnIfOldCli(current);
   return done(provider);
 };
 
@@ -339,9 +343,10 @@ async function chosenProvider(
     [PROVIDER_ENV]: process.env[PROVIDER_ENV]?.trim() || fileEnv[PROVIDER_ENV],
   };
   const chosen = providerIn(env, (message) => args.logger.warn(message));
-  if (chosen) return chosen;
+  if (chosen && chosen !== "gt") return chosen;
 
-  // Like the CLI, read gt.config.json only once no other provider is chosen.
+  // Like the CLI, read gt.config.json only for General Translation, which
+  // fails on a malformed one.
   let projectId: unknown;
   try {
     const config = await readOptional(
@@ -352,7 +357,10 @@ async function chosenProvider(
   } catch (error) {
     return unreadable("gt.config.json", error);
   }
-  return typeof projectId === "string" && projectId.trim() ? "gt" : "unchosen";
+  return (
+    chosen ??
+    (typeof projectId === "string" && projectId.trim() ? "gt" : "unchosen")
+  );
 }
 
 /** The provider `env` chooses: the setting, then API keys, then GT credentials. */

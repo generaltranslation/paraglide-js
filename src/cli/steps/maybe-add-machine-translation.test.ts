@@ -359,11 +359,11 @@ test.each([
 );
 
 test.each([
-  ["a key in .env", "file", true],
-  ["a key in the shell", "shell", false],
+  ["a key in .env", "file"],
+  ["a key in the shell", "shell"],
 ] as const)(
   "with CLI 3.4, %s is kept and warned about: %s",
-  async (_, where, warns) => {
+  async (_, where) => {
     if (where === "shell") process.env.INLANG_DEEPL_API_KEY = "k";
     const result = await run({
       files: {
@@ -373,9 +373,9 @@ test.each([
     });
     expect(result.provider).toBe("other");
     expect(result.informed.join(" ")).toMatch(/kept/i);
-    expect(result.warned).toEqual(
-      warns ? [expect.stringContaining("reads .env files")] : []
-    );
+    expect(result.warned).toEqual([
+      expect.stringContaining("reads .env files"),
+    ]);
   }
 );
 
@@ -602,4 +602,34 @@ test("messages name .env.local and .gitignore in the project's folder", async ()
   ).rejects.toThrow(
     "Couldn't choose General Translation in i18n/.env.local: git tracks i18n/.env.local. Untrack it with `git rm --cached i18n/.env.local`."
   );
+});
+
+test("skipping the menu still warns about an existing script's old CLI", async () => {
+  vi.mocked(utils.promptSelection).mockResolvedValueOnce("none");
+  const result = await run({
+    ...chooseInteractively,
+    files: packageFile({
+      scripts: {
+        "machine-translate":
+          "npx @inlang/cli@3.4.0 machine translate --project ./project.inlang",
+      },
+    }),
+  });
+  expect(result.provider).toBe("unchosen");
+  expect(result.warned).toEqual([
+    expect.stringContaining('machine-translate script has "3.4.0"'),
+  ]);
+});
+
+test.each([
+  ["provider setting", "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n"],
+  ["GT credentials", "GT_API_KEY=k\n"],
+])("a GT %s still checks a malformed gt.config.json", async (_, envLocal) => {
+  const result = await run({
+    files: { "/.env.local": envLocal, "/gt.config.json": "{" },
+  });
+  expect(result.provider).toBe("unknown");
+  expect(result.warned).toEqual([
+    expect.stringContaining("Couldn't read gt.config.json"),
+  ]);
 });
