@@ -8,7 +8,6 @@ import {
 } from "../utils.js";
 import { detectJsonFormatting } from "../../utilities/detect-json-formatting.js";
 import nodePath from "node:path";
-import { execFile } from "node:child_process";
 import { parse as parseEnv } from "dotenv";
 import {
   INLANG_CLI_PACKAGE,
@@ -78,7 +77,7 @@ export const maybeAddMachineTranslation: CliStep<
     const command = scriptForProject(script, relativePath, projectPath);
     if (script && !command) {
       ctx.logger.info(
-        "Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for this project."
+        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}. If it does, add \`--provider gt\` to it to use General Translation (${INLANG_CLI_PACKAGE} 3.8.0 or later), or run it once in a terminal to choose a provider.`
       );
       return undefined;
     }
@@ -87,15 +86,23 @@ export const maybeAddMachineTranslation: CliStep<
   const initial = await readPackage();
   if (!initial) return done();
   // Before 3.7, the CLI reads only the shell: no .env files, no General
-  // Translation, no provider menu.
+  // Translation, no provider menu. Before 3.8, it rejects --provider.
   const warnIfOldCli = ({ pkg, command }: NonNullable<typeof initial>) => {
     const version =
       command?.version ??
       pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
       pkg.dependencies?.[INLANG_CLI_PACKAGE];
-    if (version && mayBeOlderThan(version, { major: 3, minor: 7 }))
+    const where = command?.version
+      ? "machine-translate script"
+      : "package.json";
+    if (!version) return;
+    if (command?.provider && mayBeOlderThan(version, { major: 3, minor: 8 }))
       ctx.logger.warn(
-        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${command?.version ? "machine-translate script" : "package.json"} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+        `The machine-translate script passes --provider, which needs ${INLANG_CLI_PACKAGE} 3.8.0 or later. Your ${where} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+      );
+    else if (mayBeOlderThan(version, { major: 3, minor: 7 }))
+      ctx.logger.warn(
+        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${where} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
       );
   };
 
@@ -106,7 +113,10 @@ export const maybeAddMachineTranslation: CliStep<
     root: ctx.root,
     dir: nodePath.dirname(projectPath),
   };
-  let provider = await chosenProvider(providerContext);
+  let provider = await chosenProvider(
+    providerContext,
+    initial.command?.provider
+  );
   let action: "gt" | "script" | "none";
   if (ctx.machineTranslation === true) action = "script";
   else if (provider !== "unchosen") {
@@ -152,15 +162,34 @@ export const maybeAddMachineTranslation: CliStep<
     const current = await readPackage().catch(() => undefined);
     if (!current?.script) return done();
     warnIfOldCli(current);
-    return done(await chosenProvider(providerContext));
+    return done(
+      await chosenProvider(providerContext, current.command?.provider)
+    );
   }
 
-  let current: Awaited<ReturnType<typeof readPackage>>;
   try {
-    // A user or another tool may have edited the script while the prompt was open.
-    current = await readPackage();
+    // A user or another tool may have edited the script while the prompt was
+    // open.
+    let current = await readPackage();
     if (!current) return done();
-    const { pkg, text, script } = current;
+    // Preserve a provider chosen while the menu was open, too.
+    if (action === "gt")
+      provider = await chosenProvider(
+        providerContext,
+        current.command?.provider
+      );
+    // The choice goes in the script, which is committed, so CI and teammates
+    // use General Translation too: without a key, CI then fails instead of
+    // using the community service. Never replace another provider.
+    const chooseGt =
+      (action === "gt" || ctx.machineTranslation === "gt") &&
+      (provider === "unchosen" || provider === "gt") &&
+      !current.command?.provider;
+    if (ctx.machineTranslation === "gt" && provider === "other")
+      ctx.logger.info(
+        `Kept this project's machine translation provider. To use General Translation, set \`--provider gt\` in the machine-translate script${process.env[PROVIDER_ENV]?.trim() ? ` and remove ${PROVIDER_ENV} from the shell` : ""}.`
+      );
+    const { pkg, text, script, command } = current;
     const version =
       pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
       pkg.dependencies?.[INLANG_CLI_PACKAGE];
@@ -169,12 +198,17 @@ export const maybeAddMachineTranslation: CliStep<
         ...pkg.devDependencies,
         [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
       };
-    if (!script)
+    const newScript = !script
+      ? `inlang machine translate${chooseGt ? " --provider gt" : ""} --project ${shellArgument(relativePath)}`
+      : chooseGt
+        ? command!.withProvider("gt")
+        : undefined;
+    if (newScript)
       pkg.scripts = {
         ...pkg.scripts,
-        [MACHINE_TRANSLATE_SCRIPT_NAME]: `inlang machine translate --project ${shellArgument(relativePath)}`,
+        [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
       };
-    if (!version || !script)
+    if (!version || newScript)
       await ctx.fs.writeFile(
         ctx.packageJsonPath,
         detectJsonFormatting(text)(pkg)
@@ -184,7 +218,23 @@ export const maybeAddMachineTranslation: CliStep<
         `Added ${INLANG_CLI_PACKAGE} ${INLANG_CLI_VERSION_RANGE} to the devDependencies in package.json.`
       );
     if (!script)
-      ctx.logger.success("Added a machine-translate script to package.json.");
+      ctx.logger.success(
+        chooseGt
+          ? "Added a machine-translate script that uses General Translation to package.json."
+          : "Added a machine-translate script to package.json."
+      );
+    else if (newScript)
+      ctx.logger.success(
+        "Chose General Translation with --provider gt in the machine-translate script."
+      );
+    if (chooseGt) provider = "gt";
+    // Warn about the CLI the script now needs.
+    if (newScript)
+      current = {
+        ...current,
+        command: scriptForProject(newScript, relativePath, projectPath),
+      };
+    warnIfOldCli(current);
   } catch (error) {
     ctx.logger.error(
       `Couldn't set up machine translation in package.json: ${String(error)}`
@@ -192,26 +242,6 @@ export const maybeAddMachineTranslation: CliStep<
     if (ctx.interactive === false) throw error;
     return done();
   }
-
-  // Preserve a provider selected while the prompt was open, too.
-  if (action === "gt") provider = await chosenProvider(providerContext);
-  if (ctx.machineTranslation === "gt" && provider === "other")
-    ctx.logger.info(
-      `Kept this project's machine translation provider. To use General Translation, remove ${PROVIDER_ENV} and provider API keys from the shell, ${shown(providerContext, ENV_LOCAL)} and ${shown(providerContext, ".env")}.`
-    );
-  if (
-    action === "gt" &&
-    provider === "unchosen" &&
-    // Unattended, a requested choice that can't be saved fails init, as a
-    // package.json failure does, rather than leaving the provider to chance.
-    (await saveGtChoice({
-      ...providerContext,
-      strict: ctx.interactive === false,
-    }))
-  )
-    provider = "gt";
-
-  warnIfOldCli(current);
   return done(provider);
 };
 
@@ -225,9 +255,10 @@ function scriptForProject(
   const match = script
     .trim()
     .match(
-      /^(?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate[ \t]+--project(?:=|[ \t]+)(.+)$/
+      /^((?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate)(?:[ \t]+--provider(?:=|[ \t]+)([\w-]+))?[ \t]+(--project(?:=|[ \t]+)(.+))$/
     );
   if (!match) return undefined;
+  const [, command, version, provider, projectArgument, argument] = match;
   const windows = nodePath.sep === "\\";
   // Only Windows treats `\` as a separator, so only there do `./a/b` and
   // `.\a\b` name the same project.
@@ -250,9 +281,17 @@ function scriptForProject(
           '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
           ...(/^[\w./:@+-]+$/.test(path) ? [path] : []),
         ]
-    ).includes(match[2]!)
+    ).includes(argument!)
   );
-  return matchesPath ? { version: match[1] } : undefined;
+  return matchesPath
+    ? {
+        version,
+        provider,
+        /** The same command with `--provider name`. */
+        withProvider: (name: string) =>
+          `${command} --provider ${name} ${projectArgument}`,
+      }
+    : undefined;
 }
 
 type ProviderContext = {
@@ -269,86 +308,27 @@ function shown({ root, dir }: ProviderContext, name: string) {
   return toRelativeDisplayPath(root, nodePath.join(dir, name));
 }
 
-/** Saves the choice, or warns (throws when `strict`) and resolves false. */
-async function saveGtChoice(
-  args: ProviderContext & { strict: boolean }
-): Promise<boolean> {
-  const { fs, logger, dir } = args;
-  const envLocal = shown(args, ENV_LOCAL);
-  const gitignore = shown(args, ".gitignore");
-  try {
-    const file = nodePath.join(dir, ENV_LOCAL);
-    if ((await fs.lstat(file).catch(() => undefined))?.isSymbolicLink())
-      throw new Error(
-        `${envLocal} is a symbolic link, which init doesn't change.`
-      );
-    if ((await git(dir, "ls-files", "--error-unmatch")) === 0)
-      throw new Error(
-        `git tracks ${envLocal}. Untrack it with \`git rm --cached ${envLocal}\`.`
-      );
-
-    // As the inlang CLI: add the rule unless git ignores the file, outside a
-    // work tree too, or a later `git init` would commit it.
-    const ignoreFile = nodePath.join(dir, ".gitignore");
-    if (!(await envLocalIgnored(fs, dir, ignoreFile))) {
-      if ((await fs.lstat(ignoreFile).catch(() => undefined))?.isSymbolicLink())
-        logger.warn(
-          `Git doesn't ignore ${envLocal}, and ${gitignore} is a symbolic link, which init doesn't change. Ignore ${envLocal} before the first run so the inlang CLI can save its key.`
-        );
-      else {
-        await appendLine(fs, ignoreFile, ENV_LOCAL);
-        logger.success(`Added ${ENV_LOCAL} to ${gitignore}.`);
-      }
-    }
-    await appendLine(fs, file, `${PROVIDER_ENV}=gt`, 0o600);
-    logger.success(
-      `Chose General Translation for machine translation in ${envLocal}.`
-    );
-    return true;
-  } catch (error) {
-    const reason = `Couldn't choose General Translation in ${envLocal}: ${error instanceof Error ? error.message : String(error)}`;
-    if (args.strict) throw new Error(reason);
-    logger.warn(
-      `${reason} The inlang CLI asks for a provider on its first run.`
-    );
-    return false;
-  }
-}
-
-/**
- * Whether `.env.local` needs no `.gitignore` rule: git ignores it, or, where
- * git can't tell, it is the last line of a `.gitignore` that git would read.
- */
-async function envLocalIgnored(
-  fs: Context["fs"],
-  dir: string,
-  ignoreFile: string
-): Promise<boolean> {
-  const code = await git(dir, "check-ignore", "-q");
-  if (code === 0 || code === 1) return code === 0;
-  // git doesn't read a symlinked .gitignore.
-  if ((await fs.lstat(ignoreFile).catch(() => undefined))?.isSymbolicLink())
-    return false;
-  const lines = ((await readOptional(fs, ignoreFile).catch(() => "")) ?? "")
-    .split(/\r?\n/)
-    .filter((line) => line.trim());
-  // git ignores trailing spaces, and a leading slash anchors the rule here.
-  return lines.at(-1)?.trimEnd().replace(/^\//, "") === ENV_LOCAL;
-}
-
 /** Match the inlang CLI's provider precedence; never replace an existing choice. */
 async function chosenProvider(
-  args: ProviderContext
+  args: ProviderContext,
+  /** The script's `--provider`, which the inlang CLI rejects if unsupported. */
+  scriptProvider?: string
 ): Promise<MachineTranslationProvider> {
+  if (scriptProvider && !PROVIDERS.includes(scriptProvider.toLowerCase())) {
+    args.logger.warn(
+      `The machine-translate script passes --provider "${scriptProvider}", which the inlang CLI doesn't support. Use one of ${PROVIDERS.join(", ")}.`
+    );
+    return "unknown";
+  }
   const unreadable = (file: string, error: unknown) => {
     args.logger.warn(
       `Couldn't read ${shown(args, file)}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
     );
     return "unknown" as const;
   };
-  // As the inlang CLI: the shell wins over `.env.local`, which wins over
-  // `.env`, except that a blank provider setting in the shell falls back to
-  // the files.
+  // As the inlang CLI: the shell wins over the script's `--provider`, which
+  // wins over `.env.local`, which wins over `.env`; a blank provider setting
+  // in the shell falls back to the others.
   let fileEnv: Record<string, string> = {};
   for (const file of [".env", ENV_LOCAL]) {
     try {
@@ -361,7 +341,10 @@ async function chosenProvider(
   const env: Record<string, string | undefined> = {
     ...fileEnv,
     ...process.env,
-    [PROVIDER_ENV]: process.env[PROVIDER_ENV]?.trim() || fileEnv[PROVIDER_ENV],
+    [PROVIDER_ENV]:
+      process.env[PROVIDER_ENV]?.trim() ||
+      scriptProvider ||
+      fileEnv[PROVIDER_ENV],
   };
   const chosen = providerIn(env, (message) => args.logger.warn(message));
   if (chosen && chosen !== "gt") return chosen;
@@ -416,35 +399,4 @@ async function readOptional(
     if (error.code === "ENOENT") return undefined;
     throw error;
   });
-}
-
-/** Append a line without joining it to existing content. */
-async function appendLine(
-  fs: Context["fs"],
-  file: string,
-  line: string,
-  mode?: number
-) {
-  const existing = await readOptional(fs, file);
-  const separator = existing && !existing.endsWith("\n") ? "\n" : "";
-  await fs.appendFile(
-    file,
-    separator + line + "\n",
-    mode ? { mode } : undefined
-  );
-}
-
-/** Exit code of `git <args> -- .env.local`, or undefined if Git couldn't run. */
-function git(dir: string, ...args: string[]): Promise<number | undefined> {
-  return new Promise((resolve) =>
-    execFile("git", [...args, "--", ENV_LOCAL], { cwd: dir }, (error) =>
-      resolve(
-        error === null
-          ? 0
-          : typeof error.code === "number"
-            ? error.code
-            : undefined
-      )
-    )
-  );
 }

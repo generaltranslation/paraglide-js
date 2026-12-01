@@ -21,7 +21,7 @@ These workflows can be combined. For example, translate with General Translation
 
 ## Translate with General Translation
 
-You need a General Translation account. You can [get started for free](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages); see [pricing](https://generaltranslation.com/pricing) for usage charges. The steps below need `@inlang/cli` 3.7.0 or later and Node.js 20.3 or later.
+You need a General Translation account. You can [get started for free](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages); see [pricing](https://generaltranslation.com/pricing) for usage charges. The steps below need `@inlang/cli` 3.7.0 or later (3.8.0 or later for `--provider`) and Node.js 20.3 or later.
 
 ### 1. Translate
 
@@ -42,6 +42,18 @@ Sign-in saves two files next to `project.inlang`:
 
 - `.env.local` gets a development key that can only translate. The command adds `.env.local` to `.gitignore` unless git already ignores it.
 - `gt.config.json` gets the project ID. Commit it, so teammates who sign in use the same project instead of creating their own.
+
+To make General Translation the provider for everyone who runs the command, including CI, pass `--provider gt`, for example in a `package.json` script:
+
+```json
+{
+  "scripts": {
+    "machine-translate": "inlang machine translate --provider gt --project ./project.inlang"
+  }
+}
+```
+
+`npx @inlang/paraglide-js init` adds this script when you choose General Translation. Without `--provider gt` or a committed `gt.config.json`, a run with no key and no terminal, as in CI, uses the community service instead.
 
 If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest machine translate --project ./project.inlang`.
 
@@ -96,7 +108,7 @@ It prints a sign-in link and code for you to open. Once you sign in, it saves th
 Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboard](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), and `GT_PROJECT_ID`, the ID in your committed `gt.config.json`. After installing dependencies, fill missing translations and check them before your build:
 
 ```yaml
-- run: npx @inlang/cli machine translate --project ./project.inlang
+- run: npx @inlang/cli machine translate --provider gt --project ./project.inlang
   env:
     GT_API_KEY: ${{ secrets.GT_API_KEY }}
     GT_PROJECT_ID: ${{ secrets.GT_PROJECT_ID }}
@@ -105,7 +117,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 
 Run this in a trusted workflow, and save the updated message files in a pull request so you can review the translations before deploying them.
 
-Because `gt.config.json` names a General Translation project, a run without the key, as in a pull request from a fork, fails instead of sending your messages to another service.
+Because the command passes `--provider gt` and `gt.config.json` names a General Translation project, a run without the key, as in a pull request from a fork, fails instead of sending your messages to another service.
 
 ## Review with translators
 

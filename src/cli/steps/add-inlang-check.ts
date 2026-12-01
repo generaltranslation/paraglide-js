@@ -7,10 +7,11 @@ import {
 import { updatePackageJson } from "./update-package-json.js";
 
 /**
- * The `@inlang/cli` range `init` adds. 3.4.0 introduced `inlang check`, and
- * 3.7.0 made General Translation the default for `machine translate`.
+ * The `@inlang/cli` range `init` adds. 3.4.0 introduced `inlang check`, 3.7.0
+ * made General Translation the default for `machine translate`, and 3.8.0
+ * added its `--provider` option.
  */
-export const INLANG_CLI_VERSION_RANGE = "^3.7.1";
+export const INLANG_CLI_VERSION_RANGE = "^3.8.0";
 
 export const INLANG_CLI_PACKAGE = "@inlang/cli";
 

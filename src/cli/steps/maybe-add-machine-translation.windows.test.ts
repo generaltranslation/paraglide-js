@@ -7,15 +7,6 @@ vi.mock("node:path", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:path")>();
   return { ...actual.win32, default: actual.win32 };
 });
-vi.mock("node:child_process", () => ({
-  execFile: (
-    _file: string,
-    _args: string[],
-    _options: object,
-    callback: (error: { code: number }) => void
-  ) => callback({ code: 1 }),
-}));
-
 const savedEnv = { ...process.env };
 beforeEach(() => {
   for (const name of Object.keys(process.env))
@@ -50,7 +41,7 @@ test.each([
       scripts: {
         "machine-translate": `inlang machine translate --project ${argument}`,
       },
-      devDependencies: { "@inlang/cli": "^3.7.1" },
+      devDependencies: { "@inlang/cli": "^3.8.0" },
     });
     // Native Windows paths without relying on the host filesystem's semantics.
     const files = new Map([[packageJsonPath, pkg]]);
@@ -82,10 +73,11 @@ test.each([
     expect(result.machineTranslationProvider).toBe(
       configured ? "gt" : undefined
     );
-    expect(files.get(path.join(path.dirname(projectPath), ".env.local"))).toBe(
-      configured ? "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n" : undefined
+    expect(
+      JSON.parse(files.get(packageJsonPath)!).scripts["machine-translate"]
+    ).toBe(
+      `inlang machine translate${configured ? " --provider gt" : ""} --project ${argument}`
     );
-    expect(files.get(packageJsonPath)).toBe(pkg);
-    if (!configured) expect(files.size).toBe(1);
+    expect(files.size).toBe(1);
   }
 );
