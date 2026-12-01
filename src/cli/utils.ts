@@ -30,10 +30,16 @@ export type CliStep<In extends object, Out> = <Ctx extends In>(
 
 /**
  * Wrapper to exit the process if the user presses CTRL+C.
+ *
+ * consola resolves a cancelled prompt with its default answer unless told
+ * otherwise, so we ask for the `Symbol.for("cancel")` marker and exit on it.
  */
 export const prompt: typeof consola.prompt = async (message, options) => {
-  const response = await consola.prompt(message, options);
-  if (response?.toString() === "Symbol(clack:cancel)") {
+  const response = await consola.prompt(message, {
+    ...options,
+    cancel: options?.cancel ?? "symbol",
+  } as typeof options);
+  if (response === Symbol.for("cancel")) {
     process.exit(0);
   }
   return response;
