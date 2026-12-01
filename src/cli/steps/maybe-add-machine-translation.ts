@@ -251,17 +251,19 @@ export const maybeAddMachineTranslation: CliStep<
 
   const write = async () => {
     try {
+      // Keep edits made while the project loaded; this plan assumed the old
+      // provider settings, script and CLI version. Read package.json last,
+      // just before writing it.
+      const providerNow = await chosenProvider(
+        { ...providerContext, logger: { warn() {} } },
+        command?.provider
+      );
       const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
       const pkg = JSON.parse(text);
-      // Keep edits made while the project loaded; this plan assumed the old
-      // script, CLI version and provider settings.
       if (
+        providerNow !== plannedFor ||
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
-        declaredCliVersion(pkg) !== version ||
-        (await chosenProvider(
-          { ...providerContext, logger: { warn() {} } },
-          command?.provider
-        )) !== plannedFor
+        declaredCliVersion(pkg) !== version
       ) {
         ctx.logger.info(
           `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`
