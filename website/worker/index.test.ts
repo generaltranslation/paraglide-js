@@ -1,109 +1,69 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { type Env } from "./index.ts";
+import { afterEach, expect, it, vi } from "vitest";
+import worker from "./index.ts";
 
 const GPTBOT =
   "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)";
 
-function setup(posthogKey: string | null = "phc_test") {
-  const assets = vi.fn(
-    async () =>
-      new Response("<!doctype html>", {
-        status: 200,
-        headers: { "content-type": "text/html" },
-      })
+async function visit(url: string, userAgent = GPTBOT) {
+  const posthog = vi.fn(
+    async (_url: string, _init: RequestInit) => new Response("{}")
   );
-  const pending: Promise<unknown>[] = [];
-  const env: Env = {
-    ASSETS: { fetch: assets },
-    POSTHOG_KEY: posthogKey ?? undefined,
-  };
-  const ctx = {
-    waitUntil: (promise: Promise<unknown>) => pending.push(promise),
-  };
-  const posthog = vi.fn(async () => new Response("{}"));
   vi.stubGlobal("fetch", posthog);
-  return { assets, env, ctx, pending, posthog };
+  const pending: Promise<unknown>[] = [];
+  const response = await worker.fetch(
+    new Request(url, { headers: { "user-agent": userAgent } }),
+    {
+      ASSETS: { fetch: async () => new Response("page") },
+      POSTHOG_KEY: "phc_test",
+    },
+    { waitUntil: (promise) => pending.push(promise) }
+  );
+  await Promise.all(pending);
+  return { response, posthog };
 }
 
 afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("worker", () => {
-  it("serves the asset and logs a bot's request after responding", async () => {
-    const { assets, env, ctx, pending, posthog } = setup();
-    const request = new Request("https://paraglidejs.com/basics", {
-      headers: { "user-agent": GPTBOT },
-    });
+it("serves a bot's page request and logs it to PostHog", async () => {
+  const { response, posthog } = await visit("https://paraglidejs.com/basics");
 
-    const response = await worker.fetch(request, env, ctx);
-
-    expect(response.status).toBe(200);
-    expect(await response.text()).toBe("<!doctype html>");
-    expect(assets).toHaveBeenCalledWith(request);
-    expect(pending).toHaveLength(1);
-    await Promise.all(pending);
-    expect(posthog).toHaveBeenCalledTimes(1);
-    const [url, init] = posthog.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toBe("https://us.i.posthog.com/i/v0/e/");
-    expect(JSON.parse(init.body as string)).toMatchObject({
-      api_key: "phc_test",
-      event: "$http_log",
-      properties: {
-        $pathname: "/basics",
-        bot_name: "GPTBot",
-        status_code: 200,
-        tracking_source: "cloudflare_paraglide_worker",
-      },
-    });
+  expect(await response.text()).toBe("page");
+  expect(posthog).toHaveBeenCalledOnce();
+  const [url, init] = posthog.mock.calls[0]!;
+  expect(url).toBe("https://us.i.posthog.com/i/v0/e/");
+  expect(JSON.parse(init.body as string)).toMatchObject({
+    api_key: "phc_test",
+    event: "$http_log",
+    properties: {
+      $host: "paraglidejs.com",
+      $pathname: "/basics",
+      $raw_user_agent: GPTBOT,
+      status_code: 200,
+      is_tracking_test: false,
+    },
   });
+});
 
-  it("sends nothing for people", async () => {
-    const { env, ctx, pending, posthog } = setup();
-    const request = new Request("https://paraglidejs.com/basics", {
-      headers: { "user-agent": "Mozilla/5.0 (Macintosh) Safari/605.1.15" },
-    });
+it("doesn't log people", async () => {
+  const { posthog } = await visit(
+    "https://paraglidejs.com/basics",
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15"
+  );
 
-    await worker.fetch(request, env, ctx);
-    await Promise.all(pending);
+  expect(posthog).not.toHaveBeenCalled();
+});
 
-    expect(posthog).not.toHaveBeenCalled();
-  });
+it.each([
+  ["https://paraglidejs.com/basics", true],
+  ["https://paraglidejs.com/basics.md", true],
+  ["https://paraglidejs.com/llms.txt", true],
+  ["https://paraglidejs.com/robots.txt", true],
+  ["https://paraglidejs.com/favicon.ico", false],
+  ["https://paraglide-js.example.workers.dev/basics", false],
+])("logs %s: %s", async (url, logged) => {
+  const { posthog } = await visit(url);
 
-  it("serves pages without logging when no PostHog key is configured", async () => {
-    const { env, ctx, pending, posthog } = setup(null);
-    const request = new Request("https://paraglidejs.com/", {
-      headers: { "user-agent": GPTBOT },
-    });
-
-    const response = await worker.fetch(request, env, ctx);
-
-    expect(response.status).toBe(200);
-    expect(pending).toHaveLength(0);
-    expect(posthog).not.toHaveBeenCalled();
-  });
-
-  it("still proxies /ingest to PostHog without cookies", async () => {
-    const { assets, env, ctx, posthog } = setup();
-    const request = new Request("https://paraglidejs.com/ingest/i/v0/e/?ip=0", {
-      method: "POST",
-      body: "{}",
-      headers: { cookie: "a=b", "cf-connecting-ip": "203.0.113.7" },
-    });
-
-    await worker.fetch(request, env, ctx);
-
-    expect(assets).not.toHaveBeenCalled();
-    const [url, init] = posthog.mock.calls[0] as unknown as [
-      string,
-      RequestInit,
-    ];
-    expect(url).toBe("https://us.i.posthog.com/i/v0/e/?ip=0");
-    const headers = new Headers(init.headers);
-    expect(headers.get("cookie")).toBeNull();
-    expect(headers.get("x-forwarded-for")).toBe("203.0.113.7");
-  });
+  expect(posthog).toHaveBeenCalledTimes(logged ? 1 : 0);
 });

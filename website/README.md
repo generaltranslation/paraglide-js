@@ -2,6 +2,8 @@
 
 Source for [paraglidejs.com](https://paraglidejs.com). It is a TanStack Start app that is prerendered to static HTML at build time and served by the `paraglide-js` Cloudflare Worker as static assets.
 
+The Worker also logs requests from search and AI bots, which don't run the client-side analytics, to PostHog as `$http_log` events.
+
 ## Development
 
 From the repository root:
@@ -30,12 +32,6 @@ Cloudflare Workers Builds deploys the site on every merge to `main`. Builds for 
 | Deploy command | `npx wrangler deploy --config website/wrangler.jsonc`                                |
 
 Build and deploy logs are on the Worker's **Deployments** tab in the Cloudflare dashboard.
-
-### Bot request logs
-
-The Worker runs before pages, `.md` files, robots.txt and llms*.txt (`run_worker_first` in `wrangler.jsonc`), so it can log requests from search and AI bots that don't run JavaScript. For each one it sends a `$http_log` event to PostHog after the response, with `tracking_source: cloudflare_paraglide_worker`. The event matches what generaltranslation.com's Vercel log drain sends, so the same insights work for both sites. Visitors' requests aren't logged.
-
-To check the pipeline, request a page with a user agent containing `GT-Site-Tracking-Check`. The event is marked `is_tracking_test: true`.
 
 ### Environment variables
 
