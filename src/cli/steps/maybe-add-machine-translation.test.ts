@@ -497,42 +497,41 @@ test.each(oldCli)(
 );
 
 test.each([
-  ["a script", { scripts: { "machine-translate": "my-translator" } }],
-  ["an older CLI", { devDependencies: { "@inlang/cli": "^3.7.1" } }],
-])("%s added before init saves package.json is kept", async (_, edited) => {
-  const { fs } = memfs(packageFile({}));
-  const result = await maybeAddMachineTranslation({
-    fs: fs.promises as unknown as typeof import("node:fs/promises"),
-    logger: new Logger({ silent: true, prefix: false }),
-    projectPath: "./project.inlang",
-    root: "/",
-    packageJsonPath: "/package.json",
-    interactive: false,
-    machineTranslation: "gt",
-  });
-  fs.writeFileSync("/package.json", JSON.stringify(edited));
-  expect(await result.writeMachineTranslation?.()).toBe(false);
-  expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(edited);
-});
-
-test("a provider changed before init saves package.json is kept", async () => {
-  const { fs } = memfs({
-    ...packageFile({}),
-    "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n",
-  });
-  const result = await maybeAddMachineTranslation({
-    fs: fs.promises as unknown as typeof import("node:fs/promises"),
-    logger: new Logger({ silent: true, prefix: false }),
-    projectPath: "./project.inlang",
-    root: "/",
-    packageJsonPath: "/package.json",
-    interactive: false,
-    machineTranslation: "gt",
-  });
-  fs.writeFileSync("/.env.local", "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n");
-  expect(await result.writeMachineTranslation?.()).toBe(false);
-  expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual({});
-});
+  ["a script", {}, { scripts: { "machine-translate": "my-translator" } }],
+  ["an older CLI", {}, { devDependencies: { "@inlang/cli": "^3.7.1" } }],
+  [
+    "a provider",
+    { "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n" },
+    { "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n" },
+  ],
+] as const)(
+  "%s changed before init saves package.json is kept",
+  async (_, before, edit) => {
+    for (const interactive of [true, false]) {
+      const { fs } = memfs({ ...before, ...packageFile({}) });
+      const result = await maybeAddMachineTranslation({
+        fs: fs.promises as unknown as typeof import("node:fs/promises"),
+        logger: new Logger({ silent: true, prefix: false }),
+        projectPath: "./project.inlang",
+        root: "/",
+        packageJsonPath: "/package.json",
+        interactive,
+        machineTranslation: "gt",
+      });
+      const edited = "/.env.local" in edit ? {} : edit;
+      if ("/.env.local" in edit)
+        fs.writeFileSync("/.env.local", edit["/.env.local"]);
+      else fs.writeFileSync("/package.json", JSON.stringify(edit));
+      const saving = result.writeMachineTranslation!();
+      // Unattended, a GT choice that wasn't saved fails, as it does elsewhere.
+      if (interactive) await expect(saving).resolves.toBe(false);
+      else await expect(saving).rejects.toThrow("Rerun init");
+      expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(
+        edited
+      );
+    }
+  }
+);
 
 test("choosing GT with an old CLI reports that it needs an update", async () => {
   vi.mocked(utils.promptSelection).mockResolvedValueOnce("gt");

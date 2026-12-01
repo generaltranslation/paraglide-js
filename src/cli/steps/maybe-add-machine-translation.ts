@@ -250,6 +250,7 @@ export const maybeAddMachineTranslation: CliStep<
   if (chooseGt) provider = "gt";
 
   const write = async () => {
+    let changed = false;
     try {
       // Keep edits made while the project loaded; this plan assumed the old
       // provider settings, script and CLI version. Read package.json last,
@@ -260,33 +261,39 @@ export const maybeAddMachineTranslation: CliStep<
       );
       const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
       const pkg = JSON.parse(text);
-      if (
+      changed =
         providerNow !== plannedFor ||
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
-        declaredCliVersion(pkg) !== version
-      ) {
-        ctx.logger.info(
-          `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`
-        );
-        return false;
+        declaredCliVersion(pkg) !== version;
+      if (!changed) {
+        if (!version)
+          pkg.devDependencies = {
+            ...pkg.devDependencies,
+            [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
+          };
+        if (newScript)
+          pkg.scripts = {
+            ...pkg.scripts,
+            [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
+          };
+        if (!version || newScript)
+          await ctx.fs.writeFile(
+            ctx.packageJsonPath,
+            detectJsonFormatting(text)(pkg)
+          );
       }
-      if (!version)
-        pkg.devDependencies = {
-          ...pkg.devDependencies,
-          [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
-        };
-      if (newScript)
-        pkg.scripts = {
-          ...pkg.scripts,
-          [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
-        };
-      if (!version || newScript)
-        await ctx.fs.writeFile(
-          ctx.packageJsonPath,
-          detectJsonFormatting(text)(pkg)
-        );
     } catch (error) {
       failed(error);
+      return false;
+    }
+    if (changed) {
+      const reason = `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`;
+      // An unattended choice that wasn't saved fails, as it does elsewhere.
+      if (ctx.interactive === false && ctx.machineTranslation === "gt")
+        throw new Error(
+          `${reason} Rerun init to finish setting up General Translation.`
+        );
+      ctx.logger.info(reason);
       return false;
     }
     if (!version)
