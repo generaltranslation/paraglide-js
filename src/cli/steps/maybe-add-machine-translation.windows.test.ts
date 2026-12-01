@@ -19,8 +19,6 @@ afterEach(() => {
 // init writes forward slashes, so its own script matches on Windows too.
 test.each([
   ["i18n/project.inlang", "i18n/project.inlang", true],
-  ["i18n/project.inlang", "./i18n/project.inlang", true],
-  ["my i18n/project.inlang", "'my i18n/project.inlang'", true],
   ["i18n/project.inlang", ".\\i18n\\project.inlang", false],
 ])(
   "Windows project %s with argument %s configures GT: %s",

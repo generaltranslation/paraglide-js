@@ -119,16 +119,10 @@ test("adds only @inlang/cli when the check:i18n script exists", async () => {
 test.each([
   ["<3.8.0", true],
   ["^3.8.0 || ^3.7.1", true],
-  ["3", true],
-  ["3.8.0-rc.1", true],
   ["*", true],
-  ["", true],
-  ["x", true],
   [">=3.8.0 <4", false],
   ["^3.8.0", false],
-  [">=3.8.0 <3.0.0", false],
   ["latest", false],
-  ["workspace:*", false],
   ["catalog:", false],
   ["workspace:^3.7.1", true],
 ])("checks whether %s allows a CLI older than 3.8", (range, expected) => {

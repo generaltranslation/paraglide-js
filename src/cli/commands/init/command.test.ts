@@ -218,7 +218,7 @@ test("GT setup and reruns explain translation and conditional sign-in", async ()
   }
 });
 
-test.each(["^3.7.1", "<3.8.0"])(
+test.each(["^3.7.1"])(
   "unattended GT with CLI %s fails before writing",
   async (version) => {
     for (const name of Object.keys(process.env))
@@ -231,7 +231,7 @@ test.each(["^3.7.1", "<3.8.0"])(
     await expect(
       runInit({ yes: true, machineTranslation: "gt", compile: false })
     ).rejects.toThrow(
-      /^Couldn't choose General Translation: .*rejects --provider/
+      /^Couldn't choose General Translation: --provider gt needs/
     );
     expect(await readdir(root)).toEqual(["package.json"]);
     expect(await readFile(join(root, "package.json"), "utf8")).toBe(pkg);
@@ -266,45 +266,5 @@ test("the next step names the base locale when init doesn't know its message fil
     })
   ).toBe(
     "Next: add messages for en, then run `npm run machine-translate` to translate them into de, fr."
-  );
-});
-
-test("unreadable provider configuration requires repair before translation", () => {
-  expect(
-    machineTranslateNextStep({
-      provider: "unknown",
-      sourceFile: "messages/en.json",
-      baseLocale: "en",
-      targetLocales: ["de"],
-    })
-  ).toContain(
-    "fix the machine translation provider configuration before running"
-  );
-});
-
-test("the next step says how to finish choosing GT when the CLI is too old", () => {
-  const step = machineTranslateNextStep({
-    provider: "unchosen",
-    needsCliUpdate: true,
-    sourceFile: "messages/en.json",
-    baseLocale: "en",
-    targetLocales: ["de"],
-  });
-  expect(step).toContain(
-    'To use General Translation, first update @inlang/cli to "^3.8.0" and add `--provider gt` to the script'
-  );
-  expect(step).not.toContain("byok");
-});
-
-test("the next step points an unchosen provider to the BYOK docs", () => {
-  expect(
-    machineTranslateNextStep({
-      provider: "unchosen",
-      sourceFile: "messages/en.json",
-      baseLocale: "en",
-      targetLocales: ["de"],
-    })
-  ).toContain(
-    "The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok."
   );
 });

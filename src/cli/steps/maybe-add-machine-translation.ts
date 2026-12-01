@@ -61,8 +61,6 @@ export const maybeAddMachineTranslation: CliStep<
   Context,
   {
     machineTranslationProvider: MachineTranslationProvider | undefined;
-    /** General Translation was chosen, but the CLI is too old for --provider. */
-    machineTranslationNeedsCliUpdate?: boolean;
     /**
      * Saves the script and dependency to package.json. init calls it once the
      * project loads, so a failed init leaves package.json as it was. Resolves
@@ -73,12 +71,10 @@ export const maybeAddMachineTranslation: CliStep<
 > = async (ctx) => {
   const done = (
     machineTranslationProvider?: MachineTranslationProvider,
-    machineTranslationNeedsCliUpdate?: boolean,
     writeMachineTranslation?: () => Promise<boolean>
   ) => ({
     ...ctx,
     machineTranslationProvider,
-    machineTranslationNeedsCliUpdate,
     writeMachineTranslation,
   });
   if (
@@ -99,10 +95,10 @@ export const maybeAddMachineTranslation: CliStep<
     const command = scriptForProject({ script, relativePath });
     if (script && !command) {
       ctx.logger.info(
-        "Kept your machine-translate script and provider settings." +
+        "Kept your machine-translate script." +
           (/--provider\b/.test(String(script))
             ? ""
-            : ` If your script runs \`inlang machine translate\`, add \`--provider gt\` to use General Translation (${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later), or run it once in a terminal to choose a provider.`)
+            : ` If it runs \`inlang machine translate\`, add \`--provider gt\` to use General Translation (${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later).`)
       );
       return undefined;
     }
@@ -117,11 +113,11 @@ export const maybeAddMachineTranslation: CliStep<
     if (!version) return;
     if (command?.provider && mayBeOlderThan(version, PROVIDER_FLAG_CLI))
       ctx.logger.warn(
-        `The machine-translate script passes --provider, which needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later. Your package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+        `--provider needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later, and package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
       );
     else if (mayBeOlderThan(version, { major: 3, minor: 7 }))
       ctx.logger.warn(
-        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+        `General Translation and provider selection need ${INLANG_CLI_PACKAGE} 3.7.0 or later, and package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
       );
   };
 
@@ -217,20 +213,17 @@ export const maybeAddMachineTranslation: CliStep<
   const runs = version ?? INLANG_CLI_VERSION_RANGE;
   const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
   // A project that already chose General Translation keeps that choice.
-  const needsCliUpdate = wantsGt && !chooseGt && provider === "unchosen";
-  if (needsCliUpdate) {
-    const reason = `${INLANG_CLI_PACKAGE} "${runs}" in package.json may be older than ${PROVIDER_FLAG_VERSION}, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+  if (wantsGt && !chooseGt && provider === "unchosen") {
+    const reason = `--provider gt needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later, and package.json has "${runs}". Update it to "${INLANG_CLI_VERSION_RANGE}", then add the flag to the machine-translate script.`;
     // Unattended, a requested choice that can't be saved fails init before it
     // writes anything.
     if (ctx.interactive === false && ctx.machineTranslation === "gt")
       throw new Error(`Couldn't choose General Translation: ${reason}`);
-    ctx.logger.warn(
-      `Didn't choose General Translation in the machine-translate script: ${reason} Until then, its first run asks for a provider.`
-    );
+    ctx.logger.warn(`Didn't choose General Translation: ${reason}`);
   }
   if (ctx.machineTranslation === "gt" && provider === "other")
     ctx.logger.info(
-      `Kept this project's machine translation provider. To use General Translation, ${[
+      `Kept this project's provider. To use General Translation, ${[
         ...(command?.provider
           ? []
           : ["set `--provider gt` in the machine-translate script"]),
@@ -287,13 +280,11 @@ export const maybeAddMachineTranslation: CliStep<
       return false;
     }
     if (changed) {
-      const reason = `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`;
+      const reason = `Left package.json unchanged: it or the provider settings changed while init ran.`;
       // Unattended, requested setup that wasn't saved fails, as it does
       // elsewhere. Unattended runs only get here with --machine-translation.
       if (ctx.interactive === false)
-        throw new Error(
-          `${reason} Rerun init to finish setting up machine translation.`
-        );
+        throw new Error(`${reason} Rerun init to set up machine translation.`);
       ctx.logger.info(reason);
       return false;
     }
@@ -320,7 +311,7 @@ export const maybeAddMachineTranslation: CliStep<
     });
     return true;
   };
-  return done(provider, needsCliUpdate || undefined, write);
+  return done(provider, write);
 
   function failed(error: unknown) {
     ctx.logger.error(
@@ -458,7 +449,6 @@ function providerIn(
     );
     return "unknown";
   }
-  // As the CLI: any non-empty key counts, even whitespace.
   if (OWN_KEYS.some((name) => env[name])) return "other";
   return undefined;
 }

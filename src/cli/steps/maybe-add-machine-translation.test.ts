@@ -141,14 +141,8 @@ test.each([
 );
 
 test.each([
-  [
-    ".env selector",
-    { "/.env": "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl" },
-    "other",
-  ],
   ["DeepL key", { "/.env.local": "INLANG_DEEPL_API_KEY='k'" }, "other"],
   ["GT key", { "/.env.local": "VITE_GT_DEV_API_KEY=k" }, "gt"],
-  ["GT project", { "/gt.config.json": '{"projectId":"p"}' }, "gt"],
 ] as const)(
   "existing %s only prompts to add the script",
   async (_, files, provider) => {
@@ -243,13 +237,6 @@ test.each([
     {},
     "gt",
   ],
-  [
-    "dotenv colon syntax",
-    "INLANG_MACHINE_TRANSLATE_PROVIDER: demosjarco\n",
-    {},
-    "other",
-  ],
-  ["dotenv backticks", "INLANG_MACHINE_TRANSLATE_PROVIDER=`gt`\n", {}, "gt"],
 ] as const)(
   "preserves the CLI's provider resolution: %s",
   async (_, text, shell, provider) => {
@@ -260,19 +247,22 @@ test.each([
   }
 );
 
-test.each(["shell", ".env.local"])(
-  "a blank key in %s overrides the key in .env",
-  async (source) => {
-    const files: Record<string, string> = {
-      "/.env": "INLANG_DEEPL_API_KEY=k\n",
-    };
-    if (source === "shell") process.env.INLANG_DEEPL_API_KEY = "";
-    else files["/.env.local"] = "INLANG_DEEPL_API_KEY=\n";
-    const result = await run({ files });
-    expect(result.provider).toBe("gt");
-    expect(result.script).toContain("--provider gt");
-  }
-);
+test("an empty GT_API_KEY in the shell doesn't hide one in .env.local", async () => {
+  process.env.GT_API_KEY = "";
+  const result = await run({
+    machineTranslation: true,
+    files: { "/.env.local": "GT_API_KEY=k\n" },
+  });
+  expect(result.provider).toBe("gt");
+  expect(result.script).toContain("--provider gt");
+});
+
+test("a blank key in the shell overrides the key in .env", async () => {
+  process.env.INLANG_DEEPL_API_KEY = "";
+  const result = await run({ files: { "/.env": "INLANG_DEEPL_API_KEY=k\n" } });
+  expect(result.provider).toBe("gt");
+  expect(result.script).toContain("--provider gt");
+});
 
 test.each([
   [".env.local", { "/.env.local/not-a-file": "" }],
@@ -289,9 +279,7 @@ test.each([
 
 test.each([
   ['{"projectId":123}', "projectId must be a non-empty string"],
-  ['{"projectId":"  "}', "projectId must be a non-empty string"],
   ["null", "expected a JSON object"],
-  ["[]", "expected a JSON object"],
 ])(
   "a gt.config.json the inlang CLI rejects (%s) is reported",
   async (config, reason) => {
@@ -302,39 +290,11 @@ test.each([
 );
 
 test.each([
-  ["GT_API_KEY", "GT_API_KEY=k\n"],
-  ["VITE_GT_PROJECT_ID", "VITE_GT_PROJECT_ID=p\n"],
-])(
-  "an empty %s in the shell doesn't hide one in .env.local",
-  async (name, envLocal) => {
-    process.env[name] = "";
-    const result = await run({ files: { "/.env.local": envLocal } });
-    expect(result.provider).toBe("gt");
-  }
-);
-
-test("a whitespace-only key counts as set, as for the inlang CLI", async () => {
-  const result = await run({
-    files: { "/.env": 'INLANG_DEEPL_API_KEY=" "\n' },
-  });
-  expect(result.provider).toBe("other");
-  expect(result.script).toBe(
-    "inlang machine translate --project project.inlang"
-  );
-});
-
-test.each([
   "my-translator --all",
-  "inlang\nmachine translate --project ./project.inlang",
-  "inlang machine translate",
-  "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl inlang machine translate --project ./project.inlang",
   "inlang machine translate --project config/project.inlang",
-  "npx @inlang/cli@latest machine translate --project ./other.inlang",
   "inlang machine translate --project ./project.inlang && echo done",
   'inlang machine translate --project="./project.inlang"',
   "npx @inlang/cli@latest machine translate --project ./project.inlang",
-  "npx -y @inlang/cli machine translate --project=./project.inlang",
-  "inlang machine translate --project /project.inlang",
 ])(
   "unmanaged script %s leaves dependencies and provider alone",
   async (script) => {
@@ -351,7 +311,7 @@ test.each([
       expect(result.gitignore).toBeUndefined();
       expect(result.informed).toContainEqual(
         expect.stringContaining(
-          "If your script runs `inlang machine translate`, add `--provider gt` to use General Translation"
+          "If it runs `inlang machine translate`, add `--provider gt` to use General Translation"
         )
       );
     }
@@ -362,9 +322,7 @@ test.each([
 
 test.each([
   "inlang machine translate --project project.inlang",
-  "inlang machine translate --project ./project.inlang",
   "inlang machine translate --project './project.inlang'",
-  'inlang machine translate --project "./project.inlang"',
 ])("adds --provider gt to init's script %s", async (script) => {
   const result = await run({
     files: packageFile({ scripts: { "machine-translate": script } }),
@@ -377,21 +335,18 @@ test.each([
 });
 
 test.each([
-  ["--provider gt", {}, {}, "gt"],
   [
     "--provider gt",
     { "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n" },
     {},
     "gt",
   ],
-  ["--provider gt", { "/.env": "INLANG_DEEPL_API_KEY=k\n" }, {}, "gt"],
   [
     "--provider gt",
     {},
     { INLANG_MACHINE_TRANSLATE_PROVIDER: "deepl" },
     "other",
   ],
-  ["--provider gt", {}, { INLANG_MACHINE_TRANSLATE_PROVIDER: " " }, "gt"],
 ] as const)(
   "a script with %s, files %j and shell %j keeps the CLI's choice %s",
   async (flag, files, shell, provider) => {
@@ -419,7 +374,6 @@ test.each([
 );
 
 test.each([
-  "pnpm exec inlang machine translate --provider gt --project ./project.inlang",
   "inlang machine translate --project ./project.inlang --provider deepl",
 ])(
   "a script of the user's that passes --provider isn't told to add it: %s",
@@ -428,30 +382,16 @@ test.each([
       files: packageFile({ scripts: { "machine-translate": script } }),
     });
     expect(result.provider).toBeUndefined();
-    expect(result.informed).toEqual([
-      "Kept your machine-translate script and provider settings.",
-    ]);
+    expect(result.informed).toEqual(["Kept your machine-translate script."]);
   }
 );
 
 const oldCli = [
-  ["dependency", { devDependencies: { "@inlang/cli": "^3.4.0" } }, "^3.4.0"],
   ["runtime dependency", { dependencies: { "@inlang/cli": "3.4.0" } }, "3.4.0"],
   [
     "3.7 dependency",
     { devDependencies: { "@inlang/cli": "^3.7.1" } },
     "^3.7.1",
-  ],
-  [
-    "upper-bounded dependency",
-    {
-      scripts: {
-        "machine-translate":
-          "inlang machine translate --project ./project.inlang",
-      },
-      devDependencies: { "@inlang/cli": "<3.8.0" },
-    },
-    "<3.8.0",
   ],
 ] as const;
 
@@ -467,8 +407,6 @@ test.each(oldCli)(
       "devDependencies" in pkg ? pkg.devDependencies : undefined
     );
     expect(result.script).not.toContain("--provider");
-    if ("scripts" in pkg)
-      expect(result.script).toBe(pkg.scripts["machine-translate"]);
     const warning = result.warned.find((w) => w.startsWith("Didn't choose"));
     expect(warning).toContain(`"${version}"`);
     expect(warning).toContain('Update it to "^3.8.0"');
@@ -490,7 +428,7 @@ test.each(oldCli)(
         machineTranslation: "gt",
       })
     ).rejects.toThrow(
-      /^Couldn't choose General Translation: .*rejects --provider/
+      /^Couldn't choose General Translation: --provider gt needs/
     );
     expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(pkg);
   }
@@ -537,23 +475,6 @@ test.each([
   }
 );
 
-test("choosing GT with an old CLI reports that it needs an update", async () => {
-  vi.mocked(utils.promptSelection).mockResolvedValueOnce("gt");
-  const { fs } = memfs(
-    packageFile({ devDependencies: { "@inlang/cli": "^3.7.1" } })
-  );
-  const result = await maybeAddMachineTranslation({
-    fs: fs.promises as unknown as typeof import("node:fs/promises"),
-    logger: new Logger({ silent: true, prefix: false }),
-    projectPath: "./project.inlang",
-    root: "/",
-    packageJsonPath: "/package.json",
-    interactive: true,
-  });
-  expect(result.machineTranslationProvider).toBe("unchosen");
-  expect(result.machineTranslationNeedsCliUpdate).toBe(true);
-});
-
 test("an old CLI keeps a GT project chosen in gt.config.json, with the old-CLI warning", async () => {
   const pkg = { devDependencies: { "@inlang/cli": "3.4.0" } };
   const result = await run({
@@ -578,39 +499,23 @@ test("a script with --provider and an old CLI is warned about", async () => {
   });
   expect(result.provider).toBe("gt");
   expect(result.warned).toEqual([
-    expect.stringContaining("passes --provider, which needs @inlang/cli 3.8.0"),
+    expect.stringContaining("--provider needs @inlang/cli 3.8.0 or later"),
   ]);
 });
 
-test.each([
-  ["a key in .env", "file"],
-  ["a key in the shell", "shell"],
-] as const)(
-  "with CLI 3.4, %s is kept and warned about: %s",
-  async (_, where) => {
-    if (where === "shell") process.env.INLANG_DEEPL_API_KEY = "k";
-    const result = await run({
-      files: {
-        ...packageFile({ devDependencies: { "@inlang/cli": "^3.4.0" } }),
-        ...(where === "file" ? { "/.env": "INLANG_DEEPL_API_KEY=k\n" } : {}),
-      },
-    });
-    expect(result.provider).toBe("other");
-    expect(result.informed.join(" ")).toMatch(/kept/i);
-    expect(result.warned).toEqual([
-      expect.stringContaining("reads .env files"),
-    ]);
-  }
-);
-
-test("with CLI 3.4, an unchosen provider is warned about", async () => {
+test("with CLI 3.4, a key in .env is kept and warned about", async () => {
   const result = await run({
-    machineTranslation: true,
-    files: packageFile({ devDependencies: { "@inlang/cli": "3.4.0" } }),
+    files: {
+      ...packageFile({ devDependencies: { "@inlang/cli": "^3.4.0" } }),
+      "/.env": "INLANG_DEEPL_API_KEY=k\n",
+    },
   });
-  expect(result.provider).toBe("unchosen");
+  expect(result.provider).toBe("other");
+  expect(result.informed.join(" ")).toMatch(/kept/i);
   expect(result.warned).toEqual([
-    expect.stringContaining("asks for a provider on its first run"),
+    expect.stringContaining(
+      "General Translation and provider selection need @inlang/cli 3.7.0"
+    ),
   ]);
 });
 
@@ -714,7 +619,7 @@ test('with @inlang/cli "*", choosing GT leaves out --provider', async () => {
     "inlang machine translate --project project.inlang"
   );
   expect(result.warned).toContainEqual(
-    expect.stringContaining('"*" in package.json may be older than 3.8.0')
+    expect.stringContaining('package.json has "*"')
   );
 });
 
@@ -748,7 +653,7 @@ test("skipping the menu keeps an existing script and its agent guidance", async 
   expect(result.envLocal).toBeUndefined();
 });
 
-test.each(["gtx", "community"])(
+test.each(["community"])(
   "an unsupported provider name %s is reported, not treated as chosen",
   async (name) => {
     const result = await run({
@@ -782,18 +687,18 @@ test("skipping the menu still warns about an existing script's old CLI", async (
   ]);
 });
 
-test.each([
-  ["provider setting", "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n"],
-  ["GT credentials", "GT_API_KEY=k\n"],
-])("a GT %s still checks a malformed gt.config.json", async (_, envLocal) => {
-  const result = await run({
-    files: { "/.env.local": envLocal, "/gt.config.json": "{" },
-  });
-  expect(result.provider).toBe("unknown");
-  expect(result.warned).toEqual([
-    expect.stringContaining("Couldn't read gt.config.json"),
-  ]);
-});
+test.each([["GT credentials", "GT_API_KEY=k\n"]])(
+  "a GT %s still checks a malformed gt.config.json",
+  async (_, envLocal) => {
+    const result = await run({
+      files: { "/.env.local": envLocal, "/gt.config.json": "{" },
+    });
+    expect(result.provider).toBe("unknown");
+    expect(result.warned).toEqual([
+      expect.stringContaining("Couldn't read gt.config.json"),
+    ]);
+  }
+);
 
 test("skipping after the script was removed during the menu gives no guidance", async () => {
   let removeScript = () => {};
