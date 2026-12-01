@@ -94,16 +94,15 @@ export const addInlangCheck: CliStep<
 };
 
 /**
- * Whether a range allows a version before `major.minor`. Specs without a
- * version number (`*`, `latest`, `workspace:*`, `catalog:`) are trusted, so a
- * wrong guess fails loudly when the CLI runs. Other non-semver specs are
- * judged by the version they name.
+ * Whether a range allows a version before `major.minor`. Semver ranges count,
+ * including `*`. Tags and references without a version (`latest`,
+ * `workspace:*`, `catalog:`) are trusted; other non-semver specs are judged
+ * by the version they name.
  */
 export function mayBeOlderThan(
   range: string,
   { major, minor }: { major: number; minor: number }
 ): boolean {
-  if (!/\d/.test(range)) return false;
   if (validRange(range) !== null) {
     const minimum = minVersion(range);
     return minimum !== null && lt(minimum, `${major}.${minor}.0`);

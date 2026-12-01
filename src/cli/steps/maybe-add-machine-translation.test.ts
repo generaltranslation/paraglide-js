@@ -639,6 +639,43 @@ test("a provider chosen during the menu is preserved", async () => {
   expect(result.gitignore).toBeUndefined();
 });
 
+test("a provider changed during the confirm prompt isn't overridden with GT", async () => {
+  let changeProvider = () => {};
+  vi.mocked(utils.prompt).mockImplementationOnce(async () => {
+    changeProvider();
+    return true as never;
+  });
+  const result = await run({
+    ...chooseInteractively,
+    files: { "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n" },
+    prepare: (fs) => {
+      changeProvider = () =>
+        fs.writeFileSync(
+          "/.env.local",
+          "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n"
+        );
+    },
+  });
+  expect(result.provider).toBe("other");
+  expect(result.script).toBe(
+    "inlang machine translate --project project.inlang"
+  );
+});
+
+test('with @inlang/cli "*", choosing GT leaves out --provider', async () => {
+  const result = await run({
+    interactive: true,
+    files: packageFile({ devDependencies: { "@inlang/cli": "*" } }),
+  });
+  expect(result.provider).toBe("unchosen");
+  expect(result.script).toBe(
+    "inlang machine translate --project project.inlang"
+  );
+  expect(result.warned).toContainEqual(
+    expect.stringContaining('"*" in package.json may be older than 3.8.0')
+  );
+});
+
 test("a generated command with spaces, apostrophes and dollar signs survives a rerun", async () => {
   const projectPath = "/project with space's $value.inlang";
   const initial = await run({ projectPath });

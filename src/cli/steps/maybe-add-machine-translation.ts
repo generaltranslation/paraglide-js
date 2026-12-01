@@ -184,12 +184,12 @@ export const maybeAddMachineTranslation: CliStep<
     // open.
     let current = await readPackage();
     if (!current) return done();
-    // Preserve a provider chosen while the menu was open, too.
-    if (action === "gt")
-      provider = await chosenProvider(
-        providerContext,
-        current.command?.provider
-      );
+    // Preserve a provider chosen while a prompt was open, too. The first
+    // lookup already reported unreadable settings.
+    provider = await chosenProvider(
+      { ...providerContext, logger: { warn() {} } },
+      current.command?.provider
+    );
     const { pkg, text, script, command } = current;
     const version = declaredCliVersion(pkg);
     // The choice goes in the script, which is committed, so CI and teammates
