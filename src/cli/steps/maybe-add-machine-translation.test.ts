@@ -515,6 +515,25 @@ test.each([
   expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(edited);
 });
 
+test("a provider changed before init saves package.json is kept", async () => {
+  const { fs } = memfs({
+    ...packageFile({}),
+    "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=gt\n",
+  });
+  const result = await maybeAddMachineTranslation({
+    fs: fs.promises as unknown as typeof import("node:fs/promises"),
+    logger: new Logger({ silent: true, prefix: false }),
+    projectPath: "./project.inlang",
+    root: "/",
+    packageJsonPath: "/package.json",
+    interactive: false,
+    machineTranslation: "gt",
+  });
+  fs.writeFileSync("/.env.local", "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n");
+  expect(await result.writeMachineTranslation?.()).toBe(false);
+  expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual({});
+});
+
 test("choosing GT with an old CLI reports that it needs an update", async () => {
   vi.mocked(utils.promptSelection).mockResolvedValueOnce("gt");
   const { fs } = memfs(

@@ -245,6 +245,8 @@ export const maybeAddMachineTranslation: CliStep<
       ? // An exact match of init's script, so this keeps its path as written.
         script.trim().replace(" translate ", " translate --provider gt ")
       : undefined;
+  // The provider settings this plan was made for.
+  const plannedFor = provider;
   if (chooseGt) provider = "gt";
 
   const write = async () => {
@@ -252,13 +254,17 @@ export const maybeAddMachineTranslation: CliStep<
       const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
       const pkg = JSON.parse(text);
       // Keep edits made while the project loaded; this plan assumed the old
-      // script and CLI version.
+      // script, CLI version and provider settings.
       if (
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
-        declaredCliVersion(pkg) !== version
+        declaredCliVersion(pkg) !== version ||
+        (await chosenProvider(
+          { ...providerContext, logger: { warn() {} } },
+          command?.provider
+        )) !== plannedFor
       ) {
         ctx.logger.info(
-          `Kept package.json as it is: its machine-translate script or ${INLANG_CLI_PACKAGE} changed while init ran.`
+          `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`
         );
         return false;
       }
