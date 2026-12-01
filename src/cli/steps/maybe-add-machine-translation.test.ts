@@ -301,7 +301,7 @@ test.each([
   'inlang machine translate --project="./project.inlang"',
   "inlang machine translate --project project.inlang",
   "npx @inlang/cli@latest machine translate --project ./project.inlang",
-  "npx --yes @inlang/cli@3.7.1 machine translate --project '/project.inlang'",
+  "npx --yes @inlang/cli@3.8.0 machine translate --project '/project.inlang'",
   "npx -y @inlang/cli machine translate --project=./project.inlang",
 ])("adds --provider gt to supported script %s", async (script) => {
   const result = await run({
@@ -367,46 +367,93 @@ test("an unsupported --provider in the script is reported", async () => {
   ]);
 });
 
-test.each([
-  ["dependency", { devDependencies: { "@inlang/cli": "^3.4.0" } }, {}],
+const oldCli = [
+  ["dependency", { devDependencies: { "@inlang/cli": "^3.4.0" } }, "^3.4.0"],
+  ["runtime dependency", { dependencies: { "@inlang/cli": "3.4.0" } }, "3.4.0"],
   [
-    "runtime dependency",
-    { dependencies: { "@inlang/cli": "3.4.0" }, devDependencies: undefined },
-    {},
-  ],
-  [
-    "existing GT",
-    { devDependencies: { "@inlang/cli": "3.4.0" } },
-    { "/gt.config.json": '{"projectId":"p"}' },
+    "3.7 dependency",
+    { devDependencies: { "@inlang/cli": "^3.7.1" } },
+    "^3.7.1",
   ],
   [
     "pinned npx",
     {
       scripts: {
         "machine-translate":
-          "npx @inlang/cli@3.4.0 machine translate --project ./project.inlang",
+          "npx @inlang/cli@3.7.1 machine translate --project ./project.inlang",
       },
       devDependencies: { "@inlang/cli": "^3.8.0" },
     },
-    {},
+    "3.7.1",
   ],
-  ["3.7 dependency", { devDependencies: { "@inlang/cli": "^3.7.1" } }, {}],
-] as const)(
-  "warns about old CLI in %s without replacing it",
-  async (_, pkg, files) => {
-    const result = await run({ files: { ...files, ...packageFile(pkg) } });
-    expect(result.provider).toBe("gt");
-    expect(result.pkg.devDependencies).toEqual(pkg.devDependencies);
-    expect(result.pkg.dependencies).toEqual(
-      "dependencies" in pkg ? pkg.dependencies : undefined
+] as const;
+
+test.each(oldCli)(
+  "with an old CLI in %s, choosing GT keeps the script without --provider",
+  async (_, pkg, version) => {
+    const result = await run({
+      interactive: true,
+      files: packageFile(pkg),
+    });
+    expect(result.provider).toBe("unchosen");
+    expect(result.pkg.devDependencies).toEqual(
+      "devDependencies" in pkg ? pkg.devDependencies : undefined
     );
-    expect(result.warned).toEqual([
-      expect.stringMatching(/"\^?3\.(4\.0|7\.1)"/),
-    ]);
-    expect(result.warned[0]).toContain("passes --provider, which needs");
-    expect(result.warned[0]).toContain("3.8.0");
+    expect(result.script).not.toContain("--provider");
+    const warning = result.warned.find((w) => w.startsWith("Didn't choose"));
+    expect(warning).toContain(`"${version}"`);
+    expect(warning).toContain('Update it to "^3.8.0"');
   }
 );
+
+test.each(oldCli)(
+  "with an old CLI in %s, unattended --machine-translation gt fails without writing",
+  async (_, pkg) => {
+    const { fs } = memfs(packageFile(pkg));
+    await expect(
+      maybeAddMachineTranslation({
+        fs: fs.promises as unknown as typeof import("node:fs/promises"),
+        logger: new Logger({ silent: true, prefix: false }),
+        projectPath: "./project.inlang",
+        root: "/",
+        packageJsonPath: "/package.json",
+        interactive: false,
+        machineTranslation: "gt",
+      })
+    ).rejects.toThrow(
+      /^Couldn't choose General Translation: .*rejects --provider/
+    );
+    expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(pkg);
+  }
+);
+
+test("an old CLI keeps a GT project chosen in gt.config.json, with the old-CLI warning", async () => {
+  const pkg = { devDependencies: { "@inlang/cli": "3.4.0" } };
+  const result = await run({
+    files: { "/gt.config.json": '{"projectId":"p"}', ...packageFile(pkg) },
+  });
+  expect(result.provider).toBe("gt");
+  expect(result.script).not.toContain("--provider");
+  expect(result.warned).toEqual([
+    expect.stringContaining('package.json has "3.4.0"'),
+  ]);
+});
+
+test("a script with --provider and an old CLI is warned about", async () => {
+  const result = await run({
+    files: packageFile({
+      scripts: {
+        "machine-translate":
+          "inlang machine translate --provider gt --project ./project.inlang",
+      },
+      devDependencies: { "@inlang/cli": "^3.7.1" },
+    }),
+  });
+  expect(result.provider).toBe("gt");
+  expect(result.warned).toEqual([
+    expect.stringContaining("passes --provider, which needs @inlang/cli 3.8.0"),
+  ]);
+});
 
 test.each([
   ["a key in .env", "file"],

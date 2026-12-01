@@ -95,11 +95,13 @@ A coding agent can't choose a General Translation project for you. If your proje
 
 Without either, the command creates a project only if your account has none and belongs to one organization; otherwise it stops after sign-in.
 
-Then have the agent run:
+Then have the agent run the script that `paraglide-js init` added, which passes `--provider gt`:
 
 ```sh
-npx @inlang/cli machine translate --project ./project.inlang --no-browser
+npm run machine-translate -- --no-browser
 ```
+
+Without that script, have it run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. Leaving out `--provider gt` lets a run without a key, terminal or project ID use the community service instead.
 
 It prints a sign-in link and code for you to open. Once you sign in, it saves the key and translates. Later runs reuse the key in `.env.local` without signing in.
 

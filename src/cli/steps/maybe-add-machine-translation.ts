@@ -178,21 +178,39 @@ export const maybeAddMachineTranslation: CliStep<
         providerContext,
         current.command?.provider
       );
-    // The choice goes in the script, which is committed, so CI and teammates
-    // use General Translation too: without a key, CI then fails instead of
-    // using the community service. Never replace another provider.
-    const chooseGt =
-      (action === "gt" || ctx.machineTranslation === "gt") &&
-      (provider === "unchosen" || provider === "gt") &&
-      !current.command?.provider;
-    if (ctx.machineTranslation === "gt" && provider === "other")
-      ctx.logger.info(
-        `Kept this project's machine translation provider. To use General Translation, set \`--provider gt\` in the machine-translate script${process.env[PROVIDER_ENV]?.trim() ? ` and remove ${PROVIDER_ENV} from the shell` : ""}.`
-      );
     const { pkg, text, script, command } = current;
     const version =
       pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
       pkg.dependencies?.[INLANG_CLI_PACKAGE];
+    // The choice goes in the script, which is committed, so CI and teammates
+    // use General Translation too: without a key, CI then fails instead of
+    // using the community service. Never replace another provider.
+    const wantsGt =
+      (action === "gt" || ctx.machineTranslation === "gt") &&
+      (provider === "unchosen" || provider === "gt") &&
+      !command?.provider;
+    // The CLI the script runs: its npx pin, else the project's (npx prefers
+    // an installed copy), else the one init adds. Before 3.8, the CLI rejects
+    // --provider, so adding it would break a working script.
+    const runs = command?.version ?? version ?? INLANG_CLI_VERSION_RANGE;
+    const chooseGt = wantsGt && !mayBeOlderThan(runs, { major: 3, minor: 8 });
+    // A project that already chose General Translation keeps that choice.
+    if (wantsGt && !chooseGt && provider === "unchosen") {
+      const where = command?.version
+        ? "the machine-translate script"
+        : "package.json";
+      const reason = `${INLANG_CLI_PACKAGE} "${runs}" in ${where} may be older than 3.8.0, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+      // Unattended, a requested choice that can't be saved fails init.
+      if (ctx.interactive === false && ctx.machineTranslation === "gt")
+        throw new Error(`Couldn't choose General Translation: ${reason}`);
+      ctx.logger.warn(
+        `Didn't choose General Translation in the machine-translate script: ${reason} Until then, its first run asks for a provider.`
+      );
+    }
+    if (ctx.machineTranslation === "gt" && provider === "other")
+      ctx.logger.info(
+        `Kept this project's machine translation provider. To use General Translation, set \`--provider gt\` in the machine-translate script${process.env[PROVIDER_ENV]?.trim() ? ` and remove ${PROVIDER_ENV} from the shell` : ""}.`
+      );
     if (!version)
       pkg.devDependencies = {
         ...pkg.devDependencies,
