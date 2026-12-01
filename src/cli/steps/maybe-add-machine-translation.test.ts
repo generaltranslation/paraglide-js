@@ -53,6 +53,7 @@ async function run({
     machineTranslation: "gt",
     ...options,
   });
+  await result.writeMachineTranslation?.();
   const read = (file: string) =>
     fs.promises
       .readFile(file, "utf8")
@@ -350,7 +351,7 @@ test.each([
       expect(result.gitignore).toBeUndefined();
       expect(result.informed).toContainEqual(
         expect.stringContaining(
-          "To use General Translation, add `--provider gt` to it"
+          "If your script runs `inlang machine translate`, add `--provider gt` to use General Translation"
         )
       );
     }

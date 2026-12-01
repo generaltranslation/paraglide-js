@@ -1,5 +1,12 @@
 import { test, expect, vi, beforeEach, afterEach } from "vitest";
-import { mkdtemp, writeFile, readFile, readdir, rm } from "node:fs/promises";
+import {
+  mkdir,
+  mkdtemp,
+  writeFile,
+  readFile,
+  readdir,
+  rm,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { execFile } from "node:child_process";
@@ -238,6 +245,16 @@ test.each(["^3.7.1", "<3.8.0"])(
     expect(after.scripts["machine-translate"]).not.toContain("--provider");
   }
 );
+
+test("an existing project that fails to load leaves package.json unchanged", async () => {
+  const pkg = await readFile(join(root, "package.json"), "utf8");
+  await mkdir(join(root, "project.inlang"));
+  await writeFile(join(root, "project.inlang/settings.json"), "{");
+  await expect(
+    runInit({ yes: true, machineTranslation: "gt", compile: false })
+  ).rejects.toThrow();
+  expect(await readFile(join(root, "package.json"), "utf8")).toBe(pkg);
+});
 
 test("the next step names the base locale when init doesn't know its message file", () => {
   expect(

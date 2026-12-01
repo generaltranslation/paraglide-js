@@ -63,15 +63,23 @@ export const maybeAddMachineTranslation: CliStep<
     machineTranslationProvider: MachineTranslationProvider | undefined;
     /** General Translation was chosen, but the CLI is too old for --provider. */
     machineTranslationNeedsCliUpdate?: boolean;
+    /**
+     * Saves the script and dependency to package.json. init calls it once the
+     * project loads, so a failed init leaves package.json as it was. Resolves
+     * false if package.json couldn't be updated.
+     */
+    writeMachineTranslation?: () => Promise<boolean>;
   }
 > = async (ctx) => {
   const done = (
     machineTranslationProvider?: MachineTranslationProvider,
-    machineTranslationNeedsCliUpdate?: boolean
+    machineTranslationNeedsCliUpdate?: boolean,
+    writeMachineTranslation?: () => Promise<boolean>
   ) => ({
     ...ctx,
     machineTranslationProvider,
     machineTranslationNeedsCliUpdate,
+    writeMachineTranslation,
   });
   if (
     ctx.machineTranslation === false ||
@@ -94,7 +102,7 @@ export const maybeAddMachineTranslation: CliStep<
         "Kept your machine-translate script and provider settings." +
           (/--provider\b/.test(String(script))
             ? ""
-            : ` To use General Translation, add \`--provider gt\` to it (${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later), or run it once in a terminal to choose a provider.`)
+            : ` If your script runs \`inlang machine translate\`, add \`--provider gt\` to use General Translation (${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later), or run it once in a terminal to choose a provider.`)
       );
       return undefined;
     }
@@ -178,78 +186,90 @@ export const maybeAddMachineTranslation: CliStep<
     );
   }
 
-  let needsCliUpdate = false;
+  // A user or another tool may have edited the script while the prompt was
+  // open.
+  let current: Awaited<ReturnType<typeof readPackage>>;
   try {
-    // A user or another tool may have edited the script while the prompt was
-    // open.
-    let current = await readPackage();
-    if (!current) return done();
-    // Preserve a provider chosen while a prompt was open, too. The first
-    // lookup already reported unreadable settings.
-    provider = await chosenProvider(
-      { ...providerContext, logger: { warn() {} } },
-      current.command?.provider
+    current = await readPackage();
+  } catch (error) {
+    return failed(error);
+  }
+  if (!current) return done();
+  // Preserve a provider chosen while a prompt was open, too. The first lookup
+  // already reported unreadable settings.
+  provider = await chosenProvider(
+    { ...providerContext, logger: { warn() {} } },
+    current.command?.provider
+  );
+  const { pkg, script, command } = current;
+  const version = declaredCliVersion(pkg);
+  // The choice goes in the script, which is committed, so CI and teammates
+  // use General Translation too: without a key, CI then fails instead of
+  // using the community service. That includes a GT setup init only found in
+  // the shell or the git-ignored .env.local. Never replace another provider.
+  const wantsGt =
+    (provider === "gt" ||
+      (provider === "unchosen" &&
+        (action === "gt" || ctx.machineTranslation === "gt"))) &&
+    !command?.provider;
+  // The CLI the script runs: the project's, else the one init adds. Before
+  // 3.8, the CLI rejects --provider, so adding it would break the script.
+  const runs = version ?? INLANG_CLI_VERSION_RANGE;
+  const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
+  // A project that already chose General Translation keeps that choice.
+  const needsCliUpdate = wantsGt && !chooseGt && provider === "unchosen";
+  if (needsCliUpdate) {
+    const reason = `${INLANG_CLI_PACKAGE} "${runs}" in package.json may be older than ${PROVIDER_FLAG_VERSION}, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+    // Unattended, a requested choice that can't be saved fails init before it
+    // writes anything.
+    if (ctx.interactive === false && ctx.machineTranslation === "gt")
+      throw new Error(`Couldn't choose General Translation: ${reason}`);
+    ctx.logger.warn(
+      `Didn't choose General Translation in the machine-translate script: ${reason} Until then, its first run asks for a provider.`
     );
-    const { pkg, text, script, command } = current;
-    const version = declaredCliVersion(pkg);
-    // The choice goes in the script, which is committed, so CI and teammates
-    // use General Translation too: without a key, CI then fails instead of
-    // using the community service. That includes a GT setup init only found
-    // in the shell or the git-ignored .env.local. Never replace another
-    // provider.
-    const wantsGt =
-      (provider === "gt" ||
-        (provider === "unchosen" &&
-          (action === "gt" || ctx.machineTranslation === "gt"))) &&
-      !command?.provider;
-    // The CLI the script runs: the project's, else the one init adds. Before
-    // 3.8, the CLI rejects --provider, so adding it would break the script.
-    const runs = version ?? INLANG_CLI_VERSION_RANGE;
-    const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
-    // A project that already chose General Translation keeps that choice.
-    needsCliUpdate = wantsGt && !chooseGt && provider === "unchosen";
-    if (needsCliUpdate) {
-      const reason = `${INLANG_CLI_PACKAGE} "${runs}" in package.json may be older than ${PROVIDER_FLAG_VERSION}, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
-      // Unattended, a requested choice that can't be saved fails init. init
-      // runs this step before it writes anything.
-      if (ctx.interactive === false && ctx.machineTranslation === "gt")
-        throw new Error(`Couldn't choose General Translation: ${reason}`);
-      ctx.logger.warn(
-        `Didn't choose General Translation in the machine-translate script: ${reason} Until then, its first run asks for a provider.`
-      );
+  }
+  if (ctx.machineTranslation === "gt" && provider === "other")
+    ctx.logger.info(
+      `Kept this project's machine translation provider. To use General Translation, ${[
+        ...(command?.provider
+          ? []
+          : ["set `--provider gt` in the machine-translate script"]),
+        ...(process.env[PROVIDER_ENV]?.trim()
+          ? [`remove ${PROVIDER_ENV} from the shell`]
+          : []),
+      ].join(" and ")}.`
+    );
+  const newScript = !script
+    ? generatedScript({ relativePath, provider: chooseGt })
+    : chooseGt
+      ? // An exact match of init's script, so this keeps its path as written.
+        script.trim().replace(" translate ", " translate --provider gt ")
+      : undefined;
+  if (chooseGt) provider = "gt";
+
+  const write = async () => {
+    try {
+      const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
+      const pkg = JSON.parse(text);
+      if (!version)
+        pkg.devDependencies = {
+          ...pkg.devDependencies,
+          [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
+        };
+      if (newScript)
+        pkg.scripts = {
+          ...pkg.scripts,
+          [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
+        };
+      if (!version || newScript)
+        await ctx.fs.writeFile(
+          ctx.packageJsonPath,
+          detectJsonFormatting(text)(pkg)
+        );
+    } catch (error) {
+      failed(error);
+      return false;
     }
-    if (ctx.machineTranslation === "gt" && provider === "other")
-      ctx.logger.info(
-        `Kept this project's machine translation provider. To use General Translation, ${[
-          ...(command?.provider
-            ? []
-            : ["set `--provider gt` in the machine-translate script"]),
-          ...(process.env[PROVIDER_ENV]?.trim()
-            ? [`remove ${PROVIDER_ENV} from the shell`]
-            : []),
-        ].join(" and ")}.`
-      );
-    if (!version)
-      pkg.devDependencies = {
-        ...pkg.devDependencies,
-        [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
-      };
-    const newScript = !script
-      ? generatedScript({ relativePath, provider: chooseGt })
-      : chooseGt
-        ? // An exact match of init's script, so this keeps its path as written.
-          script.trim().replace(" translate ", " translate --provider gt ")
-        : undefined;
-    if (newScript)
-      pkg.scripts = {
-        ...pkg.scripts,
-        [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
-      };
-    if (!version || newScript)
-      await ctx.fs.writeFile(
-        ctx.packageJsonPath,
-        detectJsonFormatting(text)(pkg)
-      );
     if (!version)
       ctx.logger.success(
         `Added ${INLANG_CLI_PACKAGE} ${INLANG_CLI_VERSION_RANGE} to the devDependencies in package.json.`
@@ -264,22 +284,24 @@ export const maybeAddMachineTranslation: CliStep<
       ctx.logger.success(
         "Chose General Translation with --provider gt in the machine-translate script."
       );
-    if (chooseGt) provider = "gt";
     // Warn about the CLI the script now needs.
-    if (newScript)
-      current = {
-        ...current,
-        command: scriptForProject({ script: newScript, relativePath }),
-      };
-    warnIfOldCli(current);
-  } catch (error) {
+    warnIfOldCli({
+      ...current,
+      command: newScript
+        ? scriptForProject({ script: newScript, relativePath })
+        : command,
+    });
+    return true;
+  };
+  return done(provider, needsCliUpdate || undefined, write);
+
+  function failed(error: unknown) {
     ctx.logger.error(
       `Couldn't set up machine translation in package.json: ${String(error)}`
     );
     if (ctx.interactive === false) throw error;
     return done();
   }
-  return done(provider, needsCliUpdate || undefined);
 };
 
 /** The machine-translate script init writes. */

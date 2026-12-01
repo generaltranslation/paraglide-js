@@ -159,8 +159,8 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
           ". Add the plugin manually before rerunning init."
       );
   }
-  // Before init writes anything, so an unattended choice it can't save fails
-  // without leaving a half-set-up project.
+  // Choose before init writes anything, so an unattended choice it can't save
+  // fails with no files changed. The script is saved once the project loads.
   const translation = await maybeAddMachineTranslation(ctx4);
   if (interactive) logger.box("Welcome to Paraglide JS 🪂");
   const initialized = await initializeInlangProject({
@@ -178,6 +178,9 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     lint,
   };
   try {
+    // Skipping keeps an existing script, which has nothing to write.
+    const wroteTranslation =
+      (await translation.writeMachineTranslation?.()) ?? true;
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
     if (ctx6.bundler === "vite") await addVitePlugin(ctx6);
@@ -186,7 +189,9 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     if (options.check !== false) await addInlangCheck(ctx8);
     const ctx9 = {
       ...ctx8,
-      machineTranslationProvider: translation.machineTranslationProvider,
+      machineTranslationProvider: wroteTranslation
+        ? translation.machineTranslationProvider
+        : undefined,
       machineTranslationNeedsCliUpdate:
         translation.machineTranslationNeedsCliUpdate,
     };

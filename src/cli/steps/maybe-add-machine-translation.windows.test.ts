@@ -61,6 +61,7 @@ test.each([
       interactive: false,
       machineTranslation: "gt",
     });
+    await result.writeMachineTranslation?.();
     expect(result.machineTranslationProvider).toBe(
       configured ? "gt" : undefined
     );
