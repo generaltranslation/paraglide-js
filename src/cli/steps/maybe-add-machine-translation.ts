@@ -196,11 +196,9 @@ export const maybeAddMachineTranslation: CliStep<
     const chooseGt = wantsGt && !mayBeOlderThan(runs, { major: 3, minor: 8 });
     // A project that already chose General Translation keeps that choice.
     if (wantsGt && !chooseGt && provider === "unchosen") {
-      const where = command?.version
-        ? "the machine-translate script"
-        : "package.json";
-      const reason = `${INLANG_CLI_PACKAGE} "${runs}" in ${where} may be older than 3.8.0, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+      const reason = oldCliReason(runs, command);
       // Unattended, a requested choice that can't be saved fails init.
+      // preflightMachineTranslation normally catches this before init writes.
       if (ctx.interactive === false && ctx.machineTranslation === "gt")
         throw new Error(`Couldn't choose General Translation: ${reason}`);
       ctx.logger.warn(
@@ -262,6 +260,50 @@ export const maybeAddMachineTranslation: CliStep<
   }
   return done(provider);
 };
+
+/**
+ * For unattended `--machine-translation gt`, fail before init writes anything
+ * when the step would: no provider is chosen yet, and the CLI the script runs
+ * may be older than 3.8, which rejects `--provider`. Read-only.
+ */
+export async function preflightMachineTranslation(ctx: Context) {
+  if (ctx.machineTranslation !== "gt" || ctx.interactive !== false) return;
+  const projectPath = nodePath.resolve(ctx.root, ctx.projectPath);
+  const relativePath = nodePath
+    .relative(ctx.root, projectPath)
+    .split(nodePath.sep)
+    .join("/");
+  const pkg = JSON.parse(await ctx.fs.readFile(ctx.packageJsonPath, "utf8"));
+  const script = pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME];
+  const command = scriptForProject(script, relativePath, projectPath);
+  // The step keeps a script it can't verify, and never replaces --provider.
+  if ((script && !command) || command?.provider) return;
+  const runs =
+    command?.version ??
+    pkg?.devDependencies?.[INLANG_CLI_PACKAGE] ??
+    pkg?.dependencies?.[INLANG_CLI_PACKAGE] ??
+    INLANG_CLI_VERSION_RANGE;
+  if (!mayBeOlderThan(runs, { major: 3, minor: 8 })) return;
+  // The step reports unreadable settings itself.
+  const provider = await chosenProvider({
+    fs: ctx.fs,
+    logger: { warn() {} } as unknown as Logger,
+    root: ctx.root,
+    dir: nodePath.dirname(projectPath),
+  });
+  if (provider === "unchosen")
+    throw new Error(
+      `Couldn't choose General Translation: ${oldCliReason(runs, command)}`
+    );
+}
+
+/** Why `--provider gt` can't be added for the CLI version `runs`. */
+function oldCliReason(runs: string, command?: { version?: string }) {
+  const where = command?.version
+    ? "the machine-translate script"
+    : "package.json";
+  return `${INLANG_CLI_PACKAGE} "${runs}" in ${where} may be older than 3.8.0, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+}
 
 /** Recognize commands we can verify, without interpreting arbitrary shell scripts. */
 function scriptForProject(

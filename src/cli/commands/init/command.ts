@@ -20,6 +20,7 @@ import {
   BYOK_URL,
   MACHINE_TRANSLATE_SCRIPT_NAME,
   maybeAddMachineTranslation,
+  preflightMachineTranslation,
   type MachineTranslationProvider,
 } from "../../steps/maybe-add-machine-translation.js";
 import { addInlangCheck } from "../../steps/add-inlang-check.js";
@@ -138,6 +139,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     );
   const lint = await chooseMessageLint({ ...ctx4, lint: options.lint });
   await preflightMessageLint({ ...ctx4, outdir: normalizedOutput, lint });
+  await preflightMachineTranslation(ctx4);
   const detected = await detectBundler(ctx4);
   if (!interactive && detected.bundler === "vite") {
     const config = await ctx.fs.readFile(detected.configPath, "utf8");
