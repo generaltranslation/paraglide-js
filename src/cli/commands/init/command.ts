@@ -20,7 +20,6 @@ import {
   BYOK_URL,
   MACHINE_TRANSLATE_SCRIPT_NAME,
   maybeAddMachineTranslation,
-  preflightMachineTranslation,
   type MachineTranslationProvider,
 } from "../../steps/maybe-add-machine-translation.js";
 import {
@@ -143,7 +142,6 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     );
   const lint = await chooseMessageLint({ ...ctx4, lint: options.lint });
   await preflightMessageLint({ ...ctx4, outdir: normalizedOutput, lint });
-  await preflightMachineTranslation(ctx4);
   const detected = await detectBundler(ctx4);
   if (!interactive && detected.bundler === "vite") {
     const config = await ctx.fs.readFile(detected.configPath, "utf8");
@@ -161,6 +159,9 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
           ". Add the plugin manually before rerunning init."
       );
   }
+  // Before init writes anything, so an unattended choice it can't save fails
+  // without leaving a half-set-up project.
+  const translation = await maybeAddMachineTranslation(ctx4);
   if (interactive) logger.box("Welcome to Paraglide JS 🪂");
   const initialized = await initializeInlangProject({
     ...ctx4,
@@ -183,7 +184,12 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
-    const ctx9 = await maybeAddMachineTranslation(ctx8);
+    const ctx9 = {
+      ...ctx8,
+      machineTranslationProvider: translation.machineTranslationProvider,
+      machineTranslationNeedsCliUpdate:
+        translation.machineTranslationNeedsCliUpdate,
+    };
     await addMessageLint({ ...ctx9, lint });
     if (options.compile !== false) {
       try {

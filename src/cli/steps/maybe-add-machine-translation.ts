@@ -28,6 +28,10 @@ const OWN_KEYS = [
 /** A GT key or project ID, as the inlang CLI finds them. */
 const GT_CREDENTIAL =
   /^(?:GT_API_KEY|(?:\w*_)?GT_DEV_API_KEY)$|(?:^|_)GT_PROJECT_ID$/;
+/** The first @inlang/cli version with `--provider`. */
+const PROVIDER_FLAG_CLI = { major: 3, minor: 8 };
+const PROVIDER_FLAG_VERSION = "3.8.0";
+const GT_CONFIG = "gt.config.json";
 /** The provider names the inlang CLI accepts, case-insensitively. */
 const PROVIDERS = ["google", "deepl", "openai", "gt", "demosjarco"];
 export const BYOK_URL = "https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok";
@@ -84,13 +88,13 @@ export const maybeAddMachineTranslation: CliStep<
     if (!pkg || typeof pkg !== "object" || Array.isArray(pkg))
       throw new Error("package.json must contain a valid JSON object.");
     const script = pkg.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME];
-    const command = scriptForProject(script, relativePath, projectPath);
+    const command = scriptForProject({ script, relativePath });
     if (script && !command) {
       ctx.logger.info(
-        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}.` +
+        "Kept your machine-translate script and provider settings." +
           (/--provider\b/.test(String(script))
             ? ""
-            : ` If it does, add \`--provider gt\` to it to use General Translation (${INLANG_CLI_PACKAGE} 3.8.0 or later), or run it once in a terminal to choose a provider.`)
+            : ` To use General Translation, add \`--provider gt\` to it (${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later), or run it once in a terminal to choose a provider.`)
       );
       return undefined;
     }
@@ -101,18 +105,15 @@ export const maybeAddMachineTranslation: CliStep<
   // Before 3.7, the CLI reads only the shell: no .env files, no General
   // Translation, no provider menu. Before 3.8, it rejects --provider.
   const warnIfOldCli = ({ pkg, command }: NonNullable<typeof initial>) => {
-    const version = command?.version ?? declaredCliVersion(pkg);
-    const where = command?.version
-      ? "machine-translate script"
-      : "package.json";
+    const version = declaredCliVersion(pkg);
     if (!version) return;
-    if (command?.provider && mayBeOlderThan(version, { major: 3, minor: 8 }))
+    if (command?.provider && mayBeOlderThan(version, PROVIDER_FLAG_CLI))
       ctx.logger.warn(
-        `The machine-translate script passes --provider, which needs ${INLANG_CLI_PACKAGE} 3.8.0 or later. Your ${where} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+        `The machine-translate script passes --provider, which needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later. Your package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
       );
     else if (mayBeOlderThan(version, { major: 3, minor: 7 }))
       ctx.logger.warn(
-        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your ${where} has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
+        `${INLANG_CLI_PACKAGE} 3.7.0 or later reads .env files, offers General Translation and asks for a provider on its first run. Your package.json has "${version}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
       );
   };
 
@@ -201,17 +202,16 @@ export const maybeAddMachineTranslation: CliStep<
         (provider === "unchosen" &&
           (action === "gt" || ctx.machineTranslation === "gt"))) &&
       !command?.provider;
-    // The CLI the script runs: its npx pin, else the project's (npx prefers
-    // an installed copy), else the one init adds. Before 3.8, the CLI rejects
-    // --provider, so adding it would break a working script.
-    const runs = command?.version ?? version ?? INLANG_CLI_VERSION_RANGE;
-    const chooseGt = wantsGt && !mayBeOlderThan(runs, { major: 3, minor: 8 });
+    // The CLI the script runs: the project's, else the one init adds. Before
+    // 3.8, the CLI rejects --provider, so adding it would break the script.
+    const runs = version ?? INLANG_CLI_VERSION_RANGE;
+    const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
     // A project that already chose General Translation keeps that choice.
     needsCliUpdate = wantsGt && !chooseGt && provider === "unchosen";
     if (needsCliUpdate) {
-      const reason = oldCliReason(runs, command);
-      // Unattended, a requested choice that can't be saved fails init.
-      // preflightMachineTranslation normally catches this before init writes.
+      const reason = `${INLANG_CLI_PACKAGE} "${runs}" in package.json may be older than ${PROVIDER_FLAG_VERSION}, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
+      // Unattended, a requested choice that can't be saved fails init. init
+      // runs this step before it writes anything.
       if (ctx.interactive === false && ctx.machineTranslation === "gt")
         throw new Error(`Couldn't choose General Translation: ${reason}`);
       ctx.logger.warn(
@@ -220,7 +220,14 @@ export const maybeAddMachineTranslation: CliStep<
     }
     if (ctx.machineTranslation === "gt" && provider === "other")
       ctx.logger.info(
-        `Kept this project's machine translation provider. To use General Translation, set \`--provider gt\` in the machine-translate script${process.env[PROVIDER_ENV]?.trim() ? ` and remove ${PROVIDER_ENV} from the shell` : ""}.`
+        `Kept this project's machine translation provider. To use General Translation, ${[
+          ...(command?.provider
+            ? []
+            : ["set `--provider gt` in the machine-translate script"]),
+          ...(process.env[PROVIDER_ENV]?.trim()
+            ? [`remove ${PROVIDER_ENV} from the shell`]
+            : []),
+        ].join(" and ")}.`
       );
     if (!version)
       pkg.devDependencies = {
@@ -228,9 +235,10 @@ export const maybeAddMachineTranslation: CliStep<
         [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
       };
     const newScript = !script
-      ? `inlang machine translate${chooseGt ? " --provider gt" : ""} --project ${shellArgument(relativePath)}`
+      ? generatedScript({ relativePath, provider: chooseGt })
       : chooseGt
-        ? command!.withProvider("gt")
+        ? // An exact match of init's script, so this keeps its path as written.
+          script.trim().replace(" translate ", " translate --provider gt ")
         : undefined;
     if (newScript)
       pkg.scripts = {
@@ -261,7 +269,7 @@ export const maybeAddMachineTranslation: CliStep<
     if (newScript)
       current = {
         ...current,
-        command: scriptForProject(newScript, relativePath, projectPath),
+        command: scriptForProject({ script: newScript, relativePath }),
       };
     warnIfOldCli(current);
   } catch (error) {
@@ -274,103 +282,32 @@ export const maybeAddMachineTranslation: CliStep<
   return done(provider, needsCliUpdate || undefined);
 };
 
+/** The machine-translate script init writes. */
+function generatedScript(args: { relativePath: string; provider: boolean }) {
+  return `inlang machine translate${args.provider ? " --provider gt" : ""} --project ${shellArgument(args.relativePath)}`;
+}
+
 /**
- * For unattended `--machine-translation gt`, fail before init writes anything
- * when the step would: no provider is chosen yet, and the CLI the script runs
- * may be older than 3.8, which rejects `--provider`. Read-only.
+ * Recognize only the scripts init writes for this project, now or before.
+ * Other scripts are the user's, and init leaves them alone.
  */
-export async function preflightMachineTranslation(ctx: Context) {
-  if (ctx.machineTranslation !== "gt" || ctx.interactive !== false) return;
-  const projectPath = nodePath.resolve(ctx.root, ctx.projectPath);
-  const relativePath = toRelativeDisplayPath(ctx.root, projectPath);
-  const pkg = JSON.parse(await ctx.fs.readFile(ctx.packageJsonPath, "utf8"));
-  const script = pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME];
-  const command = scriptForProject(script, relativePath, projectPath);
-  // The step keeps a script it can't verify, and never replaces --provider.
-  if ((script && !command) || command?.provider) return;
-  const runs =
-    command?.version ?? declaredCliVersion(pkg) ?? INLANG_CLI_VERSION_RANGE;
-  if (!mayBeOlderThan(runs, { major: 3, minor: 8 })) return;
-  // The step reports unreadable settings itself.
-  const provider = await chosenProvider({
-    fs: ctx.fs,
-    logger: { warn() {} },
-    root: ctx.root,
-    dir: nodePath.dirname(projectPath),
-  });
-  if (provider === "unchosen")
-    throw new Error(
-      `Couldn't choose General Translation: ${oldCliReason(runs, command)}`
-    );
-}
-
-/** Why `--provider gt` can't be added for the CLI version `runs`. */
-function oldCliReason(runs: string, command?: { version?: string }) {
-  const where = command?.version
-    ? "the machine-translate script"
-    : "package.json";
-  return `${INLANG_CLI_PACKAGE} "${runs}" in ${where} may be older than 3.8.0, which rejects --provider. Update it to "${INLANG_CLI_VERSION_RANGE}", then add \`--provider gt\` to the machine-translate script.`;
-}
-
-/** Recognize commands we can verify, without interpreting arbitrary shell scripts. */
-function scriptForProject(
-  script: unknown,
-  relativePath: string,
-  projectPath: string
-) {
-  if (typeof script !== "string") return undefined;
-  const windows = nodePath.sep === "\\";
-  // --provider before or after --project, optionally quoted. cmd.exe on
-  // Windows doesn't treat ' as a quote.
-  const provider = (quote: number) =>
-    `(?:[ \t]+--provider(?:=|[ \t]+)(${windows ? '"?' : "[\"']?"})([\\w-]+)\\${quote})?`;
-  const match = script
-    .trim()
-    .match(
-      new RegExp(
-        String.raw`^((?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate)` +
-          provider(3) +
-          String.raw`[ \t]+(--project(?:=|[ \t]+)(.+?))` +
-          provider(7) +
-          "$"
+function scriptForProject(args: { script: unknown; relativePath: string }) {
+  if (typeof args.script !== "string") return undefined;
+  const paths = [args.relativePath, "./" + args.relativePath];
+  const quoted = paths.flatMap((path) => [
+    shellArgument(path),
+    // Earlier releases quoted with sh's single quotes.
+    "'" + path.replaceAll("'", `'"'"'`) + "'",
+    ...(/["$`\\%!]/.test(path) ? [] : ['"' + path + '"']),
+  ]);
+  for (const provider of [false, true])
+    for (const argument of quoted)
+      if (
+        args.script.trim() ===
+        `inlang machine translate${provider ? " --provider gt" : ""} --project ${argument}`
       )
-    );
-  if (!match) return undefined;
-  const [, command, version, , before, projectArgument, argument, , after] =
-    match;
-  // Only Windows treats `\` as a separator, so only there do `./a/b` and
-  // `.\a\b` name the same project.
-  const paths = [relativePath, "./" + relativePath, projectPath].flatMap(
-    (path) =>
-      windows
-        ? [path.replaceAll("\\", "/"), path.replaceAll("/", "\\")]
-        : [path]
-  );
-  const matchesPath = paths.some((path) =>
-    (windows
-      ? // npm runs scripts with cmd.exe, which keeps quoted backslashes but
-        // expands %VAR% and !VAR!, and doesn't treat ' as a quote.
-        /["%!]/.test(path)
-        ? []
-        : ['"' + path + '"', ...(/^[\w.\\/:@+-]+$/.test(path) ? [path] : [])]
-      : [
-          shellArgument(path),
-          ...(path.includes("'") ? [] : ["'" + path + "'"]),
-          '"' + path.replace(/["\\$`]/g, "\\$&") + '"',
-          ...(/^[\w./:@+-]+$/.test(path) ? [path] : []),
-        ]
-    ).includes(argument!)
-  );
-  return matchesPath
-    ? {
-        version,
-        // The inlang CLI uses the last one.
-        provider: after ?? before,
-        /** The same command with `--provider name`. */
-        withProvider: (name: string) =>
-          `${command} --provider ${name} ${projectArgument}`,
-      }
-    : undefined;
+        return { provider: provider ? "gt" : undefined };
+  return undefined;
 }
 
 type ProviderContext = {
@@ -390,15 +327,9 @@ function shown({ root, dir }: ProviderContext, name: string) {
 /** Match the inlang CLI's provider precedence; never replace an existing choice. */
 async function chosenProvider(
   args: ProviderContext,
-  /** The script's `--provider`, which the inlang CLI rejects if unsupported. */
+  /** The script's `--provider`. */
   scriptProvider?: string
 ): Promise<MachineTranslationProvider> {
-  if (scriptProvider && !PROVIDERS.includes(scriptProvider.toLowerCase())) {
-    args.logger.warn(
-      `The machine-translate script passes --provider "${scriptProvider}", which the inlang CLI doesn't support. Use one of ${PROVIDERS.join(", ")}.`
-    );
-    return "unknown";
-  }
   const unreadable = (file: string, error: unknown) => {
     args.logger.warn(
       `Couldn't read ${shown(args, file)}, so init left the machine translation provider to the inlang CLI: ${error instanceof Error ? error.message : String(error)}`
@@ -443,10 +374,10 @@ async function chosenProvider(
   let projectId: string | undefined;
   try {
     projectId = gtConfigProjectId(
-      await readOptional(args.fs, nodePath.join(args.dir, "gt.config.json"))
+      await readOptional(args.fs, nodePath.join(args.dir, GT_CONFIG))
     );
   } catch (error) {
-    return unreadable("gt.config.json", error);
+    return unreadable(GT_CONFIG, error);
   }
   return chosen ?? (projectId ? "gt" : "unchosen");
 }

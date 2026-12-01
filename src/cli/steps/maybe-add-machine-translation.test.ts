@@ -2,10 +2,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { memfs } from "memfs";
 import { Logger } from "../../services/logger/index.js";
 import * as utils from "../utils.js";
-import {
-  maybeAddMachineTranslation,
-  preflightMachineTranslation,
-} from "./maybe-add-machine-translation.js";
+import { maybeAddMachineTranslation } from "./maybe-add-machine-translation.js";
 
 const savedEnv = { ...process.env };
 beforeEach(() => {
@@ -333,6 +330,10 @@ test.each([
   "inlang machine translate --project config/project.inlang",
   "npx @inlang/cli@latest machine translate --project ./other.inlang",
   "inlang machine translate --project ./project.inlang && echo done",
+  'inlang machine translate --project="./project.inlang"',
+  "npx @inlang/cli@latest machine translate --project ./project.inlang",
+  "npx -y @inlang/cli machine translate --project=./project.inlang",
+  "inlang machine translate --project /project.inlang",
 ])(
   "unmanaged script %s leaves dependencies and provider alone",
   async (script) => {
@@ -349,7 +350,7 @@ test.each([
       expect(result.gitignore).toBeUndefined();
       expect(result.informed).toContainEqual(
         expect.stringContaining(
-          "If it does, add `--provider gt` to it to use General Translation"
+          "To use General Translation, add `--provider gt` to it"
         )
       );
     }
@@ -359,12 +360,11 @@ test.each([
 );
 
 test.each([
-  'inlang machine translate --project="./project.inlang"',
   "inlang machine translate --project project.inlang",
-  "npx @inlang/cli@latest machine translate --project ./project.inlang",
-  "npx --yes @inlang/cli@3.8.0 machine translate --project '/project.inlang'",
-  "npx -y @inlang/cli machine translate --project=./project.inlang",
-])("adds --provider gt to supported script %s", async (script) => {
+  "inlang machine translate --project ./project.inlang",
+  "inlang machine translate --project './project.inlang'",
+  'inlang machine translate --project "./project.inlang"',
+])("adds --provider gt to init's script %s", async (script) => {
   const result = await run({
     files: packageFile({ scripts: { "machine-translate": script } }),
   });
@@ -377,8 +377,6 @@ test.each([
 
 test.each([
   ["--provider gt", {}, {}, "gt"],
-  ["--provider=GT", {}, {}, "gt"],
-  ["--provider deepl", {}, {}, "other"],
   [
     "--provider gt",
     { "/.env.local": "INLANG_MACHINE_TRANSLATE_PROVIDER=deepl\n" },
@@ -411,59 +409,29 @@ test.each([
     expect(result.script).toBe(script);
     expect(result.warned).toEqual([]);
     if (provider === "other")
-      expect(result.informed.join(" ")).toContain("set `--provider gt`");
+      expect(result.informed).toContainEqual(
+        expect.stringMatching(
+          /use General Translation, remove INLANG_MACHINE_TRANSLATE_PROVIDER from the shell\.$/
+        )
+      );
   }
 );
 
 test.each([
-  ["inlang machine translate --project ./project.inlang --provider gt", "gt"],
-  ['inlang machine translate --provider "gt" --project ./project.inlang', "gt"],
-  [
-    "inlang machine translate --provider='deepl' --project ./project.inlang",
-    "other",
-  ],
-  [
-    "inlang machine translate --provider deepl --project ./project.inlang --provider gt",
-    "gt",
-  ],
-] as const)("recognizes the provider in %s", async (script, provider) => {
-  const result = await run({
-    files: packageFile({
-      scripts: { "machine-translate": script },
-      devDependencies: { "@inlang/cli": "^3.8.0" },
-    }),
-  });
-  expect(result.provider).toBe(provider);
-  expect(result.script).toBe(script);
-});
-
-test("an unverifiable script that passes --provider isn't told to add it", async () => {
-  const result = await run({
-    files: packageFile({
-      scripts: {
-        "machine-translate":
-          "pnpm exec inlang machine translate --provider gt --project ./project.inlang",
-      },
-    }),
-  });
-  expect(result.provider).toBeUndefined();
-  expect(result.informed).toEqual([
-    "Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for project.inlang.",
-  ]);
-});
-
-test("an unsupported --provider in the script is reported", async () => {
-  const script =
-    "inlang machine translate --provider azure --project ./project.inlang";
-  const result = await run({
-    files: packageFile({ scripts: { "machine-translate": script } }),
-  });
-  expect(result.provider).toBe("unknown");
-  expect(result.script).toBe(script);
-  expect(result.warned).toEqual([
-    expect.stringContaining('--provider "azure", which the inlang CLI'),
-  ]);
-});
+  "pnpm exec inlang machine translate --provider gt --project ./project.inlang",
+  "inlang machine translate --project ./project.inlang --provider deepl",
+])(
+  "a script of the user's that passes --provider isn't told to add it: %s",
+  async (script) => {
+    const result = await run({
+      files: packageFile({ scripts: { "machine-translate": script } }),
+    });
+    expect(result.provider).toBeUndefined();
+    expect(result.informed).toEqual([
+      "Kept your machine-translate script and provider settings.",
+    ]);
+  }
+);
 
 const oldCli = [
   ["dependency", { devDependencies: { "@inlang/cli": "^3.4.0" } }, "^3.4.0"],
@@ -483,17 +451,6 @@ const oldCli = [
       devDependencies: { "@inlang/cli": "<3.8.0" },
     },
     "<3.8.0",
-  ],
-  [
-    "pinned npx",
-    {
-      scripts: {
-        "machine-translate":
-          "npx @inlang/cli@3.7.1 machine translate --project ./project.inlang",
-      },
-      devDependencies: { "@inlang/cli": "^3.8.0" },
-    },
-    "3.7.1",
   ],
 ] as const;
 
@@ -537,58 +494,6 @@ test.each(oldCli)(
     expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(pkg);
   }
 );
-
-test.each(oldCli)(
-  "with an old CLI in %s, the preflight rejects unattended GT",
-  async (_, pkg) => {
-    const { fs } = memfs(packageFile(pkg));
-    await expect(
-      preflightMachineTranslation({
-        fs: fs.promises as unknown as typeof import("node:fs/promises"),
-        logger: new Logger({ silent: true, prefix: false }),
-        projectPath: "./project.inlang",
-        root: "/",
-        packageJsonPath: "/package.json",
-        interactive: false,
-        machineTranslation: "gt",
-      })
-    ).rejects.toThrow(
-      /^Couldn't choose General Translation: .*rejects --provider/
-    );
-  }
-);
-
-test.each([
-  ["a chosen provider", { "/gt.config.json": '{"projectId":"p"}' }, {}],
-  [
-    "an unverifiable script",
-    {},
-    { scripts: { "machine-translate": "my-translator" } },
-  ],
-  ["a 3.8 CLI", {}, {}],
-  ["an interactive run", {}, {}],
-] as const)("the preflight allows %s", async (name, files, scripts) => {
-  const { fs } = memfs({
-    ...files,
-    ...packageFile({
-      ...scripts,
-      devDependencies: {
-        "@inlang/cli": name === "a 3.8 CLI" ? "^3.8.0" : "^3.7.1",
-      },
-    }),
-  });
-  await expect(
-    preflightMachineTranslation({
-      fs: fs.promises as unknown as typeof import("node:fs/promises"),
-      logger: new Logger({ silent: true, prefix: false }),
-      projectPath: "./project.inlang",
-      root: "/",
-      packageJsonPath: "/package.json",
-      interactive: name === "an interactive run",
-      machineTranslation: "gt",
-    })
-  ).resolves.toBeUndefined();
-});
 
 test("choosing GT with an old CLI reports that it needs an update", async () => {
   vi.mocked(utils.promptSelection).mockResolvedValueOnce("gt");
@@ -787,13 +692,14 @@ test("skipping the menu still warns about an existing script's old CLI", async (
     files: packageFile({
       scripts: {
         "machine-translate":
-          "npx @inlang/cli@3.4.0 machine translate --project ./project.inlang",
+          "inlang machine translate --project ./project.inlang",
       },
+      devDependencies: { "@inlang/cli": "3.4.0" },
     }),
   });
   expect(result.provider).toBe("unchosen");
   expect(result.warned).toEqual([
-    expect.stringContaining('machine-translate script has "3.4.0"'),
+    expect.stringContaining('package.json has "3.4.0"'),
   ]);
 });
 
@@ -830,16 +736,4 @@ test("skipping after the script was removed during the menu gives no guidance", 
   });
   expect(result.provider).toBeUndefined();
   expect(result.pkg).toEqual({});
-});
-
-test("on POSIX, a project in a\\b.inlang doesn't match a script for a/b.inlang", async () => {
-  const result = await run({
-    projectPath: "./a\\b.inlang",
-    files: packageFile({
-      scripts: {
-        "machine-translate": "inlang machine translate --project a/b.inlang",
-      },
-    }),
-  });
-  expect(result.provider).toBeUndefined();
 });
