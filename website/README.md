@@ -31,6 +31,12 @@ Cloudflare Workers Builds deploys the site on every merge to `main`. Builds for 
 
 Build and deploy logs are on the Worker's **Deployments** tab in the Cloudflare dashboard.
 
+### Bot request logs
+
+The Worker runs before pages, `.md` files, robots.txt and llms*.txt (`run_worker_first` in `wrangler.jsonc`), so it can log requests from search and AI bots that don't run JavaScript. For each one it sends a `$http_log` event to PostHog after the response, with `tracking_source: cloudflare_paraglide_worker`. The event matches what generaltranslation.com's Vercel log drain sends, so the same insights work for both sites. Visitors' requests aren't logged.
+
+To check the pipeline, request a page with a user agent containing `GT-Site-Tracking-Check`. The event is marked `is_tracking_test: true`.
+
 ### Environment variables
 
 Variables read through `import.meta.env` are inlined by Vite at build time, so they belong under **Settings → Build → Variables and secrets** in Cloudflare, not under the Worker's runtime variables. Anything set there ships in the client bundle, so only add values that are safe to make public.
