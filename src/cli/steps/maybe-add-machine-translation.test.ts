@@ -376,6 +376,17 @@ const oldCli = [
     "^3.7.1",
   ],
   [
+    "upper-bounded dependency",
+    {
+      scripts: {
+        "machine-translate":
+          "inlang machine translate --project ./project.inlang",
+      },
+      devDependencies: { "@inlang/cli": "<3.8.0" },
+    },
+    "<3.8.0",
+  ],
+  [
     "pinned npx",
     {
       scripts: {
@@ -400,6 +411,8 @@ test.each(oldCli)(
       "devDependencies" in pkg ? pkg.devDependencies : undefined
     );
     expect(result.script).not.toContain("--provider");
+    if ("scripts" in pkg)
+      expect(result.script).toBe(pkg.scripts["machine-translate"]);
     const warning = result.warned.find((w) => w.startsWith("Didn't choose"));
     expect(warning).toContain(`"${version}"`);
     expect(warning).toContain('Update it to "^3.8.0"');

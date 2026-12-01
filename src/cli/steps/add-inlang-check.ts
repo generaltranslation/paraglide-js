@@ -1,4 +1,5 @@
 import type { Logger } from "../../services/logger/index.js";
+import { lt, minVersion, validRange } from "semver";
 import {
   toRelativeDisplayPath,
   shellArgument,
@@ -77,14 +78,17 @@ export const addInlangCheck: CliStep<
 };
 
 /**
- * Whether a version range may resolve to a version before `major.minor`,
- * judged by the first version it names (`^3.0.0`, `3.2.0`, `~2.1.0`).
- * Ranges without a version (`latest`, `*`, `workspace:*`) are trusted.
+ * Whether a range allows a version before `major.minor`. For non-semver
+ * specs, use a version hint if present; trust unversioned tags and references.
  */
 export function mayBeOlderThan(
   range: string,
   { major, minor }: { major: number; minor: number }
 ): boolean {
+  if (validRange(range) !== null) {
+    const minimum = minVersion(range);
+    return minimum !== null && lt(minimum, `${major}.${minor}.0`);
+  }
   const match = range.match(/(\d+)\.(\d+)/);
   if (!match) return false;
   const rangeMajor = Number(match[1]);

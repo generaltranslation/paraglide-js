@@ -57,6 +57,7 @@
     "jiti": "^2.7.0",
     "json5": "2.2.3",
     "magic-string": "^0.30.21",
+    "semver": "^7.7.3",
     "unplugin": "^2.1.2",
     "urlpattern-polyfill": "^10.0.0",
     "valibot": "^1.4.2"
@@ -80,6 +81,7 @@
     "@ts-morph/bootstrap": "0.26.0",
     "@types/estree": "^1.0.9",
     "@types/node": "^22.10.6",
+    "@types/semver": "^7.8.0",
     "@typescript-eslint/parser": "8.71.2",
     "@vitest/coverage-v8": "3.1.4",
     "eslint": "10.12.0",

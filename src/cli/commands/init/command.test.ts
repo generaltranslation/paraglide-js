@@ -211,28 +211,33 @@ test("GT setup and reruns explain translation and conditional sign-in", async ()
   }
 });
 
-test("unattended GT with a CLI that rejects --provider fails before writing", async () => {
-  for (const name of Object.keys(process.env))
-    if (/INLANG_|GT_/.test(name)) vi.stubEnv(name, "");
-  const pkg = JSON.stringify({
-    name: "fixture",
-    devDependencies: { "@inlang/cli": "^3.7.1" },
-  });
-  await writeFile(join(root, "package.json"), pkg);
-  await expect(
-    runInit({ yes: true, machineTranslation: "gt", compile: false })
-  ).rejects.toThrow(
-    /^Couldn't choose General Translation: .*rejects --provider/
-  );
-  expect(await readdir(root)).toEqual(["package.json"]);
-  expect(await readFile(join(root, "package.json"), "utf8")).toBe(pkg);
+test.each(["^3.7.1", "<3.8.0"])(
+  "unattended GT with CLI %s fails before writing",
+  async (version) => {
+    for (const name of Object.keys(process.env))
+      if (/INLANG_|GT_/.test(name)) vi.stubEnv(name, "");
+    const pkg = JSON.stringify({
+      name: "fixture",
+      devDependencies: { "@inlang/cli": version },
+    });
+    await writeFile(join(root, "package.json"), pkg);
+    await expect(
+      runInit({ yes: true, machineTranslation: "gt", compile: false })
+    ).rejects.toThrow(
+      /^Couldn't choose General Translation: .*rejects --provider/
+    );
+    expect(await readdir(root)).toEqual(["package.json"]);
+    expect(await readFile(join(root, "package.json"), "utf8")).toBe(pkg);
 
-  // A project that already chose General Translation isn't blocked.
-  await writeFile(join(root, "gt.config.json"), '{"projectId":"p"}');
-  await runInit({ yes: true, machineTranslation: "gt", compile: false });
-  const after = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
-  expect(after.scripts["machine-translate"]).not.toContain("--provider");
-});
+    // A project that already chose General Translation isn't blocked.
+    await writeFile(join(root, "gt.config.json"), '{"projectId":"p"}');
+    await runInit({ yes: true, machineTranslation: "gt", compile: false });
+    const after = JSON.parse(
+      await readFile(join(root, "package.json"), "utf8")
+    );
+    expect(after.scripts["machine-translate"]).not.toContain("--provider");
+  }
+);
 
 test("the next step names the base locale when init doesn't know its message file", () => {
   expect(

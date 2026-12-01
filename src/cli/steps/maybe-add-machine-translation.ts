@@ -64,10 +64,7 @@ export const maybeAddMachineTranslation: CliStep<
 
   const projectPath = nodePath.resolve(ctx.root, ctx.projectPath);
   // Forward slashes work in package scripts on every platform.
-  const relativePath = nodePath
-    .relative(ctx.root, projectPath)
-    .split(nodePath.sep)
-    .join("/");
+  const relativePath = toRelativeDisplayPath(ctx.root, projectPath);
   const readPackage = async () => {
     const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
     const pkg = JSON.parse(text);
@@ -269,10 +266,7 @@ export const maybeAddMachineTranslation: CliStep<
 export async function preflightMachineTranslation(ctx: Context) {
   if (ctx.machineTranslation !== "gt" || ctx.interactive !== false) return;
   const projectPath = nodePath.resolve(ctx.root, ctx.projectPath);
-  const relativePath = nodePath
-    .relative(ctx.root, projectPath)
-    .split(nodePath.sep)
-    .join("/");
+  const relativePath = toRelativeDisplayPath(ctx.root, projectPath);
   const pkg = JSON.parse(await ctx.fs.readFile(ctx.packageJsonPath, "utf8"));
   const script = pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME];
   const command = scriptForProject(script, relativePath, projectPath);
@@ -287,7 +281,7 @@ export async function preflightMachineTranslation(ctx: Context) {
   // The step reports unreadable settings itself.
   const provider = await chosenProvider({
     fs: ctx.fs,
-    logger: { warn() {} } as unknown as Logger,
+    logger: { warn() {} },
     root: ctx.root,
     dir: nodePath.dirname(projectPath),
   });
@@ -356,7 +350,7 @@ function scriptForProject(
 
 type ProviderContext = {
   fs: Context["fs"];
-  logger: Logger;
+  logger: { warn(message: string): void };
   /** The package root, which messages show paths relative to. */
   root: string;
   /** Where the inlang CLI reads its settings: the project's folder. */

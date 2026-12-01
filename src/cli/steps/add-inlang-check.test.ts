@@ -1,9 +1,10 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { memfs } from "memfs";
-import { addInlangCheck } from "./add-inlang-check.js";
+import { addInlangCheck, mayBeOlderThan } from "./add-inlang-check.js";
 import { Logger } from "../../services/logger/index.js";
 
 const originalCwd = process.cwd;
+
 beforeEach(() => {
   process.cwd = (() => "/") as typeof process.cwd;
 });
@@ -96,4 +97,20 @@ test("adds only @inlang/cli when the check:i18n script exists", async () => {
   expect(logged).toEqual([
     "Added @inlang/cli ^3.8.0 to the devDependencies in package.json.",
   ]);
+});
+
+test.each([
+  ["<3.8.0", true],
+  ["^3.8.0 || ^3.7.1", true],
+  ["3", true],
+  ["3.8.0-rc.1", true],
+  ["*", true],
+  [">=3.8.0 <4", false],
+  ["^3.8.0", false],
+  [">=3.8.0 <3.0.0", false],
+  ["latest", false],
+  ["workspace:*", false],
+  ["workspace:^3.7.1", true],
+])("checks whether %s allows a CLI older than 3.8", (range, expected) => {
+  expect(mayBeOlderThan(range, { major: 3, minor: 8 })).toBe(expected);
 });
