@@ -288,10 +288,11 @@ export const maybeAddMachineTranslation: CliStep<
     }
     if (changed) {
       const reason = `Kept package.json as it is: its machine-translate script, ${INLANG_CLI_PACKAGE} or provider settings changed while init ran.`;
-      // An unattended choice that wasn't saved fails, as it does elsewhere.
-      if (ctx.interactive === false && ctx.machineTranslation === "gt")
+      // Unattended, requested setup that wasn't saved fails, as it does
+      // elsewhere. Unattended runs only get here with --machine-translation.
+      if (ctx.interactive === false)
         throw new Error(
-          `${reason} Rerun init to finish setting up General Translation.`
+          `${reason} Rerun init to finish setting up machine translation.`
         );
       ctx.logger.info(reason);
       return false;

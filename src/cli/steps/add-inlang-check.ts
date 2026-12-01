@@ -52,11 +52,10 @@ export const addInlangCheck: CliStep<
   let addedCli = false;
   let addedScript = false;
 
-  existingCli = declaredCliVersion(
-    JSON.parse(await ctx.fs.readFile(ctx.packageJsonPath, "utf8"))
-  );
   await updatePackageJson({
-    devDependencies: async (devDeps) => {
+    // Decide from the same snapshot that's written back.
+    devDependencies: async (devDeps, pkg) => {
+      existingCli = declaredCliVersion(pkg);
       if (existingCli !== undefined) return devDeps;
       addedCli = true;
       return { ...devDeps, [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE };

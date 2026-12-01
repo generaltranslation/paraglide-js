@@ -507,7 +507,11 @@ test.each([
 ] as const)(
   "%s changed before init saves package.json is kept",
   async (_, before, edit) => {
-    for (const interactive of [true, false]) {
+    for (const [interactive, machineTranslation] of [
+      [true, "gt"],
+      [false, "gt"],
+      [false, true],
+    ] as const) {
       const { fs } = memfs({ ...before, ...packageFile({}) });
       const result = await maybeAddMachineTranslation({
         fs: fs.promises as unknown as typeof import("node:fs/promises"),
@@ -516,14 +520,14 @@ test.each([
         root: "/",
         packageJsonPath: "/package.json",
         interactive,
-        machineTranslation: "gt",
+        machineTranslation,
       });
       const edited = "/.env.local" in edit ? {} : edit;
       if ("/.env.local" in edit)
         fs.writeFileSync("/.env.local", edit["/.env.local"]);
       else fs.writeFileSync("/package.json", JSON.stringify(edit));
       const saving = result.writeMachineTranslation!();
-      // Unattended, a GT choice that wasn't saved fails, as it does elsewhere.
+      // Unattended, requested setup that wasn't saved fails, as it does elsewhere.
       if (interactive) await expect(saving).resolves.toBe(false);
       else await expect(saving).rejects.toThrow("Rerun init");
       expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(
