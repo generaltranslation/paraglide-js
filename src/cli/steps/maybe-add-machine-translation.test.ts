@@ -482,8 +482,24 @@ test("an old CLI keeps a GT project chosen in gt.config.json, with the old-CLI w
   });
   expect(result.provider).toBe("gt");
   expect(result.script).not.toContain("--provider");
+  expect(result.warned).toContainEqual(
+    expect.stringContaining('package.json has "3.4.0"')
+  );
+});
+
+test("an old CLI with GT only in .env.local warns that CI may not use it", async () => {
+  const result = await run({
+    files: {
+      ...packageFile({ devDependencies: { "@inlang/cli": "^3.7.1" } }),
+      "/.env.local": "GT_API_KEY=k\n",
+    },
+  });
+  expect(result.provider).toBe("gt");
+  expect(result.script).not.toContain("--provider");
   expect(result.warned).toEqual([
-    expect.stringContaining('package.json has "3.4.0"'),
+    expect.stringContaining(
+      "General Translation isn't saved in the machine-translate script"
+    ),
   ]);
 });
 

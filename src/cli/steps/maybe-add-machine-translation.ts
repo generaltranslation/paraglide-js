@@ -213,13 +213,19 @@ export const maybeAddMachineTranslation: CliStep<
   const runs = version ?? INLANG_CLI_VERSION_RANGE;
   const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
   // A project that already chose General Translation keeps that choice.
-  if (wantsGt && !chooseGt && provider === "unchosen") {
+  if (wantsGt && !chooseGt) {
     const reason = `--provider gt needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later, and package.json has "${runs}". Update it to "${INLANG_CLI_VERSION_RANGE}", then add the flag to the machine-translate script.`;
-    // Unattended, a requested choice that can't be saved fails init before it
-    // writes anything.
-    if (ctx.interactive === false && ctx.machineTranslation === "gt")
-      throw new Error(`Couldn't choose General Translation: ${reason}`);
-    ctx.logger.warn(`Didn't choose General Translation: ${reason}`);
+    if (provider === "unchosen") {
+      // Unattended, a requested choice that can't be saved fails init before
+      // it writes anything.
+      if (ctx.interactive === false && ctx.machineTranslation === "gt")
+        throw new Error(`Couldn't choose General Translation: ${reason}`);
+      ctx.logger.warn(`Didn't choose General Translation: ${reason}`);
+    } else
+      // GT works here, but may only be set up on this machine.
+      ctx.logger.warn(
+        `General Translation isn't saved in the machine-translate script, so CI and teammates may not use it: ${reason}`
+      );
   }
   if (ctx.machineTranslation === "gt" && provider === "other")
     ctx.logger.info(
