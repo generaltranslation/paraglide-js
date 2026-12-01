@@ -251,6 +251,17 @@ export const maybeAddMachineTranslation: CliStep<
     try {
       const text = await ctx.fs.readFile(ctx.packageJsonPath, "utf8");
       const pkg = JSON.parse(text);
+      // Keep edits made while the project loaded; this plan assumed the old
+      // script and CLI version.
+      if (
+        pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
+        declaredCliVersion(pkg) !== version
+      ) {
+        ctx.logger.info(
+          `Kept package.json as it is: its machine-translate script or ${INLANG_CLI_PACKAGE} changed while init ran.`
+        );
+        return false;
+      }
       if (!version)
         pkg.devDependencies = {
           ...pkg.devDependencies,

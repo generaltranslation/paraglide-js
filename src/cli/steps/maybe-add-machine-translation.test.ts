@@ -496,6 +496,25 @@ test.each(oldCli)(
   }
 );
 
+test.each([
+  ["a script", { scripts: { "machine-translate": "my-translator" } }],
+  ["an older CLI", { devDependencies: { "@inlang/cli": "^3.7.1" } }],
+])("%s added before init saves package.json is kept", async (_, edited) => {
+  const { fs } = memfs(packageFile({}));
+  const result = await maybeAddMachineTranslation({
+    fs: fs.promises as unknown as typeof import("node:fs/promises"),
+    logger: new Logger({ silent: true, prefix: false }),
+    projectPath: "./project.inlang",
+    root: "/",
+    packageJsonPath: "/package.json",
+    interactive: false,
+    machineTranslation: "gt",
+  });
+  fs.writeFileSync("/package.json", JSON.stringify(edited));
+  expect(await result.writeMachineTranslation?.()).toBe(false);
+  expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(edited);
+});
+
 test("choosing GT with an old CLI reports that it needs an update", async () => {
   vi.mocked(utils.promptSelection).mockResolvedValueOnce("gt");
   const { fs } = memfs(
