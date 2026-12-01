@@ -9,8 +9,13 @@
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
     // The Worker runs before pages, `.md` files, robots.txt and llms*.txt so it can
-    // log bot requests. Hashed build assets and benchmark data skip it.
-    "run_worker_first": ["/*", "!/assets/*", "!/benchmark-data/*"]
+    // log bot requests. Hashed build assets, blog images and benchmark data skip it.
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/blog/*/assets/*",
+      "!/benchmark-data/*"
+    ]
   },
   "vars": {
     // GT's public PostHog project key. It also ships in the client bundle.
