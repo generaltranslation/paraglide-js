@@ -54,7 +54,7 @@ test.each([
     "unchosen",
     ["confirm a provider", "ask the user", "terminal to choose one"],
   ],
-  ["unknown", ["unreadable or invalid", "Fix it before running"]],
+  ["unknown", ["`npm run machine-translate`."]],
 ] as const)("agent translation guidance handles %s", (provider, expected) => {
   const suggestion = agentsMdSuggestion({
     root: "/app",

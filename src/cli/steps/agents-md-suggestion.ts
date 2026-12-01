@@ -11,7 +11,8 @@ const TRANSLATE_LINE: Record<MachineTranslationProvider, string> = {
   gt: `${RUN} -- --no-browser\` in the background. If sign-in is needed, give the user the printed link and code, then wait for translation to finish.`,
   other: `${RUN}\`.`,
   unchosen: `${RUN}\`. Before running it unattended, confirm a provider is configured; otherwise ask the user to run it once in their terminal to choose one.`,
-  unknown: `- The machine translation provider configuration is unreadable or invalid. Fix it before running \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\`.`,
+  // init reports the configuration problem itself; AGENTS.md outlives it.
+  unknown: `${RUN}\`.`,
 };
 
 /**

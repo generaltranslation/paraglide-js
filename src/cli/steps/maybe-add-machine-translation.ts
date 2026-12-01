@@ -12,6 +12,7 @@ import { parse as parseEnv } from "dotenv";
 import {
   INLANG_CLI_PACKAGE,
   INLANG_CLI_VERSION_RANGE,
+  declaredCliVersion,
   mayBeOlderThan,
 } from "./add-inlang-check.js";
 
@@ -19,10 +20,14 @@ export const MACHINE_TRANSLATE_SCRIPT_NAME = "machine-translate";
 
 const PROVIDER_ENV = "INLANG_MACHINE_TRANSLATE_PROVIDER";
 const ENV_LOCAL = ".env.local";
-const OWN_KEY =
-  /^(?:INLANG_GOOGLE_TRANSLATE_API_KEY|INLANG_DEEPL_API_KEY|INLANG_OPENAI_API_KEY)$/;
+const OWN_KEYS = [
+  "INLANG_GOOGLE_TRANSLATE_API_KEY",
+  "INLANG_DEEPL_API_KEY",
+  "INLANG_OPENAI_API_KEY",
+];
+/** A GT key or project ID, as the inlang CLI finds them. */
 const GT_CREDENTIAL =
-  /^(?:GT_API_KEY|(?:\w*_)?GT_DEV_API_KEY|(?:\w*_)?GT_PROJECT_ID)$/;
+  /^(?:GT_API_KEY|(?:\w*_)?GT_DEV_API_KEY)$|(?:^|_)GT_PROJECT_ID$/;
 /** The provider names the inlang CLI accepts, case-insensitively. */
 const PROVIDERS = ["google", "deepl", "openai", "gt", "demosjarco"];
 export const BYOK_URL = "https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok";
@@ -50,11 +55,19 @@ type Context = {
 
 export const maybeAddMachineTranslation: CliStep<
   Context,
-  { machineTranslationProvider: MachineTranslationProvider | undefined }
+  {
+    machineTranslationProvider: MachineTranslationProvider | undefined;
+    /** General Translation was chosen, but the CLI is too old for --provider. */
+    machineTranslationNeedsCliUpdate?: boolean;
+  }
 > = async (ctx) => {
-  const done = (machineTranslationProvider?: MachineTranslationProvider) => ({
+  const done = (
+    machineTranslationProvider?: MachineTranslationProvider,
+    machineTranslationNeedsCliUpdate?: boolean
+  ) => ({
     ...ctx,
     machineTranslationProvider,
+    machineTranslationNeedsCliUpdate,
   });
   if (
     ctx.machineTranslation === false ||
@@ -74,7 +87,10 @@ export const maybeAddMachineTranslation: CliStep<
     const command = scriptForProject(script, relativePath, projectPath);
     if (script && !command) {
       ctx.logger.info(
-        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}. If it does, add \`--provider gt\` to it to use General Translation (${INLANG_CLI_PACKAGE} 3.8.0 or later), or run it once in a terminal to choose a provider.`
+        `Kept the machine-translate script and provider settings: init couldn't verify that the script runs the inlang CLI for ${relativePath}.` +
+          (/--provider\b/.test(String(script))
+            ? ""
+            : ` If it does, add \`--provider gt\` to it to use General Translation (${INLANG_CLI_PACKAGE} 3.8.0 or later), or run it once in a terminal to choose a provider.`)
       );
       return undefined;
     }
@@ -85,10 +101,7 @@ export const maybeAddMachineTranslation: CliStep<
   // Before 3.7, the CLI reads only the shell: no .env files, no General
   // Translation, no provider menu. Before 3.8, it rejects --provider.
   const warnIfOldCli = ({ pkg, command }: NonNullable<typeof initial>) => {
-    const version =
-      command?.version ??
-      pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
-      pkg.dependencies?.[INLANG_CLI_PACKAGE];
+    const version = command?.version ?? declaredCliVersion(pkg);
     const where = command?.version
       ? "machine-translate script"
       : "package.json";
@@ -164,6 +177,7 @@ export const maybeAddMachineTranslation: CliStep<
     );
   }
 
+  let needsCliUpdate = false;
   try {
     // A user or another tool may have edited the script while the prompt was
     // open.
@@ -176,15 +190,16 @@ export const maybeAddMachineTranslation: CliStep<
         current.command?.provider
       );
     const { pkg, text, script, command } = current;
-    const version =
-      pkg.devDependencies?.[INLANG_CLI_PACKAGE] ??
-      pkg.dependencies?.[INLANG_CLI_PACKAGE];
+    const version = declaredCliVersion(pkg);
     // The choice goes in the script, which is committed, so CI and teammates
     // use General Translation too: without a key, CI then fails instead of
-    // using the community service. Never replace another provider.
+    // using the community service. That includes a GT setup init only found
+    // in the shell or the git-ignored .env.local. Never replace another
+    // provider.
     const wantsGt =
-      (action === "gt" || ctx.machineTranslation === "gt") &&
-      (provider === "unchosen" || provider === "gt") &&
+      (provider === "gt" ||
+        (provider === "unchosen" &&
+          (action === "gt" || ctx.machineTranslation === "gt"))) &&
       !command?.provider;
     // The CLI the script runs: its npx pin, else the project's (npx prefers
     // an installed copy), else the one init adds. Before 3.8, the CLI rejects
@@ -192,7 +207,8 @@ export const maybeAddMachineTranslation: CliStep<
     const runs = command?.version ?? version ?? INLANG_CLI_VERSION_RANGE;
     const chooseGt = wantsGt && !mayBeOlderThan(runs, { major: 3, minor: 8 });
     // A project that already chose General Translation keeps that choice.
-    if (wantsGt && !chooseGt && provider === "unchosen") {
+    needsCliUpdate = wantsGt && !chooseGt && provider === "unchosen";
+    if (needsCliUpdate) {
       const reason = oldCliReason(runs, command);
       // Unattended, a requested choice that can't be saved fails init.
       // preflightMachineTranslation normally catches this before init writes.
@@ -255,7 +271,7 @@ export const maybeAddMachineTranslation: CliStep<
     if (ctx.interactive === false) throw error;
     return done();
   }
-  return done(provider);
+  return done(provider, needsCliUpdate || undefined);
 };
 
 /**
@@ -273,10 +289,7 @@ export async function preflightMachineTranslation(ctx: Context) {
   // The step keeps a script it can't verify, and never replaces --provider.
   if ((script && !command) || command?.provider) return;
   const runs =
-    command?.version ??
-    pkg?.devDependencies?.[INLANG_CLI_PACKAGE] ??
-    pkg?.dependencies?.[INLANG_CLI_PACKAGE] ??
-    INLANG_CLI_VERSION_RANGE;
+    command?.version ?? declaredCliVersion(pkg) ?? INLANG_CLI_VERSION_RANGE;
   if (!mayBeOlderThan(runs, { major: 3, minor: 8 })) return;
   // The step reports unreadable settings itself.
   const provider = await chosenProvider({
@@ -306,14 +319,25 @@ function scriptForProject(
   projectPath: string
 ) {
   if (typeof script !== "string") return undefined;
+  const windows = nodePath.sep === "\\";
+  // --provider before or after --project, optionally quoted. cmd.exe on
+  // Windows doesn't treat ' as a quote.
+  const provider = (quote: number) =>
+    `(?:[ \t]+--provider(?:=|[ \t]+)(${windows ? '"?' : "[\"']?"})([\\w-]+)\\${quote})?`;
   const match = script
     .trim()
     .match(
-      /^((?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate)(?:[ \t]+--provider(?:=|[ \t]+)([\w-]+))?[ \t]+(--project(?:=|[ \t]+)(.+))$/
+      new RegExp(
+        String.raw`^((?:inlang|npx(?:[ \t]+(?:--yes|-y))?[ \t]+@inlang\/cli(?:@([\w.^~+-]+))?)[ \t]+machine[ \t]+translate)` +
+          provider(3) +
+          String.raw`[ \t]+(--project(?:=|[ \t]+)(.+?))` +
+          provider(7) +
+          "$"
+      )
     );
   if (!match) return undefined;
-  const [, command, version, provider, projectArgument, argument] = match;
-  const windows = nodePath.sep === "\\";
+  const [, command, version, , before, projectArgument, argument, , after] =
+    match;
   // Only Windows treats `\` as a separator, so only there do `./a/b` and
   // `.\a\b` name the same project.
   const paths = [relativePath, "./" + relativePath, projectPath].flatMap(
@@ -340,7 +364,8 @@ function scriptForProject(
   return matchesPath
     ? {
         version,
-        provider,
+        // The inlang CLI uses the last one.
+        provider: after ?? before,
         /** The same command with `--provider name`. */
         withProvider: (name: string) =>
           `${command} --provider ${name} ${projectArgument}`,
@@ -400,28 +425,45 @@ async function chosenProvider(
       scriptProvider ||
       fileEnv[PROVIDER_ENV],
   };
-  const chosen = providerIn(env, (message) => args.logger.warn(message));
+  const chosen =
+    providerIn(env, (message) => args.logger.warn(message)) ??
+    // The CLI looks for GT credentials in the shell and the files separately,
+    // so an empty shell variable doesn't hide one in a file.
+    ([process.env, fileEnv].some((source) =>
+      Object.entries(source).some(
+        ([name, value]) => GT_CREDENTIAL.test(name) && value
+      )
+    )
+      ? "gt"
+      : undefined);
   if (chosen && chosen !== "gt") return chosen;
 
   // Like the CLI, read gt.config.json only for General Translation, which
-  // fails on a malformed one.
-  let projectId: unknown;
+  // fails on an invalid one.
+  let projectId: string | undefined;
   try {
-    const config = await readOptional(
-      args.fs,
-      nodePath.join(args.dir, "gt.config.json")
+    projectId = gtConfigProjectId(
+      await readOptional(args.fs, nodePath.join(args.dir, "gt.config.json"))
     );
-    projectId = config && JSON.parse(config)?.projectId;
   } catch (error) {
     return unreadable("gt.config.json", error);
   }
-  return (
-    chosen ??
-    (typeof projectId === "string" && projectId.trim() ? "gt" : "unchosen")
-  );
+  return chosen ?? (projectId ? "gt" : "unchosen");
 }
 
-/** The provider `env` chooses: the setting, then API keys, then GT credentials. */
+/** gt.config.json's project ID, rejecting what the inlang CLI rejects. */
+function gtConfigProjectId(text: string | undefined): string | undefined {
+  if (text === undefined) return undefined;
+  const config: unknown = JSON.parse(text);
+  if (typeof config !== "object" || config === null || Array.isArray(config))
+    throw new Error("expected a JSON object.");
+  if (!("projectId" in config)) return undefined;
+  if (typeof config.projectId !== "string" || !config.projectId.trim())
+    throw new Error("projectId must be a non-empty string.");
+  return config.projectId;
+}
+
+/** The provider `env` chooses: the setting, then API keys. */
 function providerIn(
   env: Record<string, string | undefined>,
   warn?: (message: string) => void
@@ -436,12 +478,8 @@ function providerIn(
     );
     return "unknown";
   }
-  const set = (pattern: RegExp) =>
-    Object.entries(env).some(
-      ([name, value]) => pattern.test(name) && Boolean(value?.trim())
-    );
-  if (set(OWN_KEY)) return "other";
-  if (set(GT_CREDENTIAL)) return "gt";
+  // As the CLI: any non-empty key counts, even whitespace.
+  if (OWN_KEYS.some((name) => env[name])) return "other";
   return undefined;
 }
 

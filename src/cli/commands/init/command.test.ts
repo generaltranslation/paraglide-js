@@ -265,6 +265,20 @@ test("unreadable provider configuration requires repair before translation", () 
   );
 });
 
+test("the next step says how to finish choosing GT when the CLI is too old", () => {
+  const step = machineTranslateNextStep({
+    provider: "unchosen",
+    needsCliUpdate: true,
+    sourceFile: "messages/en.json",
+    baseLocale: "en",
+    targetLocales: ["de"],
+  });
+  expect(step).toContain(
+    'To use General Translation, first update @inlang/cli to "^3.8.0" and add `--provider gt` to the script'
+  );
+  expect(step).not.toContain("byok");
+});
+
 test("the next step points an unchosen provider to the BYOK docs", () => {
   expect(
     machineTranslateNextStep({

@@ -87,6 +87,23 @@ test("adds only the script when @inlang/cli is present, and warns about a CLI be
   expect(warned[0]).toContain("needs @inlang/cli 3.4.0 or later");
 });
 
+test("treats @inlang/cli in dependencies as present", async () => {
+  const { pkg, logged, warned } = await runAddInlangCheck({
+    dependencies: { "@inlang/cli": "3.2.0" },
+  });
+
+  expect(pkg.devDependencies).toEqual({});
+  expect(pkg.dependencies).toEqual({ "@inlang/cli": "3.2.0" });
+  expect(logged).toEqual([
+    "Added a check:i18n script that checks the translations to package.json.",
+  ]);
+  expect(warned).toEqual([
+    expect.stringContaining(
+      'needs @inlang/cli 3.4.0 or later. Your package.json has "3.2.0"'
+    ),
+  ]);
+});
+
 test("adds only @inlang/cli when the check:i18n script exists", async () => {
   const { pkg, logged } = await runAddInlangCheck({
     scripts: { "check:i18n": "my-own-check" },
@@ -104,12 +121,15 @@ test.each([
   ["^3.8.0 || ^3.7.1", true],
   ["3", true],
   ["3.8.0-rc.1", true],
-  ["*", true],
+  ["*", false],
+  ["", false],
+  ["x", false],
   [">=3.8.0 <4", false],
   ["^3.8.0", false],
   [">=3.8.0 <3.0.0", false],
   ["latest", false],
   ["workspace:*", false],
+  ["catalog:", false],
   ["workspace:^3.7.1", true],
 ])("checks whether %s allows a CLI older than 3.8", (range, expected) => {
   expect(mayBeOlderThan(range, { major: 3, minor: 8 })).toBe(expected);

@@ -23,7 +23,11 @@ import {
   preflightMachineTranslation,
   type MachineTranslationProvider,
 } from "../../steps/maybe-add-machine-translation.js";
-import { addInlangCheck } from "../../steps/add-inlang-check.js";
+import {
+  addInlangCheck,
+  INLANG_CLI_PACKAGE,
+  INLANG_CLI_VERSION_RANGE,
+} from "../../steps/add-inlang-check.js";
 import { agentsMdSuggestion } from "../../steps/agents-md-suggestion.js";
 
 import type { InitOptions } from "../../init-options.js";
@@ -222,6 +226,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       logger.info(
         machineTranslateNextStep({
           provider: ctx9.machineTranslationProvider,
+          needsCliUpdate: ctx9.machineTranslationNeedsCliUpdate,
           sourceFile: pathPattern?.replaceAll("{locale}", settings.baseLocale),
           baseLocale: settings.baseLocale,
           targetLocales: settings.locales.filter(
@@ -246,6 +251,8 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
 
 export function machineTranslateNextStep(args: {
   provider: MachineTranslationProvider;
+  /** General Translation was chosen, but the CLI is too old for --provider. */
+  needsCliUpdate?: boolean;
   /** The base locale's message file, if init knows it. */
   sourceFile: string | undefined;
   baseLocale: string;
@@ -263,9 +270,11 @@ export function machineTranslateNextStep(args: {
     `Next: add messages ${where}, then run \`npm run ${MACHINE_TRANSLATE_SCRIPT_NAME}\` to translate them${into}.` +
     (args.provider === "gt"
       ? " If sign-in is needed, the command opens your browser."
-      : args.provider === "unchosen"
-        ? ` The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see ${BYOK_URL}.`
-        : "")
+      : args.needsCliUpdate
+        ? ` To use General Translation, first update ${INLANG_CLI_PACKAGE} to "${INLANG_CLI_VERSION_RANGE}" and add \`--provider gt\` to the script; until then, the first run asks which provider to use.`
+        : args.provider === "unchosen"
+          ? ` The first run asks which provider to use. To use your own Google, DeepL or OpenAI key, see ${BYOK_URL}.`
+          : "")
   );
 }
 
