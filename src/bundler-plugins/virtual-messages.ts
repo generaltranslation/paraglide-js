@@ -331,12 +331,17 @@ export function createVirtualMessagesPlugins(
       },
       getOutputTransform(options) {
         if (options.outputStructure !== "virtual-modules") {
+          if (!transport) {
+            // Physical output may already be loaded by Vite, so a later switch
+            // to virtual output must reload. Returning no transform keeps the
+            // persistent compilation cache usable.
+            hasPublished = true;
+            return undefined;
+          }
           return (output) => ({
-            // Bypass reuse of generated hashes while replacing virtual stubs.
-            output: transport ? output : undefined,
+            output,
             onPublished() {
               hasPublished = true;
-              if (!transport) return;
               transport = undefined;
               directory = undefined;
               messages = new Map();

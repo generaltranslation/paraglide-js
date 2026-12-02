@@ -4,5 +4,5 @@ export type OutputTransform = (
   output: Record<string, string>,
   outdir: string,
   messageIds: readonly string[]
-) => { output?: Record<string, string>; onPublished: () => void };
+) => { output: Record<string, string>; onPublished: () => void };
 export type PublicationOptions = { [transformOutput]?: OutputTransform };
