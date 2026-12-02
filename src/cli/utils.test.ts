@@ -77,6 +77,11 @@ test.each([
   "literal$word",
   "semi;colon",
   "back`tick",
+  "back\\slash",
+  "percent%PATH%",
+  "bang!word",
+  'double"quote',
+  "amp&pipe|caret^",
 ])("package scripts preserve literal path %s", async (value) => {
   const { stdout } = await promisify(execFile)(
     "/bin/sh",
@@ -85,3 +90,22 @@ test.each([
   );
   expect(stdout).toBe(value);
 });
+
+// npm runs scripts with cmd.exe on Windows, which doesn't treat ' as a quote,
+// so a script committed on one platform must use double quotes to run on both.
+test.each([
+  ["./project.inlang", "./project.inlang"],
+  ["my i18n/project.inlang", '"my i18n/project.inlang"'],
+  ["quote'path", `"quote'path"`],
+  ["semi;colon & pipe|caret^", '"semi;colon & pipe|caret^"'],
+  ["日本語/project.inlang", '"日本語/project.inlang"'],
+])("%s is quoted for both sh and cmd.exe", (value, expected) => {
+  expect(shellArgument(value)).toBe(expected);
+});
+
+test.each(["literal$word", "back`tick", "back\\slash", "%PATH%", "bang!", '"'])(
+  "%s falls back to sh's single quotes",
+  (value) => {
+    expect(shellArgument(value)).toMatch(/^'.*'$/);
+  }
+);

@@ -322,7 +322,7 @@ const enforcePackageJsonExists: CliStep<
   return { ...ctx, packageJsonPath };
 };
 
-const addCompileStepToPackageJSON: CliStep<
+export const addCompileStepToPackageJSON: CliStep<
   {
     fs: typeof import("node:fs/promises");
     logger: Logger;
@@ -332,11 +332,12 @@ const addCompileStepToPackageJSON: CliStep<
   },
   unknown
 > = async (ctx) => {
+  // Forward slashes, so Windows paths need no quotes that cmd.exe can't read.
   const projectPath = shellArgument(
-    "./" + nodePath.relative(process.cwd(), nodePath.resolve(ctx.projectPath))
+    "./" + toRelativeDisplayPath(process.cwd(), ctx.projectPath)
   );
   const outdir = shellArgument(
-    "./" + nodePath.relative(process.cwd(), nodePath.resolve(ctx.outdir))
+    "./" + toRelativeDisplayPath(process.cwd(), ctx.outdir)
   );
 
   ctx = await updatePackageJson({

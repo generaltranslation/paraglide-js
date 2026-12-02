@@ -75,9 +75,17 @@ export function toRelativeDisplayPath(root: string, path: string): string {
     .join("/");
 }
 
-/** Quote package-script arguments containing shell metacharacters. */
+/**
+ * Quote package-script arguments containing shell metacharacters.
+ *
+ * npm runs scripts with sh on POSIX and cmd.exe on Windows. Both read
+ * `"value"` literally unless it contains `"`, `\\`, `$` or `` ` `` (sh) or
+ * `%` or `!` (cmd.exe), so double quotes keep a committed script working on
+ * every platform. Other values fall back to sh's single quotes, which cmd.exe
+ * doesn't understand.
+ */
 export function shellArgument(value: string): string {
-  return /^[A-Za-z0-9_./-]+$/.test(value)
-    ? value
-    : "'" + value.replaceAll("'", `'"'"'`) + "'";
+  if (/^[A-Za-z0-9_./-]+$/.test(value)) return value;
+  if (!/["$`\\%!]/.test(value)) return '"' + value + '"';
+  return "'" + value.replaceAll("'", `'"'"'`) + "'";
 }

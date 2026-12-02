@@ -692,6 +692,23 @@ test("a generated command with spaces, apostrophes and dollar signs survives a r
   expect(utils.promptSelection).not.toHaveBeenCalled();
 });
 
+test("a generated command with spaces is double-quoted and survives a rerun", async () => {
+  const projectPath = "/my i18n/project.inlang";
+  const initial = await run({ projectPath });
+  expect(initial.script).toBe(
+    'inlang machine translate --provider gt --project "my i18n/project.inlang"'
+  );
+  const rerun = await run({
+    ...chooseInteractively,
+    projectPath,
+    files: packageFile(initial.pkg),
+  });
+  expect(rerun.provider).toBe("gt");
+  expect(rerun.pkg).toEqual(initial.pkg);
+  expect(utils.prompt).not.toHaveBeenCalled();
+  expect(utils.promptSelection).not.toHaveBeenCalled();
+});
+
 test("skipping the menu keeps an existing script and its agent guidance", async () => {
   const script = "inlang machine translate --project ./project.inlang";
   vi.mocked(utils.promptSelection).mockResolvedValueOnce("none");
