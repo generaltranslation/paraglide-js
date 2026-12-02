@@ -2,15 +2,21 @@ import type { Logger } from "../../services/logger/index.js";
 import type { CliStep } from "../utils.js";
 import { detectJsonFormatting } from "../../utilities/detect-json-formatting.js";
 
+/** The package.json being updated, for decisions that span fields. */
+type PackageJson = Record<string, any>;
+
 export function updatePackageJson(opt: {
   dependencies?: (
-    deps: Record<string, string>
+    deps: Record<string, string>,
+    pkg: PackageJson
   ) => Promise<Record<string, string>>;
   devDependencies?: (
-    devDeps: Record<string, string>
+    devDeps: Record<string, string>,
+    pkg: PackageJson
   ) => Promise<Record<string, string>>;
   scripts?: (
-    scripts: Record<string, string>
+    scripts: Record<string, string>,
+    pkg: PackageJson
   ) => Promise<Record<string, string>>;
 }): CliStep<
   {
@@ -41,12 +47,13 @@ export function updatePackageJson(opt: {
     }
 
     if (opt.dependencies)
-      pkg.dependencies = await opt.dependencies(pkg.dependencies || {});
+      pkg.dependencies = await opt.dependencies(pkg.dependencies || {}, pkg);
     if (opt.devDependencies)
       pkg.devDependencies = await opt.devDependencies(
-        pkg.devDependencies || {}
+        pkg.devDependencies || {},
+        pkg
       );
-    if (opt.scripts) pkg.scripts = await opt.scripts(pkg.scripts || {});
+    if (opt.scripts) pkg.scripts = await opt.scripts(pkg.scripts || {}, pkg);
     await ctx.fs.writeFile(ctx.packageJsonPath, stringify(pkg));
     return ctx;
   };

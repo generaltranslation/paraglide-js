@@ -1,4 +1,5 @@
 import type { Logger } from "../../services/logger/index.js";
+import { lt, minVersion, validRange } from "semver";
 import {
   toRelativeDisplayPath,
   shellArgument,
@@ -7,14 +8,32 @@ import {
 import { updatePackageJson } from "./update-package-json.js";
 
 /**
- * The `@inlang/cli` range `init` adds. 3.4.0 introduced `inlang check`.
+ * The `@inlang/cli` range `init` adds. 3.4.0 introduced `inlang check`, 3.7.0
+ * made General Translation the default for `machine translate`, and 3.8.0
+ * added its `--provider` option.
  */
-export const INLANG_CLI_VERSION_RANGE = "^3.4.0";
+export const INLANG_CLI_VERSION_RANGE = "^3.8.0";
+
+export const INLANG_CLI_PACKAGE = "@inlang/cli";
 
 export const CHECK_SCRIPT_NAME = "check:i18n";
 
 /**
- * Adds `@inlang/cli` to the devDependencies (if not present) and a
+ * The `@inlang/cli` version a package declares. The package manager installs
+ * either entry, and `npx` and package scripts run that copy.
+ */
+export function declaredCliVersion(pkg: {
+  devDependencies?: Record<string, string>;
+  dependencies?: Record<string, string>;
+}): string | undefined {
+  return (
+    pkg?.devDependencies?.[INLANG_CLI_PACKAGE] ??
+    pkg?.dependencies?.[INLANG_CLI_PACKAGE]
+  );
+}
+
+/**
+ * Adds `@inlang/cli` to the devDependencies (if not in either dependency list) and a
  * `check:i18n` script that runs `inlang check` (if no script of that name
  * exists).
  */
@@ -34,11 +53,12 @@ export const addInlangCheck: CliStep<
   let addedScript = false;
 
   await updatePackageJson({
-    devDependencies: async (devDeps) => {
-      existingCli = devDeps["@inlang/cli"];
+    // Decide from the same snapshot that's written back.
+    devDependencies: async (devDeps, pkg) => {
+      existingCli = declaredCliVersion(pkg);
       if (existingCli !== undefined) return devDeps;
       addedCli = true;
-      return { ...devDeps, "@inlang/cli": INLANG_CLI_VERSION_RANGE };
+      return { ...devDeps, [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE };
     },
     scripts: async (scripts) => {
       if (scripts[CHECK_SCRIPT_NAME] !== undefined) return scripts;
@@ -60,7 +80,10 @@ export const addInlangCheck: CliStep<
       `Added a ${CHECK_SCRIPT_NAME} script that checks the translations to package.json.`
     );
   }
-  if (existingCli !== undefined && mayBeOlderThan3_4(existingCli)) {
+  if (
+    existingCli !== undefined &&
+    mayBeOlderThan(existingCli, { major: 3, minor: 4 })
+  ) {
     ctx.logger.warn(
       `\`inlang check\` needs @inlang/cli 3.4.0 or later. Your package.json has "${existingCli}". Update it to "${INLANG_CLI_VERSION_RANGE}".`
     );
@@ -70,14 +93,22 @@ export const addInlangCheck: CliStep<
 };
 
 /**
- * Whether a version range may resolve to an `@inlang/cli` before 3.4.0,
- * judged by the first version it names (`^3.0.0`, `3.2.0`, `~2.1.0`).
- * Ranges without a version (`latest`, `*`, `workspace:*`) are trusted.
+ * Whether a range allows a version before `major.minor`. Semver ranges count,
+ * including `*`. Tags and references without a version (`latest`,
+ * `workspace:*`, `catalog:`) are trusted; other non-semver specs are judged
+ * by the version they name.
  */
-function mayBeOlderThan3_4(range: string): boolean {
+export function mayBeOlderThan(
+  range: string,
+  { major, minor }: { major: number; minor: number }
+): boolean {
+  if (validRange(range) !== null) {
+    const minimum = minVersion(range);
+    return minimum !== null && lt(minimum, `${major}.${minor}.0`);
+  }
   const match = range.match(/(\d+)\.(\d+)/);
   if (!match) return false;
-  const major = Number(match[1]);
-  const minor = Number(match[2]);
-  return major < 3 || (major === 3 && minor < 4);
+  const rangeMajor = Number(match[1]);
+  const rangeMinor = Number(match[2]);
+  return rangeMajor < major || (rangeMajor === major && rangeMinor < minor);
 }
