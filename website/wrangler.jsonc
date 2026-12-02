@@ -8,6 +8,16 @@
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "none",
-    "run_worker_first": ["/ingest/*"]
+    // Pages run the Worker so it can log bot requests.
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/blog/*/assets/*",
+      "!/benchmark-data/*"
+    ]
+  },
+  "vars": {
+    // Public key; it also ships in the client bundle.
+    "POSTHOG_KEY": "phc_rH1nuPeAuDviJYOBl36xX5g5o6j41VMK8xp12bChT2i"
   }
 }

@@ -2,6 +2,8 @@
 
 Source for [paraglidejs.com](https://paraglidejs.com). It is a TanStack Start app that is prerendered to static HTML at build time and served by the `paraglide-js` Cloudflare Worker as static assets.
 
+The Worker also logs requests from search and AI bots, which don't run the client-side analytics, to PostHog as `$http_log` events.
+
 ## Development
 
 From the repository root:
