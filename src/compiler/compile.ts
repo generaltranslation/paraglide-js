@@ -228,7 +228,7 @@ async function compileUnlocked(
         previousOutputHashes: compatible ? previous.outputHashes : undefined,
         previousOutput:
           compatible &&
-          !options[transformOutput] &&
+          transformed?.output === undefined &&
           prior &&
           prior.fs === fs &&
           prior.directory === absoluteOutdir &&

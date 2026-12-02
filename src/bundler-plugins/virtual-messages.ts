@@ -220,6 +220,7 @@ export function createVirtualMessagesPlugins(
   devErrorResponse?: boolean
 ): Plugin[] {
   let transport: ReturnType<typeof virtualMessages> | undefined;
+  let hasPublished = false;
   let directory: string | undefined;
   let server: ViteDevServer | undefined;
   let messages: ReadonlyMap<string, string> = new Map();
@@ -330,10 +331,12 @@ export function createVirtualMessagesPlugins(
       },
       getOutputTransform(options) {
         if (options.outputStructure !== "virtual-modules") {
-          if (!transport) return undefined;
           return (output) => ({
-            output,
+            // Bypass reuse of generated hashes while replacing virtual stubs.
+            output: transport ? output : undefined,
             onPublished() {
+              hasPublished = true;
+              if (!transport) return;
               transport = undefined;
               directory = undefined;
               messages = new Map();
@@ -360,17 +363,18 @@ export function createVirtualMessagesPlugins(
           return {
             output: packed.disk,
             onPublished() {
+              const isFirstPublication = !hasPublished;
+              hasPublished = true;
               messages = nextMessages;
               if (!transport || directory !== nextDirectory) {
                 // Vite listens only after buildStart, so the first publication
                 // has no loaded modules to reload; a full-reload sent now would be
                 // buffered and replayed to the first browser that connects.
-                const replaced = transport !== undefined;
                 directory = nextDirectory;
                 transport = virtualMessages(directory, packed.implementations);
                 if (server) {
                   transport.configureServer(server);
-                  if (replaced) reloadEnvironments(server);
+                  if (!isFirstPublication) reloadEnvironments(server);
                 }
               } else transport.api.update(packed.implementations);
             },
