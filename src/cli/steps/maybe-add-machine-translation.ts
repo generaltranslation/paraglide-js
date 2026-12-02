@@ -244,11 +244,13 @@ export const maybeAddMachineTranslation: CliStep<
           : []),
       ].join(" and ")}.`
     );
-  const newScript = !script
-    ? generatedScript({ relativePath, provider: chooseGt })
-    : chooseGt
-      ? // An exact match of init's script, so this keeps its path as written.
-        script.trim().replace(" translate ", " translate --provider gt ")
+  const newScript =
+    !script || chooseGt
+      ? generatedScript({
+          // A recognized script keeps its `./`, with forward slashes.
+          relativePath: command?.path ?? relativePath,
+          provider: chooseGt,
+        })
       : undefined;
   // The provider settings this plan was made for.
   const plannedFor = provider;
@@ -362,19 +364,28 @@ function generatedScript(args: { relativePath: string; provider: boolean }) {
 function scriptForProject(args: { script: unknown; relativePath: string }) {
   if (typeof args.script !== "string") return undefined;
   const paths = [args.relativePath, "./" + args.relativePath];
-  const quoted = paths.flatMap((path) => [
-    shellArgument(path),
+  const quoted = paths.flatMap((path): [string, string][] => [
+    [shellArgument(path), path],
     // Earlier releases quoted with sh's single quotes.
-    "'" + path.replaceAll("'", `'"'"'`) + "'",
-    ...(/["$`\\%!]/.test(path) ? [] : ['"' + path + '"']),
+    ["'" + path.replaceAll("'", `'"'"'`) + "'", path],
+    ...(/["$`\\%!]/.test(path)
+      ? []
+      : [['"' + path + '"', path] as [string, string]]),
   ]);
+  // Earlier releases on Windows wrote backslashes, unquoted and then quoted.
+  const windows = args.relativePath.replaceAll("/", "\\");
+  if (windows !== args.relativePath)
+    quoted.push(
+      [windows, args.relativePath],
+      [shellArgument(windows), args.relativePath]
+    );
   for (const provider of [false, true])
-    for (const argument of quoted)
+    for (const [argument, path] of quoted)
       if (
         args.script.trim() ===
         `inlang machine translate${provider ? " --provider gt" : ""} --project ${argument}`
       )
-        return { provider: provider ? "gt" : undefined };
+        return { provider: provider ? "gt" : undefined, path };
   return undefined;
 }
 

@@ -17,12 +17,16 @@ afterEach(() => {
 });
 
 // init writes forward slashes, so its own script matches on Windows too.
+// Earlier releases wrote backslashes; init recognizes and rewrites those.
 test.each([
-  ["i18n/project.inlang", "i18n/project.inlang", true],
-  ["i18n/project.inlang", ".\\i18n\\project.inlang", false],
+  ["i18n/project.inlang", "i18n/project.inlang", "i18n/project.inlang"],
+  ["i18n/project.inlang", "i18n\\project.inlang", "i18n/project.inlang"],
+  ["i18n/project.inlang", "'i18n\\project.inlang'", "i18n/project.inlang"],
+  ["i18n/project.inlang", ".\\i18n\\project.inlang", undefined],
 ])(
-  "Windows project %s with argument %s configures GT: %s",
-  async (project, argument, configured) => {
+  "Windows project %s with argument %s becomes %s with GT",
+  async (project, argument, rewritten) => {
+    const configured = rewritten !== undefined;
     const root = "C:\\app";
     const projectPath = path.resolve(root, project);
     const packageJsonPath = path.join(root, "package.json");
@@ -66,7 +70,9 @@ test.each([
     expect(
       JSON.parse(files.get(packageJsonPath)!).scripts["machine-translate"]
     ).toBe(
-      `inlang machine translate${configured ? " --provider gt" : ""} --project ${argument}`
+      configured
+        ? `inlang machine translate --provider gt --project ${rewritten}`
+        : `inlang machine translate --project ${argument}`
     );
     expect(files.size).toBe(1);
   }

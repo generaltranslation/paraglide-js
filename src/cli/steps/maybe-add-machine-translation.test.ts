@@ -321,15 +321,16 @@ test.each([
 );
 
 test.each([
-  "inlang machine translate --project project.inlang",
-  "inlang machine translate --project './project.inlang'",
-])("adds --provider gt to init's script %s", async (script) => {
+  ["inlang machine translate --project project.inlang", "project.inlang"],
+  // Rewritten with the quoting init writes now.
+  ["inlang machine translate --project './project.inlang'", "./project.inlang"],
+])("adds --provider gt to init's script %s", async (script, path) => {
   const result = await run({
     files: packageFile({ scripts: { "machine-translate": script } }),
   });
   expect(result.provider).toBe("gt");
   expect(result.script).toBe(
-    script.replace(" translate --project", " translate --provider gt --project")
+    `inlang machine translate --provider gt --project ${path}`
   );
   expect(result.envLocal).toBeUndefined();
 });
