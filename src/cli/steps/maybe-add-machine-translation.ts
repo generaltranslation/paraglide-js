@@ -208,10 +208,16 @@ export const maybeAddMachineTranslation: CliStep<
       (provider === "unchosen" &&
         (action === "gt" || ctx.machineTranslation === "gt"))) &&
     !command?.provider;
+  // A range an earlier init added is init's to update, like its scripts.
+  const ownCli =
+    version !== undefined &&
+    EARLIER_INIT_CLI_RANGES.includes(version) &&
+    pkg.devDependencies?.[INLANG_CLI_PACKAGE] === version;
   // The CLI the script runs: the project's, else the one init adds. Before
   // 3.8, the CLI rejects --provider, so adding it would break the script.
-  const runs = version ?? INLANG_CLI_VERSION_RANGE;
+  const runs = (!ownCli && version) || INLANG_CLI_VERSION_RANGE;
   const chooseGt = wantsGt && !mayBeOlderThan(runs, PROVIDER_FLAG_CLI);
+  const updateCli = chooseGt && ownCli;
   // A project that already chose General Translation keeps that choice.
   if (wantsGt && !chooseGt) {
     const reason = `--provider gt needs ${INLANG_CLI_PACKAGE} ${PROVIDER_FLAG_VERSION} or later, and package.json has "${runs}". Update it to "${INLANG_CLI_VERSION_RANGE}", then add the flag to the machine-translate script.`;
@@ -265,7 +271,7 @@ export const maybeAddMachineTranslation: CliStep<
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
         declaredCliVersion(pkg) !== version;
       if (!changed) {
-        if (!version)
+        if (!version || updateCli)
           pkg.devDependencies = {
             ...pkg.devDependencies,
             [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
@@ -275,7 +281,7 @@ export const maybeAddMachineTranslation: CliStep<
             ...pkg.scripts,
             [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
           };
-        if (!version || newScript)
+        if (!version || updateCli || newScript)
           await ctx.fs.writeFile(
             ctx.packageJsonPath,
             detectJsonFormatting(text)(pkg)
@@ -298,6 +304,10 @@ export const maybeAddMachineTranslation: CliStep<
       ctx.logger.success(
         `Added ${INLANG_CLI_PACKAGE} ${INLANG_CLI_VERSION_RANGE} to the devDependencies in package.json.`
       );
+    else if (updateCli)
+      ctx.logger.success(
+        `Updated ${INLANG_CLI_PACKAGE} to ${INLANG_CLI_VERSION_RANGE} in package.json for --provider. Install dependencies to use it.`
+      );
     if (!script)
       ctx.logger.success(
         chooseGt
@@ -311,6 +321,15 @@ export const maybeAddMachineTranslation: CliStep<
     // Warn about the CLI the script now needs.
     warnIfOldCli({
       ...current,
+      pkg: updateCli
+        ? {
+            ...current.pkg,
+            devDependencies: {
+              ...current.pkg.devDependencies,
+              [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
+            },
+          }
+        : current.pkg,
       command: newScript
         ? scriptForProject({ script: newScript, relativePath })
         : command,
@@ -327,6 +346,9 @@ export const maybeAddMachineTranslation: CliStep<
     return done();
   }
 };
+
+/** The `@inlang/cli` ranges earlier releases of init added to devDependencies. */
+const EARLIER_INIT_CLI_RANGES = ["^3.0.0", "^3.4.0"];
 
 /** The machine-translate script init writes. */
 function generatedScript(args: { relativePath: string; provider: boolean }) {

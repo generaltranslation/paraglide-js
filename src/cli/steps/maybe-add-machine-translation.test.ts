@@ -389,6 +389,11 @@ test.each([
 const oldCli = [
   ["runtime dependency", { dependencies: { "@inlang/cli": "3.4.0" } }, "3.4.0"],
   [
+    "init's earlier range in dependencies",
+    { dependencies: { "@inlang/cli": "^3.4.0" } },
+    "^3.4.0",
+  ],
+  [
     "3.7 dependency",
     { devDependencies: { "@inlang/cli": "^3.7.1" } },
     "^3.7.1",
@@ -433,6 +438,37 @@ test.each(oldCli)(
     expect(JSON.parse(String(fs.readFileSync("/package.json")))).toEqual(pkg);
   }
 );
+
+test.each(["^3.0.0", "^3.4.0"])(
+  "updates the %s an earlier init added when choosing GT",
+  async (range) => {
+    const result = await run({
+      files: packageFile({
+        scripts: {
+          "machine-translate":
+            "inlang machine translate --project ./project.inlang",
+        },
+        devDependencies: { "@inlang/cli": range },
+      }),
+    });
+    expect(result.provider).toBe("gt");
+    expect(result.pkg.devDependencies).toEqual({ "@inlang/cli": "^3.8.0" });
+    expect(result.script).toBe(
+      "inlang machine translate --provider gt --project ./project.inlang"
+    );
+    expect(result.warned).toEqual([]);
+  }
+);
+
+test("keeps init's earlier CLI range when choosing another provider", async () => {
+  vi.mocked(utils.promptSelection).mockResolvedValueOnce("script");
+  const result = await run({
+    ...chooseInteractively,
+    files: packageFile({ devDependencies: { "@inlang/cli": "^3.4.0" } }),
+  });
+  expect(result.pkg.devDependencies).toEqual({ "@inlang/cli": "^3.4.0" });
+  expect(result.script).not.toContain("--provider");
+});
 
 test.each([
   ["a script", {}, { scripts: { "machine-translate": "my-translator" } }],
