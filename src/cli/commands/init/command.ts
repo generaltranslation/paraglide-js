@@ -43,7 +43,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   const interactive = !(options.yes || options.nonInteractive);
   if (interactive && (!process.stdin.isTTY || !process.stdout.isTTY))
     throw new Error(
-      "init needs a terminal. Use --yes (or --non-interactive) for unattended setup; no files were changed."
+      "init needs a terminal. Use --yes (or --non-interactive) for unattended setup, and add --machine-translation gt to translate messages with General Translation. No files were changed."
     );
   const logger = new Logger({ silent: false, prefix: false });
   const root = process.cwd();

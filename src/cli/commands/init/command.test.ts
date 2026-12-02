@@ -125,7 +125,9 @@ test("explicit paths and ESLint setup work without prompts", async () => {
 });
 
 test("closed input without an unattended flag fails before writes", async () => {
-  await expect(runInit({})).rejects.toThrow("Use --yes");
+  await expect(runInit({})).rejects.toThrow(
+    /Use --yes .* add --machine-translation gt/
+  );
   expect(await readdir(root)).toEqual(["package.json"]);
 });
 
