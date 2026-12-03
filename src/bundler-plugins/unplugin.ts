@@ -8,7 +8,12 @@ import { dirname, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import nodeFs from "node:fs";
 import { Logger } from "../services/logger/index.js";
-import { missingTranslationsHint } from "../compiler/missing-translations.js";
+import {
+  countMissing,
+  missingTranslationsHint,
+  missingTranslationsHintEnabled,
+  type MissingTranslations,
+} from "../compiler/missing-translations.js";
 import { ENV_VARIABLES } from "../services/env-variables/index.js";
 import type { CompilerOptions } from "../compiler/compiler-options.js";
 import {
@@ -77,6 +82,8 @@ type PersistentCompilationCache = {
   inputsDigest: string;
   readFiles: string[];
   outputHashes: Record<string, string>;
+  /** Lets a restart with unchanged inputs still show the hint. */
+  missingTranslations?: MissingTranslations;
 };
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -263,7 +270,12 @@ async function readPersistentCache(
       typeof parsed.inputsDigest !== "string" ||
       !Array.isArray(parsed.readFiles) ||
       parsed.readFiles.some((file) => typeof file !== "string") ||
-      !isStringRecord(parsed.outputHashes)
+      !isStringRecord(parsed.outputHashes) ||
+      !(
+        parsed.missingTranslations === undefined ||
+        (typeof parsed.missingTranslations.count === "number" &&
+          Array.isArray(parsed.missingTranslations.locales))
+      )
     ) {
       return undefined;
     }
@@ -306,6 +318,7 @@ async function writePersistentCache(
     inputsDigest: state.previousInputsDigest,
     readFiles: [...state.readFiles].sort(),
     outputHashes: state.previousCompilation.outputHashes,
+    missingTranslations: state.previousCompilation.missingTranslations,
   };
   const fsp = (args.fs ?? nodeFs).promises;
   try {
@@ -370,12 +383,15 @@ async function restorePersistentCache(args: {
   for (const file of cachedReadFiles) {
     args.state.readFiles.add(file);
   }
-  args.state.previousCompilation = previousCompilation;
+  args.state.previousCompilation = {
+    ...previousCompilation!,
+    missingTranslations: cached.missingTranslations,
+  };
   args.state.previousInputsDigest = inputsDigest;
   return true;
 }
 
-/** Logs a compile outcome; the first one in a process may carry the hint. */
+/** Logs a compile outcome, with the missing-translations hint if due. */
 function logCompilation(
   outcome: "complete" | "skipped",
   outputStructure: string,
@@ -465,6 +481,9 @@ async function compileAndUpdateState(args: {
     // after the options spread so a user-provided fs doesn't bypass
     // the read tracking (trackedFs wraps options.fs when provided)
     fs: args.state.trackedFs,
+    // Counted on every dev compile, not only until the hint shows, so the
+    // persistent cache stays accurate for the next process.
+    [countMissing]: missingTranslationsHintEnabled(),
   });
   args.state.previousInputsDigest = await computeInputsDigest(
     args.state,
@@ -845,7 +864,12 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
         previousCompilation: seededPrevious,
       });
       await writePersistentCache(state, args, outputStructure);
-      logger.success(`Re-compilation complete (${outputStructure})`);
+      logger.success(
+        `Re-compilation complete (${outputStructure})${missingTranslationsHint({
+          missing: state.previousCompilation?.missingTranslations,
+          project: args.project,
+        })}`
+      );
       clearViteError();
 
       const nextTargets = getWatchTargets(readFiles, { outdir: args.outdir });

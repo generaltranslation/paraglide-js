@@ -8,7 +8,11 @@ import {
 } from "../../../services/config/defaults.js";
 import { compile, type CompilationResult } from "../../../compiler/compile.js";
 import { defaultCompilerOptions } from "../../../compiler/compiler-options.js";
-import { missingTranslationsHint } from "../../../compiler/missing-translations.js";
+import {
+  countMissing,
+  missingTranslationsHint,
+  missingTranslationsHintPending,
+} from "../../../compiler/missing-translations.js";
 import { seedPreviousCompilationFromOutdir } from "../../../compiler/seed-previous-compilation.js";
 import {
   createTrackedFs,
@@ -267,6 +271,7 @@ export const compileCommand = new Command()
             ...compileOptions,
             previousCompilation,
             cleanOutdir: false,
+            [countMissing]: missingTranslationsHintPending(),
           });
         } catch (e) {
           logger.error("Error while compiling inlang project.");
@@ -473,18 +478,18 @@ export const compileCommand = new Command()
             fs: trackedFs,
             previousCompilation: seededPrevious,
             cleanOutdir: false,
+            [countMissing]: missingTranslationsHintPending(),
           });
 
-          if (changedPath) {
-            logger.success("Re-compilation complete.");
-          } else {
-            logger.success(
-              `Successfully compiled inlang project.${missingTranslationsHint({
-                missing: previousCompilation.missingTranslations,
-                project: compileOptions.project,
-              })}`
-            );
-          }
+          const hint = missingTranslationsHint({
+            missing: previousCompilation.missingTranslations,
+            project: compileOptions.project,
+          });
+          logger.success(
+            changedPath
+              ? `Re-compilation complete.${hint}`
+              : `Successfully compiled inlang project.${hint}`
+          );
         } catch (e) {
           if (previouslyReadFiles.size > 0) {
             clearReadFiles();

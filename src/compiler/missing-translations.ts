@@ -47,28 +47,33 @@ export function countMissingTranslations(
   };
 }
 
-let checked = false;
-
 /**
- * Whether the next compile should count missing translations: only until the
- * first compile of a process was logged, and only where the hint can show.
+ * Internal compile option: count missing translations into the result.
+ * Only the CLI and bundler plugin ask for it, so direct `compile()` callers
+ * never pay for the scan.
  */
+export const countMissing = Symbol("paraglide.countMissingTranslations");
+export type CountMissingOptions = { [countMissing]?: boolean };
+
+let shown = false;
+
+/** Whether the hint could still show in this process. */
 export function missingTranslationsHintPending(): boolean {
-  return !checked && hintEnabled();
+  return !shown && missingTranslationsHintEnabled();
 }
 
 /**
- * A clause for the first compile log line of a process that points to
- * machine translation. Empty when nothing is missing, in CI, in production
- * builds, and with `PARAGLIDE_MISSING_TRANSLATIONS_HINT=false`.
+ * A clause for a compile log line that points to machine translation, shown
+ * at most once per process: on the first compile that finds missing
+ * translations. Empty when nothing is missing, in CI, in production builds,
+ * and with `PARAGLIDE_MISSING_TRANSLATIONS_HINT=false`.
  */
 export function missingTranslationsHint(args: {
   missing: MissingTranslations | undefined;
   project: string;
 }): string {
-  if (checked) return "";
-  checked = true;
-  if (!args.missing?.count || !hintEnabled()) return "";
+  if (!args.missing?.count || !missingTranslationsHintPending()) return "";
+  shown = true;
   const { count, locales } = args.missing;
   const shownLocales =
     locales.length > 3
@@ -77,7 +82,8 @@ export function missingTranslationsHint(args: {
   return ` · ${count} missing ${count === 1 ? "translation" : "translations"} in ${shownLocales}. Fill them with: npx @inlang/cli machine translate --project ${projectArgument(args.project)}`;
 }
 
-function hintEnabled(): boolean {
+/** Off in CI, in production builds, and when turned off by env var. */
+export function missingTranslationsHintEnabled(): boolean {
   const isFalse = (value: string | undefined) =>
     value === "0" || value?.toLowerCase() === "false";
   if (isFalse(process.env.PARAGLIDE_MISSING_TRANSLATIONS_HINT)) return false;
@@ -85,13 +91,21 @@ function hintEnabled(): boolean {
   return !process.env.CI || isFalse(process.env.CI);
 }
 
-function projectArgument(project: string): string {
-  const relative = path
-    .relative(process.cwd(), path.resolve(project))
-    .split(path.sep)
+/** The project as a shell argument, relative to `cwd` when it can be. */
+export function projectArgument(
+  project: string,
+  cwd = process.cwd(),
+  paths: typeof path.posix = path
+): string {
+  const relative = paths
+    .relative(cwd, paths.resolve(cwd, project))
+    .split(paths.sep)
     .join("/");
+  // Another drive or a network share has no relative path; keep it absolute.
   return shellArgument(
-    relative.startsWith("../") || relative === ".."
+    paths.isAbsolute(relative) ||
+      relative.startsWith("../") ||
+      relative === ".."
       ? relative
       : `./${relative || "."}`
   );
@@ -99,5 +113,5 @@ function projectArgument(project: string): string {
 
 /** Tests only. */
 export function resetMissingTranslationsHint(): void {
-  checked = false;
+  shown = false;
 }

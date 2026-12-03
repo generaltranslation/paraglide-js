@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { memfs } from "memfs";
+import path from "node:path";
 import type { BundleNested, ProjectSettings } from "@inlang/sdk";
 import { compile } from "./compile.js";
 import {
+  countMissing,
   countMissingTranslations,
   missingTranslationsHint,
+  projectArgument,
   resetMissingTranslationsHint,
 } from "./missing-translations.js";
 
@@ -64,6 +67,45 @@ test("the hint shows once, with the count, locales and a quoted command", () => 
   expect(missingTranslationsHint(args)).toBe("");
 });
 
+test("a first compile with nothing missing doesn't use up the hint", () => {
+  const hint = (count: number) =>
+    missingTranslationsHint({
+      missing: { count, locales: ["de"] },
+      project: "./project.inlang",
+    });
+  // `sv add paraglide` starts with every locale filled in.
+  expect(hint(0)).toBe("");
+  // Then the user adds a message to the base locale only.
+  expect(hint(1)).toContain("1 missing translation in de.");
+  expect(hint(1)).toBe("");
+});
+
+test.each([
+  [
+    "another drive",
+    "C:\\app",
+    "D:\\translations\\project.inlang",
+    '"D:/translations/project.inlang"',
+  ],
+  [
+    "a network share",
+    "C:\\app",
+    "\\\\server\\share\\project.inlang",
+    "//server/share/project.inlang",
+  ],
+  [
+    "a sibling folder",
+    "C:\\app",
+    "C:\\shared\\project.inlang",
+    "../shared/project.inlang",
+  ],
+])(
+  "on Windows, a project on %s keeps a runnable path",
+  (_, cwd, project, expected) => {
+    expect(projectArgument(project, cwd, path.win32)).toBe(expected);
+  }
+);
+
 test.each([
   ["nothing is missing", {}, 0],
   ["in CI", { CI: "true" }, 1],
@@ -79,7 +121,7 @@ test.each([
   ).toBe("");
 });
 
-test("compile counts missing translations until the first hint was checked", async () => {
+test("compile counts missing translations only when asked to", async () => {
   const plugin = `export default {
     key: "plugin.fixture.missingTranslations",
     toBeImportedFiles: async ({settings}) => settings.locales.map(locale => ({locale, path: "./messages/" + locale + ".json"})),
@@ -107,9 +149,8 @@ test("compile counts missing translations until the first hint was checked", asy
   }).fs as unknown as typeof import("node:fs");
   const options = { project: "/project.inlang", outdir: "/output", fs };
 
-  const first = await compile(options);
-  expect(first.missingTranslations).toEqual({ count: 1, locales: ["de"] });
-  missingTranslationsHint({ missing: first.missingTranslations, project: "" });
-  const second = await compile({ ...options, previousCompilation: first });
-  expect(second.missingTranslations).toBeUndefined();
+  const counted = await compile({ ...options, [countMissing]: true });
+  expect(counted.missingTranslations).toEqual({ count: 1, locales: ["de"] });
+  const uncounted = await compile({ ...options, previousCompilation: counted });
+  expect(uncounted.missingTranslations).toBeUndefined();
 });

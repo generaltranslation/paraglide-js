@@ -76,7 +76,7 @@ These checks catch issues such as missing translations and variables (see [Check
 
 Each locale is saved as soon as it's done, so a run that is stopped keeps the locales it finished.
 
-When locales are missing messages, the first compile of a dev server or `paraglide-js compile` run adds the count and this command to its log line, once per process. It stays quiet in CI and production builds. Set `PARAGLIDE_MISSING_TRANSLATIONS_HINT=false` to turn it off.
+When locales are missing messages, the dev server or `paraglide-js compile` adds the count and this command to the first compile log line that finds them, once per process. It stays quiet in CI and production builds. Set `PARAGLIDE_MISSING_TRANSLATIONS_HINT=false` to turn it off.
 
 ### After changing a source message
 

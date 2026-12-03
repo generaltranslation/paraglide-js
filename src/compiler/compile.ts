@@ -14,8 +14,9 @@ import {
 } from "./compiler-options.js";
 import { Logger } from "../services/logger/index.js";
 import {
+  countMissing,
   countMissingTranslations,
-  missingTranslationsHintPending,
+  type CountMissingOptions,
   type MissingTranslations,
 } from "./missing-translations.js";
 
@@ -29,7 +30,7 @@ let compilationQueue: Promise<void> = Promise.resolve();
 
 export type CompilationResult = {
   outputHashes: Record<string, string> | undefined;
-  /** Base-locale messages that other locales lack. */
+  /** Base-locale messages that other locales lack, when requested. */
   missingTranslations?: MissingTranslations;
 };
 
@@ -76,7 +77,8 @@ const logger = new Logger();
  */
 export function compile(
   options: CompilerOptions &
-    PublicationOptions & { previousCompilation?: CompilationResult }
+    PublicationOptions &
+    CountMissingOptions & { previousCompilation?: CompilationResult }
 ): Promise<CompilationResult> {
   const result = compilationQueue.then(() => compileUnlocked(options));
   compilationQueue = result.then(
@@ -88,7 +90,8 @@ export function compile(
 
 async function compileUnlocked(
   options: CompilerOptions &
-    PublicationOptions & { previousCompilation?: CompilationResult }
+    PublicationOptions &
+    CountMissingOptions & { previousCompilation?: CompilationResult }
 ): Promise<CompilationResult> {
   assertNoRemovedOptions(options);
   if (
@@ -256,7 +259,7 @@ async function compileUnlocked(
 
       return {
         outputHashes,
-        missingTranslations: missingTranslationsHintPending()
+        missingTranslations: options[countMissing]
           ? countMissingTranslations(catalog)
           : undefined,
       };
