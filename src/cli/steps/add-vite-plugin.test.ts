@@ -144,12 +144,19 @@ test.each(["// plugins: []", "/* plugins: [] */"])(
   }
 );
 
-test("adds the plugin after a regex literal containing a quote", () => {
-  const config = `export default {
+test.each([
+  `export default {
   assetsInclude: /'/,
   plugins: [],
   base: '/demo/',
-};`;
+};`,
+  `const pattern = /'/;
+export default {
+  plugins: [],
+  base: '/demo/',
+  assetsInclude: pattern,
+};`,
+])("adds the plugin after a regex literal containing a quote in %s", (config) => {
   expect(
     updateViteConfig({
       config,

@@ -117,10 +117,10 @@ export function updateViteConfig(args: {
     }
   }
 
-  // Skip comments, quoted text, and regex literals used as property values.
-  // Include the colon to distinguish those literals from division operators.
+  // Skip comments, quoted text, and regex literals after a property colon or assignment.
+  // Those prefixes help distinguish regex literals from division operators.
   const tokens =
-    /\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|:\s*\/(?![/*])(?:\\[^\r\n\u2028\u2029]|\[(?:\\[^\r\n\u2028\u2029]|[^\]\\\r\n\u2028\u2029])*\]|[^/\\[\r\n\u2028\u2029])+\/[a-z]*|(\bplugins\s*:\s*\[)/g;
+    /\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[:=]\s*\/(?![/*])(?:\\[^\r\n\u2028\u2029]|\[(?:\\[^\r\n\u2028\u2029]|[^\]\\\r\n\u2028\u2029])*\]|[^/\\[\r\n\u2028\u2029])+\/[a-z]*|(\bplugins\s*:\s*\[)/g;
   const match = Array.from(args.config.matchAll(tokens)).find(
     (token) => token[1] !== undefined
   );
