@@ -143,3 +143,26 @@ test.each(["// plugins: []", "/* plugins: [] */"])(
     );
   }
 );
+
+test("adds the plugin after a regex literal containing a quote", () => {
+  const config = `export default {
+  assetsInclude: /'/,
+  plugins: [],
+  base: '/demo/',
+};`;
+  expect(
+    updateViteConfig({
+      config,
+      projectPath: "./project.inlang",
+      outdir: "./src/paraglide",
+    })
+  ).toEqual({
+    ok: true,
+    updated:
+      "import { paraglideVitePlugin } from '@inlang/paraglide-js'\n" +
+      config.replace(
+        "plugins: []",
+        'plugins: [paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/paraglide", emitTsDeclarations: true }),]'
+      ),
+  });
+});
