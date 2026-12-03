@@ -1724,3 +1724,69 @@ test("Vite's isServer default does not leak to another bundler instance (#883)",
     ).match(/export const isServer[^\n]*/)?.[0]
   ).toBe("export const isServer = typeof window === 'undefined';");
 });
+
+test("a restart restored from the persistent cache still shows the missing-translations hint", async () => {
+  vi.stubEnv("CI", "");
+  vi.stubEnv("NODE_ENV", "development");
+  vi.stubEnv("PARAGLIDE_MISSING_TRANSLATIONS_HINT", "");
+  const actualCompileModule = await vi.importActual<
+    typeof import("../compiler/compile.js")
+  >("../compiler/compile.js");
+  // Stand in for a catalog with gaps; the counting itself is tested elsewhere.
+  const compileSpy = vi.fn(
+    async (options: Parameters<typeof actualCompileModule.compile>[0]) => {
+      const counted = Object.getOwnPropertySymbols(options).some(
+        (key) =>
+          key.description === "paraglide.countMissingTranslations" &&
+          (options as Record<symbol, unknown>)[key]
+      );
+      return {
+        ...(await actualCompileModule.compile(options)),
+        missingTranslations: counted
+          ? { count: 2, locales: ["de"] }
+          : undefined,
+      };
+    }
+  );
+  vi.doMock("../compiler/compile.js", () => ({
+    ...actualCompileModule,
+    compile: compileSpy,
+  }));
+  const lines: string[] = [];
+  consola.mockTypes(
+    () =>
+      (...args: unknown[]) =>
+        lines.push(args.join(" "))
+  );
+
+  try {
+    const { projectDir, outdir } = await createProjectFixture();
+    const startFreshProcess = async () => {
+      vi.resetModules();
+      const { paraglideVitePlugin } =
+        await import("../bundler-plugins/vite.js");
+      const plugin = compilerPlugin(
+        paraglideVitePlugin({
+          project: projectDir,
+          outdir,
+          outputStructure: "message-modules",
+        })
+      );
+      await plugin.buildStart?.call(mockContext);
+    };
+    const hints = () =>
+      lines.filter((line) => line.includes("2 missing translations in de"));
+
+    await startFreshProcess();
+    expect(compileSpy).toHaveBeenCalledTimes(1);
+    expect(hints()).toHaveLength(1);
+
+    await startFreshProcess();
+    expect(compileSpy).toHaveBeenCalledTimes(1);
+    expect(hints()).toHaveLength(2);
+    expect(hints()[1]).toContain("Compilation skipped");
+  } finally {
+    vi.doUnmock("../compiler/compile.js");
+    vi.unstubAllEnvs();
+  }
+});

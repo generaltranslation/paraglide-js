@@ -13,6 +13,14 @@ import {
   type CompilerOptions,
 } from "./compiler-options.js";
 import { Logger } from "../services/logger/index.js";
+import {
+  countMissing,
+  indexMissingTranslations,
+  summarizeMissingTranslations,
+  type CountMissingOptions,
+  type MissingTranslationsIndex,
+  type MissingTranslations,
+} from "./missing-translations.js";
 
 import {
   transformOutput,
@@ -24,6 +32,8 @@ let compilationQueue: Promise<void> = Promise.resolve();
 
 export type CompilationResult = {
   outputHashes: Record<string, string> | undefined;
+  /** Base-locale messages that other locales lack, when requested. */
+  missingTranslations?: MissingTranslations;
 };
 
 type CatalogState = {
@@ -34,6 +44,7 @@ type CatalogState = {
   generated?: GeneratedCatalog;
   hashes?: Record<string, string>;
   directory: string;
+  missing?: MissingTranslationsIndex;
 };
 // State follows a successful compilation and is collected when callers drop it.
 const catalogStates = new WeakMap<CompilationResult, CatalogState>();
@@ -69,7 +80,8 @@ const logger = new Logger();
  */
 export function compile(
   options: CompilerOptions &
-    PublicationOptions & { previousCompilation?: CompilationResult }
+    PublicationOptions &
+    CountMissingOptions & { previousCompilation?: CompilationResult }
 ): Promise<CompilationResult> {
   const result = compilationQueue.then(() => compileUnlocked(options));
   compilationQueue = result.then(
@@ -81,7 +93,8 @@ export function compile(
 
 async function compileUnlocked(
   options: CompilerOptions &
-    PublicationOptions & { previousCompilation?: CompilationResult }
+    PublicationOptions &
+    CountMissingOptions & { previousCompilation?: CompilationResult }
 ): Promise<CompilationResult> {
   assertNoRemovedOptions(options);
   if (
@@ -239,6 +252,13 @@ async function compileUnlocked(
       });
 
       nextCatalogState.hashes = outputHashes;
+      if (options[countMissing]) {
+        nextCatalogState.missing = indexMissingTranslations({
+          catalog,
+          previous: reusable ? prior?.missing : undefined,
+          changes: update.type === "reset" ? undefined : update,
+        });
+      }
       transformed?.onPublished();
 
       const warningsAndErrors = catalog.diagnostics;
@@ -247,7 +267,12 @@ async function compileUnlocked(
         logger.warn(warningOrError);
       }
 
-      return { outputHashes };
+      return {
+        outputHashes,
+        missingTranslations: nextCatalogState.missing
+          ? summarizeMissingTranslations(nextCatalogState.missing)
+          : undefined,
+      };
     } catch (e) {
       // A failed clean or partial write can invalidate the old disk hashes.
       if (publicationStarted && options.previousCompilation)

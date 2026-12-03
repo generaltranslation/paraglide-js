@@ -76,6 +76,8 @@ These checks catch issues such as missing translations and variables (see [Check
 
 Each locale is saved as soon as it's done, so a run that is stopped keeps the locales it finished.
 
+When locales are missing messages, the dev server or `paraglide-js compile` adds the count and this command to the first compile log line that finds them, once per process. It stays quiet in CI and production builds. Set `PARAGLIDE_MISSING_TRANSLATIONS_HINT=false` to turn it off.
+
 ### After changing a source message
 
 When a source message changes, the next run translates it again in every locale. To tell which translations are outdated, the command records what each translation was made from in `project.translations.lock.json`, next to `project.inlang`. Commit that file, so teammates and CI translate only what changed.

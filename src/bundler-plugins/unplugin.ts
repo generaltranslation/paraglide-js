@@ -8,6 +8,12 @@ import { dirname, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import nodeFs from "node:fs";
 import { Logger } from "../services/logger/index.js";
+import {
+  countMissing,
+  missingTranslationsHint,
+  missingTranslationsHintEnabled,
+  type MissingTranslations,
+} from "../compiler/missing-translations.js";
 import { ENV_VARIABLES } from "../services/env-variables/index.js";
 import type { CompilerOptions } from "../compiler/compiler-options.js";
 import {
@@ -76,6 +82,8 @@ type PersistentCompilationCache = {
   inputsDigest: string;
   readFiles: string[];
   outputHashes: Record<string, string>;
+  /** Lets a restart with unchanged inputs still show the hint. */
+  missingTranslations?: MissingTranslations;
 };
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -262,7 +270,12 @@ async function readPersistentCache(
       typeof parsed.inputsDigest !== "string" ||
       !Array.isArray(parsed.readFiles) ||
       parsed.readFiles.some((file) => typeof file !== "string") ||
-      !isStringRecord(parsed.outputHashes)
+      !isStringRecord(parsed.outputHashes) ||
+      !(
+        parsed.missingTranslations === undefined ||
+        (typeof parsed.missingTranslations.count === "number" &&
+          Array.isArray(parsed.missingTranslations.locales))
+      )
     ) {
       return undefined;
     }
@@ -305,6 +318,7 @@ async function writePersistentCache(
     inputsDigest: state.previousInputsDigest,
     readFiles: [...state.readFiles].sort(),
     outputHashes: state.previousCompilation.outputHashes,
+    missingTranslations: state.previousCompilation.missingTranslations,
   };
   const fsp = (args.fs ?? nodeFs).promises;
   try {
@@ -369,9 +383,32 @@ async function restorePersistentCache(args: {
   for (const file of cachedReadFiles) {
     args.state.readFiles.add(file);
   }
-  args.state.previousCompilation = previousCompilation;
+  args.state.previousCompilation = {
+    ...previousCompilation!,
+    missingTranslations: cached.missingTranslations,
+  };
   args.state.previousInputsDigest = inputsDigest;
   return true;
+}
+
+/** Logs a compile outcome, with the missing-translations hint if due. */
+function logCompilation(
+  outcome: "complete" | "skipped",
+  outputStructure: string,
+  state: PluginState,
+  compilerOptions: CompilerOptions
+): void {
+  const hint = missingTranslationsHint({
+    missing: state.previousCompilation?.missingTranslations,
+    project: compilerOptions.project,
+  });
+  if (outcome === "complete") {
+    logger.success(`Compilation complete (${outputStructure})${hint}`);
+  } else {
+    logger.info(
+      `Compilation skipped — inputs unchanged (${outputStructure})${hint}`
+    );
+  }
 }
 
 function rethrowUnlessEnoent(error: unknown): undefined {
@@ -444,6 +481,10 @@ async function compileAndUpdateState(args: {
     // after the options spread so a user-provided fs doesn't bypass
     // the read tracking (trackedFs wraps options.fs when provided)
     fs: args.state.trackedFs,
+    // Counted on every dev compile, not only until the hint shows, so the
+    // persistent cache stays accurate for the next process. Rebuilds
+    // rescan only the bundles that changed.
+    [countMissing]: missingTranslationsHintEnabled(),
   });
   args.state.previousInputsDigest = await computeInputsDigest(
     args.state,
@@ -477,9 +518,7 @@ async function runCompilation(args: {
         outputStructure,
       }))
     ) {
-      logger.info(
-        `Compilation skipped — inputs unchanged (${outputStructure})`
-      );
+      logCompilation("skipped", outputStructure, state, compilerOptions);
       return;
     }
     if (
@@ -489,9 +528,7 @@ async function runCompilation(args: {
         outputStructure,
       })
     ) {
-      logger.info(
-        `Compilation skipped — inputs unchanged (${outputStructure})`
-      );
+      logCompilation("skipped", outputStructure, state, compilerOptions);
       return;
     }
     // On a fresh process, seed previousCompilation from on-disk hashes
@@ -510,7 +547,7 @@ async function runCompilation(args: {
       previousCompilation: seededPrevious,
     });
     await writePersistentCache(state, compilerOptions, outputStructure);
-    logger.success(`Compilation complete (${outputStructure})`);
+    logCompilation("complete", outputStructure, state, compilerOptions);
   } catch (error) {
     state.compilationError =
       error instanceof Error ? error : new Error(String(error));
@@ -828,7 +865,12 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
         previousCompilation: seededPrevious,
       });
       await writePersistentCache(state, args, outputStructure);
-      logger.success(`Re-compilation complete (${outputStructure})`);
+      logger.success(
+        `Re-compilation complete (${outputStructure})${missingTranslationsHint({
+          missing: state.previousCompilation?.missingTranslations,
+          project: args.project,
+        })}`
+      );
       clearViteError();
 
       const nextTargets = getWatchTargets(readFiles, { outdir: args.outdir });
@@ -1022,9 +1064,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             }))
           ) {
-            logger.info(
-              `Compilation skipped — inputs unchanged (${outputStructure})`
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           // Multi-compiler webpack setups (client + server) trigger
@@ -1036,9 +1076,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             })
           ) {
-            logger.info(
-              `Compilation skipped — inputs unchanged (${outputStructure})`
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           const seededPrevious =
@@ -1054,7 +1092,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
             previousCompilation: seededPrevious,
           });
           await writePersistentCache(state, args, outputStructure);
-          logger.success(`Compilation complete (${outputStructure})`);
+          logCompilation("complete", outputStructure, state, args);
         } catch (error) {
           state.previousInputsDigest = undefined;
           logger.warn("Failed to compile project:", (error as Error).message);
@@ -1106,9 +1144,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             }))
           ) {
-            logger.info(
-              `Compilation skipped — inputs unchanged (${outputStructure})`
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           if (
@@ -1118,9 +1154,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             })
           ) {
-            logger.info(
-              `Compilation skipped — inputs unchanged (${outputStructure})`
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           const seededPrevious =
@@ -1136,7 +1170,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
             previousCompilation: seededPrevious,
           });
           await writePersistentCache(state, args, outputStructure);
-          logger.success(`Compilation complete (${outputStructure})`);
+          logCompilation("complete", outputStructure, state, args);
         } catch (error) {
           state.previousInputsDigest = undefined;
           logger.warn("Failed to compile project:", (error as Error).message);
