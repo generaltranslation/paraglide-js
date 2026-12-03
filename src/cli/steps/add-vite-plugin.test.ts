@@ -150,6 +150,7 @@ test.each([
   plugins: [],
   base: '/demo/',
 };`,
+  `export default { assetsInclude: (/'/), plugins: [], base: '/demo/' };`,
   `export default { assetsInclude: [/'/], plugins: [], base: '/demo/' };`,
   `export default { assetsInclude: ['**/*.svg', /'/], plugins: [], base: '/demo/' };`,
   `const pattern = /'/;
