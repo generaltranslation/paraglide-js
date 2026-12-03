@@ -9,7 +9,9 @@ export type MissingTranslationsIndex = {
   settings: CatalogInput["settings"];
   /** Bundle id → locales missing it; bundles without gaps are left out. */
   byBundle: Map<string, string[]>;
-  summary: MissingTranslations;
+  /** Locale → how many bundles it's missing. */
+  byLocale: Map<string, number>;
+  count: number;
 };
 
 /**
@@ -20,13 +22,25 @@ export type MissingTranslationsIndex = {
 export function countMissingTranslations(
   catalog: CatalogInput
 ): MissingTranslations {
-  return indexMissingTranslations({ catalog }).summary;
+  return summarizeMissingTranslations(indexMissingTranslations({ catalog }));
+}
+
+export function summarizeMissingTranslations(
+  index: MissingTranslationsIndex
+): MissingTranslations {
+  return {
+    count: index.count,
+    locales: index.settings.locales.filter(
+      (locale) => (index.byLocale.get(locale) ?? 0) > 0
+    ),
+  };
 }
 
 /**
  * Like `countMissingTranslations`, but with the previous index and the
- * loader's incremental update it rescans only changed bundles. Settings
- * changes arrive as a reset, which rescans everything.
+ * loader's incremental update it updates the counts from changed and
+ * removed bundles only. It takes over `previous` and updates it in place.
+ * Settings changes arrive as a reset, which rescans everything.
  */
 export function indexMissingTranslations(args: {
   catalog: CatalogInput;
@@ -42,43 +56,45 @@ export function indexMissingTranslations(args: {
     previous !== undefined &&
     changes !== undefined &&
     previous.settings === catalog.settings;
+  const index: MissingTranslationsIndex = incremental
+    ? previous
+    : {
+        settings: catalog.settings,
+        byBundle: new Map(),
+        byLocale: new Map(),
+        count: 0,
+      };
   if (
     incremental &&
     changes.bundles.length === 0 &&
     changes.removedBundleIds.length === 0
   ) {
-    return previous;
+    return index;
   }
   const fallbackMap: Record<string, string | undefined> = getFallbackMap(
     locales,
     baseLocale
   );
-  const byBundle = incremental
-    ? new Map(previous.byBundle)
-    : new Map<string, string[]>();
   if (incremental) {
-    for (const id of changes.removedBundleIds) byBundle.delete(id);
+    for (const id of changes.removedBundleIds) setGaps(id, []);
   }
   for (const bundle of incremental ? changes.bundles : catalog.bundles) {
-    const missing = missingLocales(bundle);
-    if (missing.length > 0) byBundle.set(bundle.id, missing);
-    else byBundle.delete(bundle.id);
+    setGaps(bundle.id, missingLocales(bundle));
   }
+  return index;
 
-  const gapLocales = new Set<string>();
-  let count = 0;
-  for (const missing of byBundle.values()) {
-    count += missing.length;
-    for (const locale of missing) gapLocales.add(locale);
+  function setGaps(id: string, missing: string[]): void {
+    for (const locale of index.byBundle.get(id) ?? []) {
+      index.byLocale.set(locale, index.byLocale.get(locale)! - 1);
+      index.count--;
+    }
+    for (const locale of missing) {
+      index.byLocale.set(locale, (index.byLocale.get(locale) ?? 0) + 1);
+      index.count++;
+    }
+    if (missing.length > 0) index.byBundle.set(id, missing);
+    else index.byBundle.delete(id);
   }
-  return {
-    settings: catalog.settings,
-    byBundle,
-    summary: {
-      count,
-      locales: locales.filter((locale) => gapLocales.has(locale)),
-    },
-  };
 
   function missingLocales(bundle: CatalogInput["bundles"][number]): string[] {
     const present = new Set(bundle.messages.map((message) => message.locale));

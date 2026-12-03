@@ -16,6 +16,7 @@ import { Logger } from "../services/logger/index.js";
 import {
   countMissing,
   indexMissingTranslations,
+  summarizeMissingTranslations,
   type CountMissingOptions,
   type MissingTranslationsIndex,
   type MissingTranslations,
@@ -268,7 +269,9 @@ async function compileUnlocked(
 
       return {
         outputHashes,
-        missingTranslations: nextCatalogState.missing?.summary,
+        missingTranslations: nextCatalogState.missing
+          ? summarizeMissingTranslations(nextCatalogState.missing)
+          : undefined,
       };
     } catch (e) {
       // A failed clean or partial write can invalidate the old disk hashes.

@@ -8,6 +8,7 @@ import {
   countMissingTranslations,
   indexMissingTranslations,
   missingTranslationsHint,
+  summarizeMissingTranslations,
   projectArgument,
   resetMissingTranslationsHint,
 } from "./missing-translations.js";
@@ -56,48 +57,61 @@ test("a translation anywhere in the fallback chain isn't missing", () => {
   ).toEqual({ count: 3, locales: ["zh", "zh-Hant", "zh-Hant-TW"] });
 });
 
-test("an incremental update rescans only the changed bundles", () => {
+test("an incremental update adjusts the counts from changed bundles only", () => {
   const settings = {
     baseLocale: "en",
-    locales: ["en", "de"],
+    locales: ["en", "de", "fr"],
   } as ProjectSettings;
   const bundle = (id: string, locales: string[]) =>
     ({ id, messages: locales.map((locale) => ({ locale })) }) as BundleNested;
-  const previous = indexMissingTranslations({
+  const index = indexMissingTranslations({
     catalog: {
       settings,
-      bundles: [bundle("a", ["en"]), bundle("b", ["en"]), bundle("c", ["en"])],
+      bundles: [
+        bundle("a", ["en"]),
+        bundle("b", ["en", "de"]),
+        bundle("c", ["en", "fr"]),
+      ],
     },
   });
-  expect(previous.summary).toEqual({ count: 3, locales: ["de"] });
+  expect(summarizeMissingTranslations(index)).toEqual({
+    count: 4,
+    locales: ["de", "fr"],
+  });
   const unscanned = {
     settings,
     get bundles(): BundleNested[] {
       throw new Error("scanned the whole catalog");
     },
   };
+  const update = (bundles: BundleNested[], removedBundleIds: string[] = []) =>
+    summarizeMissingTranslations(
+      indexMissingTranslations({
+        catalog: unscanned,
+        previous: index,
+        changes: { bundles, removedBundleIds },
+      })
+    );
 
-  expect(
-    indexMissingTranslations({
-      catalog: unscanned,
-      previous,
-      changes: { bundles: [], removedBundleIds: [] },
-    })
-  ).toBe(previous);
-  const next = indexMissingTranslations({
-    catalog: unscanned,
-    previous,
-    changes: { bundles: [bundle("a", ["en", "de"])], removedBundleIds: ["b"] },
+  expect(update([])).toEqual({ count: 4, locales: ["de", "fr"] });
+  expect(update([bundle("a", ["en", "de", "fr"])], ["c"])).toEqual({
+    count: 1,
+    locales: ["fr"],
   });
-  expect(next.summary).toEqual({ count: 1, locales: ["de"] });
+  expect(update([bundle("d", ["en"])])).toEqual({
+    count: 3,
+    locales: ["de", "fr"],
+  });
   // New settings rescan everything.
   expect(
-    indexMissingTranslations({
-      catalog: { settings: { ...settings }, bundles: [bundle("a", ["en"])] },
-      previous: next,
-      changes: { bundles: [], removedBundleIds: [] },
-    }).summary
-  ).toEqual({ count: 1, locales: ["de"] });
+    summarizeMissingTranslations(
+      indexMissingTranslations({
+        catalog: { settings: { ...settings }, bundles: [bundle("a", ["en"])] },
+        previous: index,
+        changes: { bundles: [], removedBundleIds: [] },
+      })
+    )
+  ).toEqual({ count: 2, locales: ["de", "fr"] });
 });
 
 test("the hint shows once, with the count, locales and a quoted command", () => {
