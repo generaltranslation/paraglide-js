@@ -117,8 +117,12 @@ export function updateViteConfig(args: {
     }
   }
 
-  const PLUGINS_REGEX = /plugins\s*:\s*\[/g;
-  const match = PLUGINS_REGEX.exec(args.config);
+  // Skip comments and quoted text while keeping offsets in the original file.
+  const tokens =
+    /\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|(\bplugins\s*:\s*\[)/g;
+  const match = Array.from(args.config.matchAll(tokens)).find(
+    (token) => token[1] !== undefined
+  );
 
   if (!match) {
     return {

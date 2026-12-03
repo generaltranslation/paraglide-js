@@ -114,3 +114,32 @@ test("init enables declarations in an existing plugin when the option is absent"
     "paraglideVitePlugin({ emitTsDeclarations: true,project:"
   );
 });
+
+test.each(["// plugins: []", "/* plugins: [] */"])(
+  "adds the plugin to the active array after %s",
+  async (comment) => {
+    const config = `export default {
+  ${comment}
+  plugins: [],
+};
+`;
+    const fs = memfs({
+      "/vite.config.ts": config,
+    }).fs as unknown as typeof import("node:fs");
+
+    await addVitePlugin({
+      fs: fs.promises,
+      outdir: "./src/paraglide",
+      projectPath: "./project.inlang",
+      configPath: "/vite.config.ts",
+    });
+
+    const updatedConfig = await fs.promises.readFile("/vite.config.ts", {
+      encoding: "utf-8",
+    });
+    expect(updatedConfig).toContain(
+      `${comment}
+  plugins: [paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/paraglide", emitTsDeclarations: true }),],`
+    );
+  }
+);
