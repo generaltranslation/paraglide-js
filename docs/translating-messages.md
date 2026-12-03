@@ -69,7 +69,7 @@ These checks catch issues such as missing translations and variables (see [Check
 
 ### What gets translated
 
-- **Missing and outdated translations.** Missing translations are added, and translations whose source message changed are translated again. Translations you edited are never overwritten; see [After changing a source message](#after-changing-a-source-message).
+- **Missing and outdated translations.** Missing translations are added, and translations whose source message changed are translated again. Translations edited by hand after the command recorded them are never overwritten; see [After changing a source message](#after-changing-a-source-message).
 - **Placeholders and [markup](/markup)** are kept. A translation that drops or changes one isn't saved; the command lists it and exits with code 1.
 - **[Variants](/variants) such as plurals** get every form the target language needs: an English message with `one` and `other` gets `one`, `few`, `many` and `other` in Russian.
 - **Descriptions** of your messages are sent as context, and never end up in the translated text.
@@ -80,8 +80,8 @@ Each locale is saved as soon as it's done, so a run that is stopped keeps the lo
 
 When a source message changes, the next run translates it again in every locale. To tell which translations are outdated, the command records what each translation was made from in `project.translations.lock.json`, next to `project.inlang`. Commit that file, so teammates and CI translate only what changed.
 
-- A translation you edited by hand is never overwritten. When its source message changes, the command lists it and keeps it; delete it to have it translated again.
-- The first run records your existing translations as they are, so translations that were already outdated then aren't detected. Delete them to have them translated again.
+- A translation edited by hand after the command recorded it is never overwritten. When its source message changes, the command lists it and keeps it; delete it to have it translated again.
+- The first run records your existing translations as they are, including ones already edited by hand. Those count as machine translations: when their source message changes, they are translated again. To keep one, edit it again after that first run, or run with `--no-update-changed`. Translations that were already outdated at the first run aren't detected; delete them to have them translated again.
 - To only add missing translations, run with `--no-update-changed`.
 
 Review the new translations as a diff, as after the first run.
