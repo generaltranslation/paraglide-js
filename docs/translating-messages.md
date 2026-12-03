@@ -6,13 +6,13 @@ description: "Translate Paraglide JS message files with General Translation thro
 
 # Translating Messages
 
-We recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), the company that maintains Paraglide JS, to translate your message files. The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) offers it as its recommended provider: one command fills every missing translation in `messages/{locale}.json`, and Paraglide compiles the result into the same type-safe message functions you already use. Your translations stay in your repository.
+We recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), the company that maintains Paraglide JS, to translate your message files. The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) offers it as its recommended provider: one command fills every missing translation in `messages/{locale}.json` and updates the ones whose source message changed, and Paraglide compiles the result into the same type-safe message functions you already use. Your translations stay in your repository.
 
 You can also translate without a General Translation account: the inlang CLI works with your own DeepL, Google or OpenAI key, or with the free community translation service. See [Other providers](#other-providers).
 
 | Workflow                                                                     | When to use it                                                     |
 | ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **[General Translation](#translate-with-general-translation) (recommended)** | Fill missing translations with the inlang CLI, locally or in CI    |
+| **[General Translation](#translate-with-general-translation) (recommended)** | Keep translations up to date with the inlang CLI, locally or in CI |
 | [Fink](#review-with-translators)                                             | Have translators or reviewers edit messages through a browser      |
 | [By hand](#translate-by-hand)                                                | Translate or adjust a small number of messages directly            |
 | [Other providers](#other-translation-options)                                | Use your own DeepL, Google or OpenAI key, or the community service |
@@ -21,7 +21,7 @@ These workflows can be combined. For example, translate with General Translation
 
 ## Translate with General Translation
 
-You need a General Translation account. You can [get started for free](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages); see [pricing](https://generaltranslation.com/pricing) for usage charges. The steps below need `@inlang/cli` 3.7.0 or later (3.8.0 or later for `--provider`) and Node.js 20.3 or later.
+You need a General Translation account. You can [get started for free](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages); see [pricing](https://generaltranslation.com/pricing) for usage charges. The steps below need `@inlang/cli` 3.9.0 or later and Node.js 20.3 or later.
 
 ### 1. Translate
 
@@ -69,7 +69,7 @@ These checks catch issues such as missing translations and variables (see [Check
 
 ### What gets translated
 
-- **Missing translations only.** A message that already has a translation in a locale keeps it, so your edits are never overwritten. This also means a changed source message keeps its old translations; see [After changing a source message](#after-changing-a-source-message).
+- **Missing and outdated translations.** Missing translations are added, and translations whose source message changed are translated again. Translations edited by hand after the command recorded them are never overwritten; see [After changing a source message](#after-changing-a-source-message).
 - **Placeholders and [markup](/markup)** are kept. A translation that drops or changes one isn't saved; the command lists it and exits with code 1.
 - **[Variants](/variants) such as plurals** get every form the target language needs: an English message with `one` and `other` gets `one`, `few`, `many` and `other` in Russian.
 - **Descriptions** of your messages are sent as context, and never end up in the translated text.
@@ -78,13 +78,13 @@ Each locale is saved as soon as it's done, so a run that is stopped keeps the lo
 
 ### After changing a source message
 
-The command doesn't notice that a source message changed: its translations in other locales keep the old wording, and `inlang check` still passes, because nothing is missing. To translate a changed message again:
+When a source message changes, the next run translates it again in every locale. To tell which translations are outdated, the command records what each translation was made from in `project.translations.lock.json`, next to `project.inlang`. Commit that file, so teammates and CI translate only what changed.
 
-1. Delete the message's translations from the other locales' files, such as `messages/de.json`.
-2. Run `npx @inlang/cli machine translate --project ./project.inlang`.
-3. Review the new translations.
+- A translation edited by hand after the command recorded it is never overwritten. When its source message changes, the command lists it and keeps it; delete it to have it translated again.
+- The first run records your existing translations as they are, including ones already edited by hand. Those count as machine translations: when their source message changes, they are translated again. To keep one, edit it again after that first run, or run with `--no-update-changed`. Translations that were already outdated at the first run aren't detected; delete them to have them translated again.
+- To only add missing translations, run with `--no-update-changed`.
 
-A passing `inlang check` means translations are complete and keep their variables, not that they match your latest wording.
+Review the new translations as a diff, as after the first run.
 
 ### With coding agents
 
@@ -101,13 +101,13 @@ Then have the agent run the script that `paraglide-js init` added, which passes 
 npm run machine-translate -- --no-browser
 ```
 
-Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.8.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. The flag also keeps ordinary CI runs on General Translation; `--no-browser` handles agent sign-in.
+Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.9.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. The flag also keeps ordinary CI runs on General Translation; `--no-browser` handles agent sign-in.
 
 It prints a sign-in link and code for you to open. Once you sign in, it saves the key and translates. Later runs reuse the key in `.env.local` without signing in.
 
 ### In CI
 
-Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboard](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), and `GT_PROJECT_ID`, the ID in your committed `gt.config.json`. After installing dependencies, fill missing translations and check them before your build:
+Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboard](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), and `GT_PROJECT_ID`, the ID in your committed `gt.config.json`. After installing dependencies, translate missing and outdated messages and check them before your build:
 
 ```yaml
 - run: npx @inlang/cli machine translate --provider gt --project ./project.inlang
@@ -117,7 +117,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 - run: npx @inlang/cli check --project ./project.inlang
 ```
 
-Run this in a trusted workflow, and save the updated message files in a pull request so you can review the translations before deploying them.
+Run this in a trusted workflow, and save the updated message files and `project.translations.lock.json` in a pull request so you can review the translations before deploying them.
 
 Because the command passes `--provider gt` and `gt.config.json` names a General Translation project, a run without the key, as in a pull request from a fork, fails instead of sending your messages to another service.
 
@@ -135,7 +135,7 @@ The inlang CLI can also translate with your own DeepL, Google or OpenAI key; see
 
 ### The gt CLI
 
-General Translation's own CLI translates Paraglide message files too, and translates changed source messages again on each run; see [its Paraglide quickstart](https://generaltranslation.com/docs/integrations/paraglide/quickstart?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages). It needs extra configuration for the inlang message format, and doesn't support plurals that need more forms in the target language yet, such as English plurals translated into Russian or Polish.
+General Translation's own CLI translates Paraglide message files too; see [its Paraglide quickstart](https://generaltranslation.com/docs/integrations/paraglide/quickstart?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages). It needs extra configuration for the inlang message format, and doesn't support plurals that need more forms in the target language yet, such as English plurals translated into Russian or Polish.
 
 ### Translate by hand
 
