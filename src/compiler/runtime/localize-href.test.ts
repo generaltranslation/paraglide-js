@@ -622,3 +622,32 @@ test("default routes remove detected locales after repeated leading separators",
     );
   }
 });
+
+test("returns hrefs relative to the current page unchanged", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["url", "globalVariable", "baseLocale"],
+  });
+  runtime.overwriteGetLocale(() => "de");
+  runtime.overwriteGetUrlOrigin(() => "https://example.com");
+
+  // Resolving these against the origin would link to the home page.
+  for (const href of ["#comments", "?page=2", "about", "./about", "../blog"]) {
+    expect(runtime.localizeHref(href)).toBe(href);
+    expect(runtime.localizeHref(href, { locale: "en" })).toBe(href);
+    expect(runtime.deLocalizeHref(href)).toBe(href);
+  }
+
+  expect(runtime.localizeHref("/about")).toBe("/de/about");
+  expect(runtime.localizeHref("https://example.com/about")).toBe(
+    "https://example.com/de/about"
+  );
+  expect(runtime.localizeHref("mailto:hi@example.com")).toBe(
+    "mailto:hi@example.com"
+  );
+});

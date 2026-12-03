@@ -47,6 +47,9 @@ import { deLocalizeUrl, localizeUrl } from "./localize-url.js";
  * @returns {string} The localized href, relative if input was relative
  */
 export function localizeHref(href, options) {
+  if (isPageRelativeHref(href)) {
+    return href;
+  }
   const currentLocale = getLocale();
   const locale = options?.locale ?? currentLocale;
   const url = new URL(href, getUrlOrigin());
@@ -125,6 +128,9 @@ export function localizeHref(href, options) {
  * @returns {string} The de-localized href, relative if input was relative
  */
 export function deLocalizeHref(href) {
+  if (isPageRelativeHref(href)) {
+    return href;
+  }
   const url = new URL(href, getUrlOrigin());
 
   const deLocalized = deLocalizeUrl(url);
@@ -145,6 +151,29 @@ export function deLocalizeHref(href) {
   }
 
   return deLocalized.href;
+}
+
+/**
+ * An href like `#section`, `?page=2` or `about` is relative to the current
+ * page, which is already localized, and there is no current page to resolve it
+ * against on the server. Resolving it against the origin would turn it into a
+ * link to the home page.
+ *
+ * @param {string} href
+ * @returns {boolean}
+ */
+function isPageRelativeHref(href) {
+  // The common case: a path from the root
+  if (href.charCodeAt(0) === 0x2f) return false;
+  // Like the URL parser, skip leading C0 controls and spaces, and ignore tabs and newlines.
+  let start = 0;
+  while (start < href.length && href.charCodeAt(start) <= 0x20) start++;
+  const trimmed = href.slice(start).replace(/[\t\n\r]/g, "");
+  return (
+    !trimmed.startsWith("/") &&
+    !trimmed.startsWith("\\") &&
+    !/^[a-z][a-z\d+.-]*:/i.test(trimmed)
+  );
 }
 
 /**
