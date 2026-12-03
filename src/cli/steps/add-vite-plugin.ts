@@ -119,9 +119,10 @@ export function updateViteConfig(args: {
 
   // Skip comments, quoted text, and regex literals in common expression positions.
   // The prefixes cover property values, assignments, array elements,
-  // and expressions after an opening parenthesis.
+  // and expressions after an opening parenthesis, with comments or whitespace
+  // allowed before the opening slash.
   const tokens =
-    /\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[:=,\[(]\s*\/(?![/*])(?:\\[^\r\n\u2028\u2029]|\[(?:\\[^\r\n\u2028\u2029]|[^\]\\\r\n\u2028\u2029])*\]|[^/\\[\r\n\u2028\u2029])+\/[a-z]*|(\bplugins\s*:\s*\[)/g;
+    /\/\/[^\r\n\u2028\u2029]*|\/\*[\s\S]*?\*\/|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|`(?:\\[\s\S]|[^`\\])*`|[:=,\[(](?:\s|\/\/[^\r\n\u2028\u2029]*[\r\n\u2028\u2029]|\/\*(?:[^*]|\*(?!\/))*\*\/)*\/(?![/*])(?:\\[^\r\n\u2028\u2029]|\[(?:\\[^\r\n\u2028\u2029]|[^\]\\\r\n\u2028\u2029])*\]|[^/\\[\r\n\u2028\u2029])+\/[a-z]*|(\bplugins\s*:\s*\[)/g;
   const match = Array.from(args.config.matchAll(tokens)).find(
     (token) => token[1] !== undefined
   );

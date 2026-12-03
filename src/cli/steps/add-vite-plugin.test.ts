@@ -150,6 +150,9 @@ test.each([
   plugins: [],
   base: '/demo/',
 };`,
+  `export default { assetsInclude: /* custom */ /'/, plugins: [], base: '/demo/' };`,
+  `export default { assetsInclude: // custom
+    /'/, plugins: [], base: '/demo/' };`,
   `export default { assetsInclude: (/'/), plugins: [], base: '/demo/' };`,
   `export default { assetsInclude: [/'/], plugins: [], base: '/demo/' };`,
   `export default { assetsInclude: ['**/*.svg', /'/], plugins: [], base: '/demo/' };`,
