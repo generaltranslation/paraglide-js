@@ -8,10 +8,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { createHash } from "node:crypto";
 import nodeFs from "node:fs";
 import { Logger } from "../services/logger/index.js";
-import {
-  missingTranslationsHint,
-  type MissingTranslations,
-} from "../compiler/missing-translations.js";
+import { missingTranslationsHint } from "../compiler/missing-translations.js";
 import { ENV_VARIABLES } from "../services/env-variables/index.js";
 import type { CompilerOptions } from "../compiler/compiler-options.js";
 import {
@@ -80,7 +77,6 @@ type PersistentCompilationCache = {
   inputsDigest: string;
   readFiles: string[];
   outputHashes: Record<string, string>;
-  missingTranslations?: MissingTranslations;
 };
 
 function isStringRecord(value: unknown): value is Record<string, string> {
@@ -310,7 +306,6 @@ async function writePersistentCache(
     inputsDigest: state.previousInputsDigest,
     readFiles: [...state.readFiles].sort(),
     outputHashes: state.previousCompilation.outputHashes,
-    missingTranslations: state.previousCompilation.missingTranslations,
   };
   const fsp = (args.fs ?? nodeFs).promises;
   try {
@@ -365,9 +360,8 @@ async function restorePersistentCache(args: {
     }),
   ]);
   if (
-    previousCompilation === undefined ||
     inputsDigest !== cached.inputsDigest ||
-    !outputHashesMatch(previousCompilation.outputHashes, cached.outputHashes)
+    !outputHashesMatch(previousCompilation?.outputHashes, cached.outputHashes)
   ) {
     return false;
   }
@@ -376,40 +370,29 @@ async function restorePersistentCache(args: {
   for (const file of cachedReadFiles) {
     args.state.readFiles.add(file);
   }
-  args.state.previousCompilation = {
-    ...previousCompilation,
-    missingTranslations: isMissingTranslations(cached.missingTranslations)
-      ? cached.missingTranslations
-      : undefined,
-  };
+  args.state.previousCompilation = previousCompilation;
   args.state.previousInputsDigest = inputsDigest;
   return true;
 }
 
-function isMissingTranslations(value: unknown): value is MissingTranslations {
-  const candidate = value as Partial<MissingTranslations> | undefined;
-  return (
-    typeof candidate === "object" &&
-    candidate !== null &&
-    typeof candidate.count === "number" &&
-    Array.isArray(candidate.locales) &&
-    candidate.locales.every((locale) => typeof locale === "string")
-  );
-}
-
-/** Appends the once-per-process machine translate hint to a log line. */
-function withMissingTranslationsHint(
-  message: string,
+/** Logs a compile outcome; the first one in a process may carry the hint. */
+function logCompilation(
+  outcome: "complete" | "skipped",
+  outputStructure: string,
   state: PluginState,
   compilerOptions: CompilerOptions
-): string {
-  return (
-    message +
-    missingTranslationsHint({
-      missing: state.previousCompilation?.missingTranslations,
-      project: compilerOptions.project,
-    })
-  );
+): void {
+  const hint = missingTranslationsHint({
+    missing: state.previousCompilation?.missingTranslations,
+    project: compilerOptions.project,
+  });
+  if (outcome === "complete") {
+    logger.success(`Compilation complete (${outputStructure})${hint}`);
+  } else {
+    logger.info(
+      `Compilation skipped — inputs unchanged (${outputStructure})${hint}`
+    );
+  }
 }
 
 function rethrowUnlessEnoent(error: unknown): undefined {
@@ -515,13 +498,7 @@ async function runCompilation(args: {
         outputStructure,
       }))
     ) {
-      logger.info(
-        withMissingTranslationsHint(
-          `Compilation skipped — inputs unchanged (${outputStructure})`,
-          state,
-          compilerOptions
-        )
-      );
+      logCompilation("skipped", outputStructure, state, compilerOptions);
       return;
     }
     if (
@@ -531,13 +508,7 @@ async function runCompilation(args: {
         outputStructure,
       })
     ) {
-      logger.info(
-        withMissingTranslationsHint(
-          `Compilation skipped — inputs unchanged (${outputStructure})`,
-          state,
-          compilerOptions
-        )
-      );
+      logCompilation("skipped", outputStructure, state, compilerOptions);
       return;
     }
     // On a fresh process, seed previousCompilation from on-disk hashes
@@ -556,13 +527,7 @@ async function runCompilation(args: {
       previousCompilation: seededPrevious,
     });
     await writePersistentCache(state, compilerOptions, outputStructure);
-    logger.success(
-      withMissingTranslationsHint(
-        `Compilation complete (${outputStructure})`,
-        state,
-        compilerOptions
-      )
-    );
+    logCompilation("complete", outputStructure, state, compilerOptions);
   } catch (error) {
     state.compilationError =
       error instanceof Error ? error : new Error(String(error));
@@ -1074,13 +1039,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             }))
           ) {
-            logger.info(
-              withMissingTranslationsHint(
-                `Compilation skipped — inputs unchanged (${outputStructure})`,
-                state,
-                args
-              )
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           // Multi-compiler webpack setups (client + server) trigger
@@ -1092,13 +1051,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             })
           ) {
-            logger.info(
-              withMissingTranslationsHint(
-                `Compilation skipped — inputs unchanged (${outputStructure})`,
-                state,
-                args
-              )
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           const seededPrevious =
@@ -1114,13 +1067,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
             previousCompilation: seededPrevious,
           });
           await writePersistentCache(state, args, outputStructure);
-          logger.success(
-            withMissingTranslationsHint(
-              `Compilation complete (${outputStructure})`,
-              state,
-              args
-            )
-          );
+          logCompilation("complete", outputStructure, state, args);
         } catch (error) {
           state.previousInputsDigest = undefined;
           logger.warn("Failed to compile project:", (error as Error).message);
@@ -1172,13 +1119,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             }))
           ) {
-            logger.info(
-              withMissingTranslationsHint(
-                `Compilation skipped — inputs unchanged (${outputStructure})`,
-                state,
-                args
-              )
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           if (
@@ -1188,13 +1129,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
               outputStructure,
             })
           ) {
-            logger.info(
-              withMissingTranslationsHint(
-                `Compilation skipped — inputs unchanged (${outputStructure})`,
-                state,
-                args
-              )
-            );
+            logCompilation("skipped", outputStructure, state, args);
             return;
           }
           const seededPrevious =
@@ -1210,13 +1145,7 @@ export const unpluginFactory: UnpluginFactoryWithOptions = (
             previousCompilation: seededPrevious,
           });
           await writePersistentCache(state, args, outputStructure);
-          logger.success(
-            withMissingTranslationsHint(
-              `Compilation complete (${outputStructure})`,
-              state,
-              args
-            )
-          );
+          logCompilation("complete", outputStructure, state, args);
         } catch (error) {
           state.previousInputsDigest = undefined;
           logger.warn("Failed to compile project:", (error as Error).message);
