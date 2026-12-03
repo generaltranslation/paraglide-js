@@ -482,7 +482,8 @@ async function compileAndUpdateState(args: {
     // the read tracking (trackedFs wraps options.fs when provided)
     fs: args.state.trackedFs,
     // Counted on every dev compile, not only until the hint shows, so the
-    // persistent cache stays accurate for the next process.
+    // persistent cache stays accurate for the next process. Rebuilds
+    // rescan only the bundles that changed.
     [countMissing]: missingTranslationsHintEnabled(),
   });
   args.state.previousInputsDigest = await computeInputsDigest(

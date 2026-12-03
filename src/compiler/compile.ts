@@ -15,8 +15,9 @@ import {
 import { Logger } from "../services/logger/index.js";
 import {
   countMissing,
-  countMissingTranslations,
+  indexMissingTranslations,
   type CountMissingOptions,
+  type MissingTranslationsIndex,
   type MissingTranslations,
 } from "./missing-translations.js";
 
@@ -42,6 +43,7 @@ type CatalogState = {
   generated?: GeneratedCatalog;
   hashes?: Record<string, string>;
   directory: string;
+  missing?: MissingTranslationsIndex;
 };
 // State follows a successful compilation and is collected when callers drop it.
 const catalogStates = new WeakMap<CompilationResult, CatalogState>();
@@ -249,6 +251,13 @@ async function compileUnlocked(
       });
 
       nextCatalogState.hashes = outputHashes;
+      if (options[countMissing]) {
+        nextCatalogState.missing = indexMissingTranslations({
+          catalog,
+          previous: reusable ? prior?.missing : undefined,
+          changes: update.type === "reset" ? undefined : update,
+        });
+      }
       transformed?.onPublished();
 
       const warningsAndErrors = catalog.diagnostics;
@@ -259,9 +268,7 @@ async function compileUnlocked(
 
       return {
         outputHashes,
-        missingTranslations: options[countMissing]
-          ? countMissingTranslations(catalog)
-          : undefined,
+        missingTranslations: nextCatalogState.missing?.summary,
       };
     } catch (e) {
       // A failed clean or partial write can invalidate the old disk hashes.

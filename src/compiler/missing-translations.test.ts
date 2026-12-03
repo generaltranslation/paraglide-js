@@ -6,6 +6,7 @@ import { compile } from "./compile.js";
 import {
   countMissing,
   countMissingTranslations,
+  indexMissingTranslations,
   missingTranslationsHint,
   projectArgument,
   resetMissingTranslationsHint,
@@ -53,6 +54,50 @@ test("a translation anywhere in the fallback chain isn't missing", () => {
       untranslated: ["en"],
     })
   ).toEqual({ count: 3, locales: ["zh", "zh-Hant", "zh-Hant-TW"] });
+});
+
+test("an incremental update rescans only the changed bundles", () => {
+  const settings = {
+    baseLocale: "en",
+    locales: ["en", "de"],
+  } as ProjectSettings;
+  const bundle = (id: string, locales: string[]) =>
+    ({ id, messages: locales.map((locale) => ({ locale })) }) as BundleNested;
+  const previous = indexMissingTranslations({
+    catalog: {
+      settings,
+      bundles: [bundle("a", ["en"]), bundle("b", ["en"]), bundle("c", ["en"])],
+    },
+  });
+  expect(previous.summary).toEqual({ count: 3, locales: ["de"] });
+  const unscanned = {
+    settings,
+    get bundles(): BundleNested[] {
+      throw new Error("scanned the whole catalog");
+    },
+  };
+
+  expect(
+    indexMissingTranslations({
+      catalog: unscanned,
+      previous,
+      changes: { bundles: [], removedBundleIds: [] },
+    })
+  ).toBe(previous);
+  const next = indexMissingTranslations({
+    catalog: unscanned,
+    previous,
+    changes: { bundles: [bundle("a", ["en", "de"])], removedBundleIds: ["b"] },
+  });
+  expect(next.summary).toEqual({ count: 1, locales: ["de"] });
+  // New settings rescan everything.
+  expect(
+    indexMissingTranslations({
+      catalog: { settings: { ...settings }, bundles: [bundle("a", ["en"])] },
+      previous: next,
+      changes: { bundles: [], removedBundleIds: [] },
+    }).summary
+  ).toEqual({ count: 1, locales: ["de"] });
 });
 
 test("the hint shows once, with the count, locales and a quoted command", () => {
@@ -151,6 +196,16 @@ test("compile counts missing translations only when asked to", async () => {
 
   const counted = await compile({ ...options, [countMissing]: true });
   expect(counted.missingTranslations).toEqual({ count: 1, locales: ["de"] });
-  const uncounted = await compile({ ...options, previousCompilation: counted });
+  fs.writeFileSync(
+    "/messages/de.json",
+    JSON.stringify({ hello: "Hallo", bye: "Tschüss" })
+  );
+  const edited = await compile({
+    ...options,
+    previousCompilation: counted,
+    [countMissing]: true,
+  });
+  expect(edited.missingTranslations).toEqual({ count: 0, locales: [] });
+  const uncounted = await compile({ ...options, previousCompilation: edited });
   expect(uncounted.missingTranslations).toBeUndefined();
 });

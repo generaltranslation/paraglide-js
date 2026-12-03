@@ -4,6 +4,14 @@ import { getFallbackMap, type CatalogInput } from "./compile-project.js";
 
 export type MissingTranslations = { count: number; locales: string[] };
 
+/** Per-bundle gaps, kept across compiles so an edit rescans only what changed. */
+export type MissingTranslationsIndex = {
+  settings: CatalogInput["settings"];
+  /** Bundle id → locales missing it; bundles without gaps are left out. */
+  byBundle: Map<string, string[]>;
+  summary: MissingTranslations;
+};
+
 /**
  * Counts base-locale messages that another locale lacks. A locale whose
  * fallback chain (`zh-Hant-TW` → `zh-Hant` → `zh`) reaches a translation
@@ -12,21 +20,72 @@ export type MissingTranslations = { count: number; locales: string[] };
 export function countMissingTranslations(
   catalog: CatalogInput
 ): MissingTranslations {
+  return indexMissingTranslations({ catalog }).summary;
+}
+
+/**
+ * Like `countMissingTranslations`, but with the previous index and the
+ * loader's incremental update it rescans only changed bundles. Settings
+ * changes arrive as a reset, which rescans everything.
+ */
+export function indexMissingTranslations(args: {
+  catalog: CatalogInput;
+  previous?: MissingTranslationsIndex;
+  changes?: {
+    bundles: readonly CatalogInput["bundles"][number][];
+    removedBundleIds: readonly string[];
+  };
+}): MissingTranslationsIndex {
+  const { catalog, previous, changes } = args;
   const { baseLocale, locales } = catalog.settings;
+  const incremental =
+    previous !== undefined &&
+    changes !== undefined &&
+    previous.settings === catalog.settings;
+  if (
+    incremental &&
+    changes.bundles.length === 0 &&
+    changes.removedBundleIds.length === 0
+  ) {
+    return previous;
+  }
   const fallbackMap: Record<string, string | undefined> = getFallbackMap(
     locales,
     baseLocale
   );
-  const missingLocales = new Set<string>();
+  const byBundle = incremental
+    ? new Map(previous.byBundle)
+    : new Map<string, string[]>();
+  if (incremental) {
+    for (const id of changes.removedBundleIds) byBundle.delete(id);
+  }
+  for (const bundle of incremental ? changes.bundles : catalog.bundles) {
+    const missing = missingLocales(bundle);
+    if (missing.length > 0) byBundle.set(bundle.id, missing);
+    else byBundle.delete(bundle.id);
+  }
+
+  const gapLocales = new Set<string>();
   let count = 0;
-  for (const bundle of catalog.bundles) {
+  for (const missing of byBundle.values()) {
+    count += missing.length;
+    for (const locale of missing) gapLocales.add(locale);
+  }
+  return {
+    settings: catalog.settings,
+    byBundle,
+    summary: {
+      count,
+      locales: locales.filter((locale) => gapLocales.has(locale)),
+    },
+  };
+
+  function missingLocales(bundle: CatalogInput["bundles"][number]): string[] {
     const present = new Set(bundle.messages.map((message) => message.locale));
-    if (!present.has(baseLocale)) continue;
-    for (const locale of locales) {
-      if (locale === baseLocale || hasTranslation(locale)) continue;
-      count++;
-      missingLocales.add(locale);
-    }
+    if (!present.has(baseLocale)) return [];
+    return locales.filter(
+      (locale) => locale !== baseLocale && !hasTranslation(locale)
+    );
 
     function hasTranslation(locale: string): boolean {
       for (
@@ -41,10 +100,6 @@ export function countMissingTranslations(
       return false;
     }
   }
-  return {
-    count,
-    locales: locales.filter((locale) => missingLocales.has(locale)),
-  };
 }
 
 /**
