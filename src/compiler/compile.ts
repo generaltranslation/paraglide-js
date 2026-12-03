@@ -13,6 +13,10 @@ import {
   type CompilerOptions,
 } from "./compiler-options.js";
 import { Logger } from "../services/logger/index.js";
+import {
+  countMissingTranslations,
+  type MissingTranslations,
+} from "./missing-translations.js";
 
 import {
   transformOutput,
@@ -24,6 +28,8 @@ let compilationQueue: Promise<void> = Promise.resolve();
 
 export type CompilationResult = {
   outputHashes: Record<string, string> | undefined;
+  /** Base-locale messages that other locales lack. */
+  missingTranslations?: MissingTranslations;
 };
 
 type CatalogState = {
@@ -247,7 +253,10 @@ async function compileUnlocked(
         logger.warn(warningOrError);
       }
 
-      return { outputHashes };
+      return {
+        outputHashes,
+        missingTranslations: countMissingTranslations(catalog),
+      };
     } catch (e) {
       // A failed clean or partial write can invalidate the old disk hashes.
       if (publicationStarted && options.previousCompilation)

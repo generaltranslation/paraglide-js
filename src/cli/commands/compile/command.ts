@@ -8,6 +8,7 @@ import {
 } from "../../../services/config/defaults.js";
 import { compile, type CompilationResult } from "../../../compiler/compile.js";
 import { defaultCompilerOptions } from "../../../compiler/compiler-options.js";
+import { missingTranslationsHint } from "../../../compiler/missing-translations.js";
 import { seedPreviousCompilationFromOutdir } from "../../../compiler/seed-previous-compilation.js";
 import {
   createTrackedFs,
@@ -254,6 +255,7 @@ export const compileCommand = new Command()
       if (!options.watch) {
         logger.info(`Compiling inlang project ...`);
 
+        let compilation: CompilationResult;
         try {
           const previousCompilation = compileOptions.cleanOutdir
             ? await seedPreviousCompilationFromOutdir({
@@ -261,7 +263,7 @@ export const compileCommand = new Command()
               })
             : undefined;
 
-          await compile({
+          compilation = await compile({
             ...compileOptions,
             previousCompilation,
             cleanOutdir: false,
@@ -272,7 +274,12 @@ export const compileCommand = new Command()
           process.exit(1);
         }
 
-        logger.success(`Successfully compiled inlang project.`);
+        logger.success(
+          `Successfully compiled inlang project.${missingTranslationsHint({
+            missing: compilation.missingTranslations,
+            project: compileOptions.project,
+          })}`
+        );
 
         process.exit(0);
       }
@@ -471,7 +478,12 @@ export const compileCommand = new Command()
           if (changedPath) {
             logger.success("Re-compilation complete.");
           } else {
-            logger.success("Successfully compiled inlang project.");
+            logger.success(
+              `Successfully compiled inlang project.${missingTranslationsHint({
+                missing: previousCompilation.missingTranslations,
+                project: compileOptions.project,
+              })}`
+            );
           }
         } catch (e) {
           if (previouslyReadFiles.size > 0) {
