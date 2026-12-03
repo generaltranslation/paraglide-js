@@ -623,7 +623,7 @@ test("default routes remove detected locales after repeated leading separators",
   }
 });
 
-test("returns hrefs relative to the current page unchanged", async () => {
+test("resolves hrefs relative to the current page against that page", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
       settings: {
@@ -635,13 +635,27 @@ test("returns hrefs relative to the current page unchanged", async () => {
   });
   runtime.overwriteGetLocale(() => "de");
   runtime.overwriteGetUrlOrigin(() => "https://example.com");
+  vi.stubGlobal("window", {
+    location: new URL("https://example.com/de/post"),
+  });
 
-  // Resolving these against the origin would link to the home page.
-  for (const href of ["#comments", "?page=2", "about", "./about", "../blog"]) {
+  // The page is already localized, so these point to the right place.
+  for (const href of ["#comments", "?page=2", "about", "./about"]) {
     expect(runtime.localizeHref(href)).toBe(href);
-    expect(runtime.localizeHref(href, { locale: "en" })).toBe(href);
-    expect(runtime.deLocalizeHref(href)).toBe(href);
   }
+  // Leaves the locale prefix.
+  expect(runtime.localizeHref("../contact")).toBe("/de/contact");
+
+  // Another locale.
+  expect(runtime.localizeHref("#comments", { locale: "en" })).toBe(
+    "/post#comments"
+  );
+  expect(runtime.localizeHref("?page=2", { locale: "en" })).toBe(
+    "/post?page=2"
+  );
+  expect(runtime.localizeHref("about", { locale: "en" })).toBe("/about");
+  expect(runtime.deLocalizeHref("?page=2")).toBe("/post?page=2");
+  expect(runtime.deLocalizeHref("#comments")).toBe("/post#comments");
 
   expect(runtime.localizeHref("/about")).toBe("/de/about");
   expect(runtime.localizeHref("https://example.com/about")).toBe(
@@ -650,4 +664,30 @@ test("returns hrefs relative to the current page unchanged", async () => {
   expect(runtime.localizeHref("mailto:hi@example.com")).toBe(
     "mailto:hi@example.com"
   );
+
+  vi.unstubAllGlobals();
+});
+
+test("keeps hrefs relative to the current page without a current page", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["url", "globalVariable", "baseLocale"],
+  });
+  runtime.overwriteGetLocale(() => "de");
+  runtime.overwriteGetUrlOrigin(() => "https://example.com");
+  vi.stubGlobal("window", undefined);
+
+  // Resolving these against the origin would link to the home page.
+  for (const href of ["#comments", "?page=2", "about", "./about", "../blog"]) {
+    expect(runtime.localizeHref(href)).toBe(href);
+    expect(runtime.localizeHref(href, { locale: "en" })).toBe(href);
+    expect(runtime.deLocalizeHref(href)).toBe(href);
+  }
+
+  vi.unstubAllGlobals();
 });

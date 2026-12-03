@@ -1,6 +1,7 @@
 import { getLocale } from "./get-locale.js";
 import { getUrlOrigin } from "./get-url-origin.js";
 import { deLocalizeUrl, localizeUrl } from "./localize-url.js";
+import { serverAsyncLocalStorage } from "./variables.js";
 
 /**
  * High-level URL localization function optimized for client-side UI usage.
@@ -47,11 +48,13 @@ import { deLocalizeUrl, localizeUrl } from "./localize-url.js";
  * @returns {string} The localized href, relative if input was relative
  */
 export function localizeHref(href, options) {
-  if (isPageRelativeHref(href)) {
-    return href;
-  }
   const currentLocale = getLocale();
   const locale = options?.locale ?? currentLocale;
+  if (isPageRelativeHref(href)) {
+    return transformPageRelativeHref(href, (url) =>
+      localizeUrl(url, { locale })
+    );
+  }
   const url = new URL(href, getUrlOrigin());
 
   const localized = localizeUrl(url, { locale });
@@ -129,7 +132,7 @@ export function localizeHref(href, options) {
  */
 export function deLocalizeHref(href) {
   if (isPageRelativeHref(href)) {
-    return href;
+    return transformPageRelativeHref(href, deLocalizeUrl);
   }
   const url = new URL(href, getUrlOrigin());
 
@@ -154,10 +157,31 @@ export function deLocalizeHref(href) {
 }
 
 /**
- * An href like `#section`, `?page=2` or `about` is relative to the current
- * page, which is already localized, and there is no current page to resolve it
- * against on the server. Resolving it against the origin would turn it into a
- * link to the home page.
+ * Resolves an href that is relative to the current page against that page,
+ * not the origin, which would turn `#section` or `?page=2` into a link to the
+ * home page. The href is kept as it is when the page is already where it
+ * points, and when there is no current page, as on the server.
+ *
+ * @param {string} href
+ * @param {(url: URL) => URL} transform
+ * @returns {string}
+ */
+function transformPageRelativeHref(href, transform) {
+  const pageHref =
+    !serverAsyncLocalStorage && typeof window !== "undefined"
+      ? window.location?.href
+      : undefined;
+  if (!pageHref) return href;
+  const url = new URL(href, pageHref);
+  const transformed = transform(url);
+  if (transformed.href === url.href) return href;
+  if (transformed.origin !== url.origin) return transformed.href;
+  return transformed.pathname + transformed.search + transformed.hash;
+}
+
+/**
+ * Whether an href like `#section`, `?page=2` or `about` is relative to the
+ * current page.
  *
  * @param {string} href
  * @returns {boolean}
