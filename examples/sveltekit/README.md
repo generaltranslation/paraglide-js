@@ -123,9 +123,11 @@ export const reroute: Reroute = (request) => {
 import { m } from '#lib/paraglide/messages.js';
 import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 
-// Use messages. Each key in messages/en.json is a function.
-m.hello_world({ name: 'World' }); // "Hello, World from en!" (the message `sv add paraglide` creates)
-m.example_message({ username: 'World' }); // "Hello world World" (the message `init` creates)
+// Use messages. Each key in messages/en.json is a function, e.g. the
+// starter message `sv add paraglide` creates:
+m.hello_world({ name: 'World' }); // "Hello, World from en!"
+// With `init` alone, the starter message is example_message instead:
+// m.example_message({ username: 'World' }); // "Hello world World"
 
 // Get and set locale
 getLocale(); // "en"
