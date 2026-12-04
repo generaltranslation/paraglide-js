@@ -388,3 +388,39 @@ test("a rerun on a SvelteKit app from an earlier init keeps its outdir and adds 
     )
   );
 });
+
+test("unattended init wires the compiler into an Angular SSR workspace", async () => {
+  await writeFile(
+    join(root, "package.json"),
+    JSON.stringify({
+      name: "fixture",
+      scripts: { ng: "ng", start: "ng serve", build: "ng build" },
+    })
+  );
+  await writeFile(
+    join(root, "angular.json"),
+    JSON.stringify({
+      projects: {
+        app: {
+          architect: {
+            build: { options: { ssr: { entry: "src/server.ts" } } },
+          },
+        },
+      },
+    })
+  );
+  const info = vi.spyOn(Logger.prototype, "info");
+  await runInit({ yes: true });
+  const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+  expect(pkg.scripts["i18n:compile"]).toBe(
+    "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide"
+  );
+  expect(pkg.scripts.build).toBe("npm run i18n:compile && ng build");
+  expect(pkg.scripts.start).toBe("npm run i18n:compile && ng serve");
+  expect(info).toHaveBeenCalledWith(
+    expect.stringContaining("paraglideMiddleware")
+  );
+  expect(
+    await readFile(join(root, "src/paraglide/server.js"), "utf8")
+  ).toContain("paraglideMiddleware");
+});

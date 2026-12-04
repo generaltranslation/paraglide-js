@@ -25,6 +25,11 @@ import {
 } from "../../steps/maybe-add-machine-translation.js";
 import { addInlangCheck } from "../../steps/add-inlang-check.js";
 import { agentsMdSuggestion } from "../../steps/agents-md-suggestion.js";
+import {
+  addAngularCompileStep,
+  angularNextSteps,
+  detectAngular,
+} from "../../steps/add-angular-compile-step.js";
 
 import type { InitOptions } from "../../init-options.js";
 import {
@@ -215,7 +220,11 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       (await translation.writeMachineTranslation?.()) ?? true;
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
+    // Vite first: Vite-based Angular setups (Analog) take the Vite plugin.
+    const angular =
+      ctx6.bundler === "vite" ? undefined : await detectAngular(ctx6);
     if (ctx6.bundler === "vite") await addVitePlugin({ ...ctx6, strategy });
+    else if (angular) await addAngularCompileStep(ctx6);
     else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
@@ -270,6 +279,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       logger.info(
         "SvelteKit: if you haven't, add the server hook, the reroute hook and <html lang> from https://paraglidejs.com/sveltekit"
       );
+    if (angular) logger.info(angularNextSteps(angular));
     const settings = await ctx9.project.settings.get();
     const pattern = settings["plugin.inlang.messageFormat"]?.pathPattern;
     // Known only for the inlang message format plugin.

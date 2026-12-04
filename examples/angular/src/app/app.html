@@ -1,0 +1,21 @@
+<main>
+  <h1>{{ messages.greeting({ name: 'Angular' }) }}</h1>
+  <p data-testid="current-locale">{{ messages.current_locale({ locale }) }}</p>
+
+  <nav [attr.aria-label]="messages.language_label()">
+    @for (option of locales; track option) {
+      <button
+        type="button"
+        [attr.aria-pressed]="option === locale"
+        (click)="switchLocale(option)"
+      >
+        {{ option.toUpperCase() }}
+      </button>
+    }
+  </nav>
+
+  <!-- Text and @if blocks share one line so no spaces appear around the link. -->
+  <p>
+    @for (segment of terms; track $index) {@if (segment.markup === 'link') {<a href="https://paraglidejs.com/markup">{{ segment.text }}</a>} @else {{{ segment.text }}}}
+  </p>
+</main>

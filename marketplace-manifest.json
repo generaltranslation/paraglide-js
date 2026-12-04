@@ -30,6 +30,7 @@
       "/tanstack-start": "https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide",
       "/react-router": "./examples/react-router/README.md",
       "/next-js": "./docs/getting-started/next-js.md",
+      "/angular": "./examples/angular/README.md",
       "/astro": "./examples/astro/README.md",
       "/vite": "./examples/vite/README.md",
       "/vanilla-js-ts": "./docs/getting-started/vanilla-js-ts.md",
@@ -74,7 +75,8 @@
       "/migrating-from-typesafe-i18n": "./docs/migrating-from-typesafe-i18n.md",
       "/paraglide-vs-svelte-i18n": "./docs/paraglide-vs-svelte-i18n.md",
       "/migrating-from-svelte-i18n": "./docs/migrating-from-svelte-i18n.md",
-      "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md"
+      "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md",
+      "/paraglide-vs-transloco": "./docs/paraglide-vs-transloco.md"
     }
   },
   "repository": "https://github.com/opral/paraglide-js",
@@ -100,6 +102,7 @@
     "solid",
     "typescript",
     "react router",
+    "angular",
     "inlang"
   ],
   "recommends": ["m/reootnfj", "m/632iow21", "m/r7kp499g", "m/2qj2w8pu"],
