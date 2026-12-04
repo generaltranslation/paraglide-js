@@ -25,6 +25,7 @@ graph LR;
 | ---------------------------------------------------------------------------------- | ----------------------------------------- | ------------------------ |
 | [Inlang Message Format](https://inlang.com/m/reootnfj/plugin-inlang-messageFormat) | New projects, full inlang feature support | `messages/{locale}.json` |
 | [i18next](https://inlang.com/m/3i8bor92/plugin-inlang-i18next)                     | Migrating from i18next                    | `locales/{locale}.json`  |
+| [ICU MessageFormat](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) | Existing ICU messages (FormatJS, svelte-i18n) | `messages/{locale}.json` |
 | [JSON](https://inlang.com/m/ig84ng0o/plugin-inlang-json)                           | Simple key-value translations             | `{locale}.json`          |
 
 Browse all plugins at [inlang.com/c/plugins](https://inlang.com/c/plugins).
@@ -38,8 +39,17 @@ Browse all plugins at [inlang.com/c/plugins](https://inlang.com/c/plugins).
 ```json
 {
   "greeting": "Hello {name}!",
-  "items_count": "{count, plural, one {# item} other {# items}}",
-  "welcome_message": "Welcome to {appName}, {username}!"
+  "welcome_message": "Welcome to {appName}, {username}!",
+  "items_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} item",
+        "countPlural=other": "{count} items"
+      }
+    }
+  ]
 }
 ```
 
@@ -48,8 +58,45 @@ Browse all plugins at [inlang.com/c/plugins](https://inlang.com/c/plugins).
 ```json
 {
   "greeting": "Hallo {name}!",
-  "items_count": "{count, plural, one {# Artikel} other {# Artikel}}",
-  "welcome_message": "Willkommen bei {appName}, {username}!"
+  "welcome_message": "Willkommen bei {appName}, {username}!",
+  "items_count": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{count} Artikel",
+        "countPlural=other": "{count} Artikel"
+      }
+    }
+  ]
+}
+```
+
+Plurals and other conditional messages use [variants](/variants). For locale-aware number and date formatting, see [formatting](/formatting).
+
+### ICU MessageFormat
+
+The [ICU MessageFormat plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) reads ICU MessageFormat v1 strings, as used by FormatJS and svelte-i18n. It reads top-level keys, so use flat keys (dots are fine).
+
+`messages/en.json`
+
+```json
+{
+  "greeting": "Hello {name}!",
+  "items_count": "{count, plural, one {# item} other {# items}}"
+}
+```
+
+`project.inlang/settings.json`
+
+```json
+{
+  "baseLocale": "en",
+  "locales": ["en", "de"],
+  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-icu1@1.3.11/dist/index.js"],
+  "plugin.inlang.icu-messageformat-1": {
+    "pathPattern": "./messages/{locale}.json"
+  }
 }
 ```
 
@@ -60,8 +107,8 @@ Browse all plugins at [inlang.com/c/plugins](https://inlang.com/c/plugins).
 ```json
 {
   "greeting": "Hello {{name}}!",
-  "items_count": "{{count}} item",
-  "items_count_plural": "{{count}} items"
+  "items_count_one": "{{count}} item",
+  "items_count_other": "{{count}} items"
 }
 ```
 

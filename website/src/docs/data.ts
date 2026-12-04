@@ -246,6 +246,16 @@ export function formatNavTitle(slug: string, locale?: string) {
     "fink web editor": () => m.docs_nav_fink({}, opts),
     "paraglide-vs-react-i18next": () =>
       m.docs_nav_paraglide_vs_react_i18next({}, opts),
+    "paraglide-vs-typesafe-i18n": () =>
+      m.docs_nav_paraglide_vs_typesafe_i18n({}, opts),
+    "migrating-from-typesafe-i18n": () =>
+      m.docs_nav_migrating_from_typesafe_i18n({}, opts),
+    "paraglide-vs-svelte-i18n": () =>
+      m.docs_nav_paraglide_vs_svelte_i18n({}, opts),
+    "migrating-from-svelte-i18n": () =>
+      m.docs_nav_migrating_from_svelte_i18n({}, opts),
+    "migrating-from-ngx-translate": () =>
+      m.docs_nav_migrating_from_ngx_translate({}, opts),
   };
 
   if (localizedMap[normalized]) {
