@@ -179,21 +179,29 @@ Because both libraries read the same flattened files, you can move one component
   import { getLocale } from "$lib/paraglide/runtime.js";
 
   export const load = async () => {
-    if (browser) svelteI18nLocale.set(getLocale());
+    // set() returns a promise while it loads a register()ed dictionary
+    if (browser) await svelteI18nLocale.set(getLocale());
     await waitLocale();
   };
   ```
 
   ```ts
-  // src/hooks.server.ts (server)
+  // src/hooks.server.ts (server): the SvelteKit guide's hook, plus one awaited line
   import type { Handle } from "@sveltejs/kit";
   import { locale as svelteI18nLocale } from "svelte-i18n";
   import { paraglideMiddleware } from "$lib/paraglide/server.js";
+  import { getTextDirection } from "$lib/paraglide/runtime.js";
 
   export const handle: Handle = ({ event, resolve }) =>
-    paraglideMiddleware(event.request, ({ request, locale }) => {
-      svelteI18nLocale.set(locale);
-      return resolve({ ...event, request });
+    paraglideMiddleware(event.request, async ({ request, locale }) => {
+      await svelteI18nLocale.set(locale); // added for the migration
+      return resolve(
+        { ...event, request },
+        {
+          transformPageChunk: ({ html }) =>
+            html.replace("%lang%", locale).replace("%dir%", getTextDirection(locale)),
+        },
+      );
     });
   ```
 
