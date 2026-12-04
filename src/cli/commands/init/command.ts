@@ -143,8 +143,11 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   // an earlier init. New SvelteKit setups match `npx sv add paraglide`.
   const configuredOutdir =
     detected.bundler === "vite"
-      ? existingPluginOutdir(
-          await ctx.fs.readFile(detected.configPath, "utf8").catch(() => "")
+      ? asDefaultOutdir(
+          root,
+          existingPluginOutdir(
+            await ctx.fs.readFile(detected.configPath, "utf8").catch(() => "")
+          )
         )
       : undefined;
   const ctx4 = await promptForOutdir({
@@ -210,7 +213,12 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       (await translation.writeMachineTranslation?.()) ?? true;
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
-    if (ctx6.bundler === "vite") await addVitePlugin({ ...ctx6, strategy });
+    // The first compile must match the strategy written to vite.config.
+    let appliedStrategy: Awaited<
+      ReturnType<typeof addVitePlugin>
+    >["appliedStrategy"];
+    if (ctx6.bundler === "vite")
+      ({ appliedStrategy } = await addVitePlugin({ ...ctx6, strategy }));
     else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
@@ -228,6 +236,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
           outdir: ctx9.outdir,
           cleanOutdir: false,
           emitTsDeclarations: true,
+          ...(appliedStrategy && { strategy: [...appliedStrategy] }),
         });
         logger.success("Ran the paraglide compiler");
       } catch (error) {
@@ -286,6 +295,28 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   } finally {
     await initialized.project.close();
   }
+}
+
+/**
+ * An outdir read from vite.config as a `./`-prefixed path inside `root`, which
+ * the outdir prompt accepts. Undefined if it's empty or outside `root`.
+ */
+export function asDefaultOutdir(
+  root: string,
+  outdir: string | undefined
+): string | undefined {
+  if (!outdir?.trim()) return undefined;
+  const relative = nodePath.relative(
+    root,
+    nodePath.resolve(root, outdir.replaceAll("\\", "/"))
+  );
+  if (
+    !relative ||
+    relative.split(nodePath.sep)[0] === ".." ||
+    nodePath.isAbsolute(relative)
+  )
+    return undefined;
+  return "./" + relative.split(nodePath.sep).join("/");
 }
 
 export function machineTranslateNextStep(args: {

@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as defaults from "../../defaults.js";
 import * as utils from "../../utils.js";
 import {
+  asDefaultOutdir,
   createInitCommand,
   machineTranslateNextStep,
   runInit,
@@ -285,6 +286,33 @@ test("SvelteKit 3 gets src/lib output, URL routing and a pointer to the hooks", 
   expect(info).toHaveBeenCalledWith(
     expect.stringContaining("https://paraglidejs.com/sveltekit")
   );
+});
+
+test("the first compile uses the strategy init wrote to vite.config", async () => {
+  await writeFile(join(root, "vite.config.ts"), svelteKitViteConfig);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true });
+  const runtime = await readFile(
+    join(root, "src/lib/paraglide/runtime.js"),
+    "utf8"
+  );
+  expect(runtime).toMatch(/strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/);
+});
+
+test("an outdir read from vite.config becomes a default the prompt accepts", () => {
+  const root = join(tmpdir(), "app");
+  expect(asDefaultOutdir(root, "src/paraglide")).toBe("./src/paraglide");
+  expect(asDefaultOutdir(root, "./src/lib/paraglide")).toBe(
+    "./src/lib/paraglide"
+  );
+  expect(asDefaultOutdir(root, "src\\lib\\paraglide")).toBe(
+    "./src/lib/paraglide"
+  );
+  expect(asDefaultOutdir(root, join(root, "src/paraglide"))).toBe(
+    "./src/paraglide"
+  );
+  for (const outside of ["", " ", ".", "../shared", join(tmpdir(), "other")])
+    expect(asDefaultOutdir(root, outside)).toBeUndefined();
 });
 
 test("a rerun after `sv add paraglide` keeps sv's setup and adds the strategy", async () => {

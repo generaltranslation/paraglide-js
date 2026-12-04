@@ -2,6 +2,9 @@ import JSON5 from "json5";
 import path from "node:path";
 import type { Logger } from "../../services/logger/index.js";
 import type { CliStep } from "../utils.js";
+import type { CompilerOptions } from "../../compiler/compiler-options.js";
+
+type Strategy = Readonly<NonNullable<CompilerOptions["strategy"]>>;
 
 export const addVitePlugin: CliStep<
   {
@@ -10,9 +13,12 @@ export const addVitePlugin: CliStep<
     outdir: string;
     logger?: Logger;
     configPath: string;
-    strategy?: readonly string[];
+    strategy?: Strategy;
   },
-  unknown
+  {
+    /** The strategy this step wrote into the plugin call, if any. */
+    appliedStrategy?: Strategy;
+  }
 > = async (ctx) => {
   try {
     const fileContent = await ctx.fs.readFile(ctx.configPath, {
@@ -31,6 +37,8 @@ export const addVitePlugin: CliStep<
       ctx.logger?.success(
         "Added the Paraglide JS vite plugin to the vite config."
       );
+      if (result.addedStrategy)
+        return { ...ctx, appliedStrategy: ctx.strategy };
     } else {
       const msg = [
         "Failed to add the Paraglide JS vite plugin in vite.config.js.",
@@ -56,6 +64,8 @@ type UpdateResult =
   | {
       ok: true;
       updated: string;
+      /** Whether `strategy` was written into the plugin call. */
+      addedStrategy: boolean;
       reason?: undefined;
     }
   | {
@@ -90,7 +100,7 @@ export function updateViteConfig(args: {
   projectPath: string;
   outdir: string;
   /** Written into a new plugin call, or an existing one without a strategy. */
-  strategy?: readonly string[];
+  strategy?: Strategy;
 }): UpdateResult {
   if (args.config.includes("@inlang/paraglide-js")) {
     const call = args.config.match(PLUGIN_CALL);
@@ -118,18 +128,18 @@ export function updateViteConfig(args: {
           reason:
             "Existing Vite plugin paths differ from the requested project/outdir",
         };
+      // e.g. after `npx sv add paraglide`, which sets no strategy.
+      const addedStrategy = !!args.strategy && options.strategy === undefined;
       const additions = [
         options.emitTsDeclarations === undefined && "emitTsDeclarations: true",
-        // e.g. after `npx sv add paraglide`, which sets no strategy.
-        args.strategy &&
-          options.strategy === undefined &&
-          `strategy: ${JSON.stringify(args.strategy)}`,
+        addedStrategy && `strategy: ${JSON.stringify(args.strategy)}`,
       ].filter(Boolean);
       if (additions.length === 0)
         return { ok: false, reason: "Already present" };
       const insertAt = call.index! + call[0].indexOf("{") + 1;
       return {
         ok: true,
+        addedStrategy,
         updated:
           args.config.slice(0, insertAt) +
           ` ${additions.join(", ")},` +
@@ -165,6 +175,7 @@ export function updateViteConfig(args: {
 
   return {
     ok: true,
+    addedStrategy: !!args.strategy,
     updated: updatedConfig,
   };
 }
