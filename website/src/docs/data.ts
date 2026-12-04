@@ -167,6 +167,11 @@ export function formatNavTitle(slug: string) {
     "i18n-routing": "i18n Routing",
     "react-i18next-alternatives": "Choosing a React i18n Library",
     "paraglide-vs-react-i18next": "Paraglide vs react-i18next",
+    "paraglide-vs-typesafe-i18n": "Paraglide vs typesafe-i18n",
+    "migrating-from-typesafe-i18n": "Migrating from typesafe-i18n",
+    "paraglide-vs-svelte-i18n": "Paraglide vs svelte-i18n",
+    "migrating-from-svelte-i18n": "Migrating from svelte-i18n",
+    "migrating-from-ngx-translate": "Migrating from ngx-translate",
   };
 
   if (directMap[normalized]) {
