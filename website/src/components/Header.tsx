@@ -10,34 +10,37 @@ export function Header() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link to="/" className="flex min-w-0 items-center gap-2 hover:opacity-80">
+        <Link to="/" className="flex shrink-0 items-center gap-2 hover:opacity-80">
           <img
             src="https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/paraglideNoBg.png"
             alt=""
             className="h-8 w-8 shrink-0"
           />
-          <span className="truncate text-base font-semibold text-slate-950">
+          <span className="whitespace-nowrap text-base font-semibold text-slate-950">
             Paraglide JS
           </span>
         </Link>
 
         <nav
           aria-label={m.header_primary_nav_aria()}
-          className="hidden items-center gap-4 text-sm font-medium text-slate-600 sm:flex"
+          className="hidden items-center gap-4 text-sm font-medium text-slate-600 md:flex"
         >
-          <Link to="/blog" className="text-slate-950 hover:text-slate-600">
+          <Link
+            to="/blog"
+            className="whitespace-nowrap text-slate-950 hover:text-slate-600"
+          >
             {m.header_blog()}
           </Link>
           <a
             href={NPM_URL}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-1.5 text-slate-950 hover:text-slate-600"
+            className="group inline-flex items-center gap-1.5 whitespace-nowrap text-slate-950 hover:text-slate-600"
             title={m.header_npm_weekly_downloads_title()}
           >
             <NpmIcon />
             NPM
-            <SocialProofMetric>
+            <SocialProofMetric className="hidden lg:inline-block">
               {m.header_npm_weekly_downloads_label()}
             </SocialProofMetric>
           </a>
@@ -45,12 +48,14 @@ export function Header() {
             href={GITHUB_REPOSITORY}
             target="_blank"
             rel="noreferrer"
-            className="group inline-flex items-center gap-1.5 text-slate-950 hover:text-slate-600"
+            className="group inline-flex items-center gap-1.5 whitespace-nowrap text-slate-950 hover:text-slate-600"
             title={m.header_github_stars_title()}
           >
             <GitHubIcon />
             GitHub
-            <SocialProofMetric>{m.header_github_stars_label()}</SocialProofMetric>
+            <SocialProofMetric className="hidden lg:inline-block">
+              {m.header_github_stars_label()}
+            </SocialProofMetric>
           </a>
           <LanguageSwitcher dropdownPosition="below" align="end" />
         </nav>
@@ -58,7 +63,7 @@ export function Header() {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 sm:hidden"
+          className="flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 md:hidden"
           aria-label={m.header_toggle_menu()}
           aria-controls="site-mobile-menu"
           aria-expanded={mobileMenuOpen}
@@ -70,7 +75,7 @@ export function Header() {
       {mobileMenuOpen ? (
         <div
           id="site-mobile-menu"
-          className="border-t border-slate-200 bg-white px-4 py-3 sm:hidden"
+          className="border-t border-slate-200 bg-white px-4 py-3 md:hidden"
         >
           <div className="flex flex-col gap-3 text-sm font-medium text-slate-700">
             <Link
@@ -114,9 +119,17 @@ export function Header() {
   );
 }
 
-function SocialProofMetric({ children }: { children: string }) {
+function SocialProofMetric({
+  children,
+  className = "",
+}: {
+  children: string;
+  className?: string;
+}) {
   return (
-    <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-medium leading-none text-slate-600 group-hover:bg-slate-200 group-hover:text-slate-700">
+    <span
+      className={`rounded-full bg-slate-100 px-1.5 py-0.5 text-xs font-medium leading-none text-slate-600 group-hover:bg-slate-200 group-hover:text-slate-700 ${className}`}
+    >
       {children}
     </span>
   );
