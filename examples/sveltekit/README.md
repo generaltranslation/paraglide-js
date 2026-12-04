@@ -119,17 +119,27 @@ export const reroute: Reroute = (request) => {
 
 ## Usage
 
+Each key in `messages/en.json` is a function. The starter message depends on how you set up:
+
 ```js
+// With the Svelte CLI (sv add paraglide)
 import { m } from '#lib/paraglide/messages.js';
+
+m.hello_world({ name: 'World' }); // "Hello, World from en!"
+```
+
+```js
+// With init
+import { m } from '#lib/paraglide/messages.js';
+
+m.example_message({ username: 'World' }); // "Hello world World"
+```
+
+Get and set the locale:
+
+```js
 import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 
-// Use messages. Each key in messages/en.json is a function, e.g. the
-// starter message `sv add paraglide` creates:
-m.hello_world({ name: 'World' }); // "Hello, World from en!"
-// With `init` alone, the starter message is example_message instead:
-// m.example_message({ username: 'World' }); // "Hello world World"
-
-// Get and set locale
 getLocale(); // "en"
 setLocale('de'); // switches to German
 ```
