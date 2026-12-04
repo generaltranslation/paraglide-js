@@ -23,7 +23,7 @@
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
         {
           "key": "Link",
-          "value": "<https://paraglidejs.com/:page>; rel=\"canonical\""
+          "value": "<https://paraglidejs.com/en/:page>; rel=\"canonical\""
         }
       ]
     },
@@ -32,7 +32,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://paraglidejs.com>; rel=\"canonical\""
+          "value": "<https://paraglidejs.com/en>; rel=\"canonical\""
         }
       ]
     }

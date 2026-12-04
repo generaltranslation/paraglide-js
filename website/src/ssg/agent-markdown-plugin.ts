@@ -12,6 +12,8 @@ import {
   type MarkdownPageSource,
 } from "../docs/agent-markdown";
 
+import { DEFAULT_LOCALE, withLocalePrefix } from "../i18n/config";
+
 type AgentMarkdownOptions = {
   repoRoot: string;
   siteUrl: string;
@@ -54,6 +56,10 @@ function sourceUrlForPage(page: { route: string }, siteUrl: string) {
   return `${siteUrl.replace(/\/+$/, "")}${page.route === "/" ? "" : page.route}`;
 }
 
+function canonicalUrlForPage(page: { route: string }, siteUrl: string) {
+  return `${siteUrl.replace(/\/+$/, "")}${withLocalePrefix(page.route, DEFAULT_LOCALE)}`;
+}
+
 function markdownWithSource(page: AgentMarkdownPage, siteUrl: string) {
   return `Source: ${sourceUrlForPage(page, siteUrl)}\n\n${page.markdown}\n`;
 }
@@ -68,7 +74,7 @@ export async function buildAgentMarkdownFiles(options: AgentMarkdownOptions) {
     const path = markdownPathForRoute(page.route);
     files.set(path.slice(1), markdownWithSource(page, options.siteUrl));
     headers.push(
-      `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${sourceUrlForPage(page, options.siteUrl)}>; rel="canonical"`
+      `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrlForPage(page, options.siteUrl)}>; rel="canonical"`
     );
   }
   files.set("_headers", `${headers.join("\n\n")}\n`);
@@ -106,7 +112,7 @@ export function agentMarkdownPlugin(
           if (!isLlmsFull) {
             response.setHeader(
               "Link",
-              `<${sourceUrlForPage(page!, options.siteUrl)}>; rel="canonical"`
+              `<${canonicalUrlForPage(page!, options.siteUrl)}>; rel="canonical"`
             );
           }
           response.end(
