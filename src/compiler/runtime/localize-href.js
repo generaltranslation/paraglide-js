@@ -48,13 +48,14 @@ import { serverAsyncLocalStorage } from "./variables.js";
  * @returns {string} The localized href, relative if input was relative
  */
 export function localizeHref(href, options) {
-  const currentLocale = getLocale();
-  const locale = options?.locale ?? currentLocale;
   if (isPageRelativeHref(href)) {
+    // The locale is only needed when there is a page to resolve against.
     return transformPageRelativeHref(href, (url) =>
-      localizeUrl(url, { locale })
+      localizeUrl(url, { locale: options?.locale ?? getLocale() })
     );
   }
+  const currentLocale = getLocale();
+  const locale = options?.locale ?? currentLocale;
   const url = new URL(href, getUrlOrigin());
 
   const localized = localizeUrl(url, { locale });
@@ -157,8 +158,8 @@ export function deLocalizeHref(href) {
 }
 
 /**
- * Resolves an href that is relative to the current page against that page,
- * not the origin, which would turn `#section` or `?page=2` into a link to the
+ * Resolves an href that is relative to the current page against that page
+ * (its base URL), not the origin, which would turn `#section` or `?page=2` into a link to the
  * home page. The href is kept as it is when the page is already where it
  * points, and when there is no current page, as on the server.
  *
@@ -167,15 +168,24 @@ export function deLocalizeHref(href) {
  * @returns {string}
  */
 function transformPageRelativeHref(href, transform) {
-  const pageHref =
+  // Like the browser, resolve against the document's base URL, which a
+  // `<base href>` can move away from the page's address.
+  const baseHref =
     !serverAsyncLocalStorage && typeof window !== "undefined"
-      ? window.location?.href
+      ? (typeof document !== "undefined" && document.baseURI) ||
+        window.location?.href
       : undefined;
-  if (!pageHref) return href;
-  const url = new URL(href, pageHref);
+  if (!baseHref) return href;
+  const url = new URL(href, baseHref);
   const transformed = transform(url);
   if (transformed.href === url.href) return href;
-  if (transformed.origin !== url.origin) return transformed.href;
+  // A path starting with `//` would be read as a link to another host.
+  if (
+    transformed.origin !== url.origin ||
+    transformed.pathname.startsWith("//")
+  ) {
+    return transformed.href;
+  }
   return transformed.pathname + transformed.search + transformed.hash;
 }
 

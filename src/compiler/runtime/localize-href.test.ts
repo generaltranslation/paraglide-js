@@ -668,6 +668,60 @@ test("resolves hrefs relative to the current page against that page", async () =
   vi.unstubAllGlobals();
 });
 
+test("resolves hrefs relative to the current page against the document base URL", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["url", "globalVariable", "baseLocale"],
+  });
+  runtime.overwriteGetLocale(() => "de");
+  runtime.overwriteGetUrlOrigin(() => "https://example.com");
+  vi.stubGlobal("window", {
+    location: new URL("https://example.com/de/post"),
+  });
+  vi.stubGlobal("document", { baseURI: "https://example.com/de/docs/" });
+
+  expect(runtime.localizeHref("#comments")).toBe("#comments");
+  expect(runtime.deLocalizeHref("#comments")).toBe("/docs/#comments");
+  expect(runtime.localizeHref("#comments", { locale: "en" })).toBe(
+    "/docs/#comments"
+  );
+
+  vi.unstubAllGlobals();
+});
+
+test("returns an absolute URL when the resolved path starts with two slashes", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["url", "globalVariable", "baseLocale"],
+  });
+  runtime.overwriteGetLocale(() => "de");
+  runtime.overwriteGetUrlOrigin(() => "https://example.com");
+  vi.stubGlobal("window", {
+    location: new URL("https://example.com/de//other.example/path"),
+  });
+
+  for (const href of [
+    runtime.deLocalizeHref("#comments"),
+    runtime.localizeHref("#comments", { locale: "en" }),
+  ]) {
+    expect(new URL(href, "https://example.com/de/post").origin).toBe(
+      "https://example.com"
+    );
+  }
+
+  vi.unstubAllGlobals();
+});
+
 test("keeps hrefs relative to the current page without a current page", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -688,6 +742,13 @@ test("keeps hrefs relative to the current page without a current page", async ()
     expect(runtime.localizeHref(href, { locale: "en" })).toBe(href);
     expect(runtime.deLocalizeHref(href)).toBe(href);
   }
+
+  // No locale is needed to keep them.
+  runtime.overwriteGetLocale(() => {
+    throw new Error("no locale");
+  });
+  expect(runtime.localizeHref("#comments")).toBe("#comments");
+  expect(runtime.localizeHref("#comments", { locale: "en" })).toBe("#comments");
 
   vi.unstubAllGlobals();
 });
