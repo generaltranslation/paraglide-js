@@ -1,10 +1,10 @@
 ---
-title: Solid + Vite i18n with Paraglide JS
+title: SolidJS + Vite i18n with Paraglide JS
 description: Add type-safe translations to SolidJS and Vite with Paraglide JS. Set up JSON messages, a language switcher, rich text with links, and production builds.
-og:title: Paraglide JS for Solid + Vite
+og:title: "Paraglide JS: SolidJS + Vite i18n"
 ---
 
-# Solid + Vite i18n with Paraglide JS
+# SolidJS + Vite i18n with Paraglide JS
 
 Paraglide JS is a compiler-first internationalization library for SolidJS. It compiles translation files into typed JavaScript functions that you call directly in your components: `m.greeting({ name })`. There is no provider, context, or translation primitive to set up, so plain-text messages add no Solid-specific runtime, and Vite tree-shakes messages you never use. For rich text, the small `@inlang/paraglide-js-solid` package renders links and emphasis as Solid elements.
 
@@ -206,7 +206,7 @@ On Solid 1.8 or later, everything above is the same except two imports:
 - `vite.config.ts`: `import solid from "vite-plugin-solid";`
 - `src/index.tsx`: `import { render } from "solid-js/web";`
 
-The [runnable example](https://github.com/opral/paraglide-js/tree/main/examples/solid) uses Solid 1.9.
+The [runnable example](https://github.com/opral/paraglide-js/tree/main/examples/solid) uses Solid 2.
 
 ## Server rendering
 

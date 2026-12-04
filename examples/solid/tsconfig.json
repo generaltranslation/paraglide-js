@@ -11,11 +11,17 @@
     "skipLibCheck": true,
     "allowJs": true,
     "jsx": "preserve",
-    "jsxImportSource": "solid-js",
+    "jsxImportSource": "@solidjs/web",
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+    "types": ["vite/client"],
+    // Monorepo only: make the workspace @inlang/paraglide-js-solid use this
+    // example's Solid 2 types. Apps that install the package from npm do not need this.
+    "paths": {
+      "solid-js": ["./node_modules/solid-js"]
+    }
   },
   "include": ["src"],
   "exclude": ["src/paraglide", "src/paraglide/**"]

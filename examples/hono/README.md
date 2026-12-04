@@ -1,7 +1,7 @@
 ---
 title: Hono, Cloudflare Workers & Node.js i18n with Paraglide JS
 description: Localize API error messages, emails, and responses in Hono, Cloudflare Workers, and Node.js with Paraglide JS. Per-request locale detection, typed messages, no runtime dictionary.
-og:title: Paraglide JS for Hono, Cloudflare Workers and Node.js
+og:title: "Paraglide JS: Hono i18n for Node.js and Cloudflare Workers"
 ---
 
 # Hono, Cloudflare Workers & Node.js i18n with Paraglide JS
