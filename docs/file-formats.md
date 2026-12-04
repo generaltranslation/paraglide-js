@@ -93,7 +93,7 @@ The [ICU MessageFormat plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-m
 {
   "baseLocale": "en",
   "locales": ["en", "de"],
-  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-icu1@1/dist/index.js"],
+  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-icu1@1.3.11/dist/index.js"],
   "plugin.inlang.icu-messageformat-1": {
     "pathPattern": "./messages/{locale}.json"
   }

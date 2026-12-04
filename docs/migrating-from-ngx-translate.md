@@ -53,7 +53,7 @@ Install Paraglide and create `project.inlang/settings.json`. Point the [i18next 
 {
   "baseLocale": "en",
   "locales": ["en", "de", "fr"],
-  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@6/dist/index.js"],
+  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-i18next@6.5.6/dist/index.js"],
   "plugin.inlang.i18next": {
     "pathPattern": "./public/i18n/{locale}.json",
     "contextValues": []

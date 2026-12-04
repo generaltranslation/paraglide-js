@@ -97,14 +97,14 @@ typesafe-i18n's adapters update `LL` reactively when you call `setLocale()`, wit
 | --- | --- | --- |
 | Text | `"Welcome"` | `"Welcome"` |
 | Named argument | `"Hello {name}"` / `"Hello {name:string}"` | `"Hello {name}"` |
-| Index argument | `"{0} apples"` → `LLL(APPLES, 12)` | Name it: `"{count} apples"` |
+| Index argument | `"{0} apples"` → `LL.APPLES(12)` | Name it: `"{count} apples"` |
 | Plural | `"{count} {{apple\|apples}}"` | [Plural variant](/variants#pluralization) with `one` / `other` |
 | Zero form | `"{{no items\|an item\|?? items}}"` | [Exact-number variant](/variants) `=0` |
 | Switch-case | `"{gender\|{male: his, female: her, *: their}}"` | [Variant](/variants#matching) matching `gender` |
 | Formatter | `"Today is {date\|weekday}"` | `"local weekday = date: datetime weekday=long"` ([formatting](/formatting)) |
 | Nested keys | `{ auth: { login: "…" } }` → `LL.auth.login()` | Same nesting in JSON → `m["auth.login"]()` |
 
-The [migration guide](/migrating-from-typesafe-i18n#map-the-message-syntax) has full JSON for each row.
+The [migration guide](/migrating-from-typesafe-i18n#3-map-the-message-syntax) has full JSON for each row.
 
 ## When typesafe-i18n is still a fine choice
 

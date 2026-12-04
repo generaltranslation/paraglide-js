@@ -44,7 +44,7 @@ svelte-i18n messages are [ICU MessageFormat](https://formatjs.io/docs/core-conce
 {
   "baseLocale": "en",
   "locales": ["en", "de"],
-  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-icu1@1/dist/index.js"],
+  "modules": ["https://cdn.jsdelivr.net/npm/@inlang/plugin-icu1@1.3.11/dist/index.js"],
   "plugin.inlang.icu-messageformat-1": {
     "pathPattern": "./src/lib/i18n/locales/{locale}.json"
   }

@@ -285,7 +285,7 @@ Arrays (`LL[0]()`) have no direct equivalent. Give each entry a key, or store a 
 Most `LL` calls can be rewritten with one Perl command. It turns `$LL.HI(` into `m.HI(` and `LL.auth.login(` into `m['auth.login'](`, skips `src/i18n`, and leaves everything else alone. Commit first and review the diff:
 
 ```bash
-find src \( -name '*.svelte' -o -name '*.ts' -o -name '*.tsx' -o -name '*.vue' \) -not -path 'src/i18n/*' -print0 | xargs -0 perl -pi -e 's{(?<![\w.])\$?LL((?:\.\w+)+)\(}{my $k = substr($1, 1); $k =~ /\./ ? "m[\x27$k\x27](" : "m.$k("}ge'
+find src \( -name '*.svelte' -o -name '*.ts' -o -name '*.tsx' -o -name '*.vue' \) -not -path 'src/i18n/*' -print0 | xargs -0 perl -pi -e 's{(?<![\w.$])\$?LL((?:\.\w+)+)\(}{my $k = substr($1, 1); $k =~ /\./ ? "m[\x27$k\x27](" : "m.$k("}ge'
 ```
 
 Then add the `m` import to each changed file, and handle what the command doesn't match: `get(LL)`, array access like `LL[0]`, and `LL` passed around as a value. If you renamed index arguments in step 3, update those calls too; `tsc` or `svelte-check` reports every call whose parameters no longer match.
