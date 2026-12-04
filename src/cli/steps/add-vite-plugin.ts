@@ -10,6 +10,7 @@ export const addVitePlugin: CliStep<
     outdir: string;
     logger?: Logger;
     configPath: string;
+    strategy?: readonly string[];
   },
   unknown
 > = async (ctx) => {
@@ -22,6 +23,7 @@ export const addVitePlugin: CliStep<
       config: fileContent,
       projectPath: ctx.projectPath,
       outdir: ctx.outdir,
+      strategy: ctx.strategy,
     });
     if (result.reason === "Already present") return ctx;
     if (result.ok) {
@@ -69,6 +71,8 @@ export function updateViteConfig(args: {
   config: string;
   projectPath: string;
   outdir: string;
+  /** Written into a new plugin call, or an existing one without a strategy. */
+  strategy?: readonly string[];
 }): UpdateResult {
   if (args.config.includes("@inlang/paraglide-js")) {
     const call = args.config.match(
@@ -98,17 +102,23 @@ export function updateViteConfig(args: {
           reason:
             "Existing Vite plugin paths differ from the requested project/outdir",
         };
-      if (options.emitTsDeclarations === undefined) {
-        const insertAt = call.index! + call[0].indexOf("{") + 1;
-        return {
-          ok: true,
-          updated:
-            args.config.slice(0, insertAt) +
-            " emitTsDeclarations: true," +
-            args.config.slice(insertAt),
-        };
-      }
-      return { ok: false, reason: "Already present" };
+      const additions = [
+        options.emitTsDeclarations === undefined && "emitTsDeclarations: true",
+        // e.g. after `npx sv add paraglide`, which sets no strategy.
+        args.strategy &&
+          options.strategy === undefined &&
+          `strategy: ${JSON.stringify(args.strategy)}`,
+      ].filter(Boolean);
+      if (additions.length === 0)
+        return { ok: false, reason: "Already present" };
+      const insertAt = call.index! + call[0].indexOf("{") + 1;
+      return {
+        ok: true,
+        updated:
+          args.config.slice(0, insertAt) +
+          ` ${additions.join(", ")},` +
+          args.config.slice(insertAt),
+      };
     } catch {
       return {
         ok: false,
@@ -134,7 +144,7 @@ export function updateViteConfig(args: {
   const updatedConfig =
     "import { paraglideVitePlugin } from '@inlang/paraglide-js'\n" +
     before +
-    `paraglideVitePlugin({ project: ${JSON.stringify(args.projectPath)}, outdir: ${JSON.stringify(args.outdir)}, emitTsDeclarations: true }),` +
+    `paraglideVitePlugin({ project: ${JSON.stringify(args.projectPath)}, outdir: ${JSON.stringify(args.outdir)}, emitTsDeclarations: true${args.strategy ? `, strategy: ${JSON.stringify(args.strategy)}` : ""} }),` +
     after;
 
   return {

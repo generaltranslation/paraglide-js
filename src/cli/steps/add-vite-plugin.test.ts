@@ -114,3 +114,43 @@ test("init enables declarations in an existing plugin when the option is absent"
     "paraglideVitePlugin({ emitTsDeclarations: true,project:"
   );
 });
+
+test("a new plugin call gets the strategy init passes", () => {
+  const result = updateViteConfig({
+    config: "export default defineConfig({\n  plugins: []\n})\n",
+    projectPath: "./project.inlang",
+    outdir: "./src/lib/paraglide",
+    strategy: ["url", "cookie", "baseLocale"],
+  });
+  expect(result.updated).toContain(
+    'paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/lib/paraglide", emitTsDeclarations: true, strategy: ["url","cookie","baseLocale"] }),'
+  );
+});
+
+test("completes the plugin `sv add paraglide` writes with a strategy", () => {
+  const config =
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js';\nexport default defineConfig({\n  plugins: [paraglideVitePlugin({ project: './project.inlang', outdir: './src/lib/paraglide' })]\n});\n";
+  const result = updateViteConfig({
+    config,
+    projectPath: "./project.inlang",
+    outdir: "./src/lib/paraglide",
+    strategy: ["url", "cookie", "baseLocale"],
+  });
+  expect(result.updated).toBe(
+    config.replace(
+      "paraglideVitePlugin({",
+      'paraglideVitePlugin({ emitTsDeclarations: true, strategy: ["url","cookie","baseLocale"],'
+    )
+  );
+});
+
+test("an existing strategy is kept", () => {
+  const result = updateViteConfig({
+    config:
+      "import { paraglideVitePlugin } from '@inlang/paraglide-js';\nexport default { plugins: [paraglideVitePlugin({ project: './project.inlang', outdir: './src/paraglide', emitTsDeclarations: true, strategy: ['cookie'] })] };\n",
+    projectPath: "./project.inlang",
+    outdir: "./src/paraglide",
+    strategy: ["url", "cookie", "baseLocale"],
+  });
+  expect(result).toEqual({ ok: false, reason: "Already present" });
+});

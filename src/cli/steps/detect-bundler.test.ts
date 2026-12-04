@@ -34,3 +34,30 @@ describe("vite", async () => {
     expect(result.configPath).toBe("./vite.config.ts");
   });
 });
+
+describe("SvelteKit", async () => {
+  test("detects SvelteKit 3, which has no svelte.config", async () => {
+    const fs = memfs({
+      "/vite.config.ts":
+        "import { sveltekit } from '@sveltejs/kit/vite'\nexport default { plugins: [sveltekit()] }",
+    }).fs as unknown as typeof import("node:fs");
+
+    const result = await detectBundler({ fs: fs.promises, root: "/" });
+
+    expect(result.bundler).toBe("vite");
+    expect(result.bundler === "vite" && result.framework).toBe("sveltekit");
+  });
+
+  test("plain Svelte + Vite is not SvelteKit", async () => {
+    const fs = memfs({
+      "/vite.config.ts":
+        "import { svelte } from '@sveltejs/vite-plugin-svelte'\nexport default { plugins: [svelte()] }",
+      "/svelte.config.js": "export default {}",
+    }).fs as unknown as typeof import("node:fs");
+
+    const result = await detectBundler({ fs: fs.promises, root: "/" });
+
+    expect(result.bundler).toBe("vite");
+    expect(result.bundler === "vite" && result.framework).toBeUndefined();
+  });
+});
