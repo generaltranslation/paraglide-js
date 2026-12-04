@@ -64,13 +64,19 @@ The ICU plugin reads top-level string values and skips nested objects, so a nest
 }
 ```
 
-Flatten the files once with dotted keys. [svelte-i18n reads dotted keys](https://github.com/kaisermann/svelte-i18n/blob/main/docs/Dictionary.md) the same way it reads nested ones, so `$_("field.name")` keeps working. Save this as `scripts/flatten-messages.mjs`:
+Flatten the files once with dotted keys. [svelte-i18n reads dotted keys](https://github.com/kaisermann/svelte-i18n/blob/main/docs/Dictionary.md) the same way it reads nested ones, so `$_("field.name")` keeps working.
+
+**Check `$json` calls first.** Flattening removes parent objects: after it, `$json("field")` returns `undefined`. `$_` calls and `$json` calls that read a string or an array by its full key, like `$json("list.items")`, keep working. Find them with `grep -rnF '$json(' src`. If some read objects, either move those components off `$json` first, or flatten into separate files for Paraglide and keep svelte-i18n on the originals (see below).
+
+Save this as `scripts/flatten-messages.mjs`:
 
 ```js
-import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const dir = process.argv[2];
+// node scripts/flatten-messages.mjs <dir> [outDir]  (outDir defaults to dir: in place)
+const [dir, outDir = dir] = process.argv.slice(2);
+mkdirSync(outDir, { recursive: true });
 const flatten = (object, prefix = "") =>
   Object.entries(object).flatMap(([key, value]) =>
     value && typeof value === "object" && !Array.isArray(value)
@@ -79,9 +85,8 @@ const flatten = (object, prefix = "") =>
   );
 
 for (const file of readdirSync(dir).filter((name) => name.endsWith(".json"))) {
-  const path = join(dir, file);
-  const messages = Object.fromEntries(flatten(JSON.parse(readFileSync(path, "utf8"))));
-  writeFileSync(path, JSON.stringify(messages, null, 2) + "\n");
+  const messages = Object.fromEntries(flatten(JSON.parse(readFileSync(join(dir, file), "utf8"))));
+  writeFileSync(join(outDir, file), JSON.stringify(messages, null, 2) + "\n");
 }
 ```
 
@@ -99,6 +104,14 @@ node scripts/flatten-messages.mjs src/lib/i18n/locales
 
 Arrays (read with `$json`) are left as they are and aren't compiled; see [objects and arrays](/objects-and-arrays).
 
+If components still read objects with `$json`, write flat copies to another folder instead, and point `pathPattern` at them (`./src/lib/i18n/flat/{locale}.json`):
+
+```bash
+node scripts/flatten-messages.mjs src/lib/i18n/locales src/lib/i18n/flat
+```
+
+The copies are generated: keep editing the originals, re-run the script before compiling, and don't run `machine translate` until you flatten in place, because it writes to the files Paraglide reads.
+
 ### What carries over
 
 The ICU plugin compiles svelte-i18n's message syntax to the same output:
@@ -113,7 +126,7 @@ The ICU plugin compiles svelte-i18n's message syntax to the same output:
 
 Two things need attention:
 
-- **Custom named formats** defined with `init({ formats })`, such as `{price, number, EUR}`, aren't known to Paraglide, and number skeletons like `::currency/EUR` are ignored. Format the value in code before passing it in (for example with `Intl.NumberFormat(getLocale(), { style: "currency", currency: "EUR" })`), or use a standard style like `{share, number, percent}`.
+- **Custom named formats and skeletons.** Formats defined with `init({ formats })`, such as `{price, number, EUR}`, aren't known to Paraglide. Skeletons are ignored too: `::currency/EUR` formats as a plain number, and date and time skeletons like `::yyyyMMdd` and `::HHmm` fall back to the `medium` style. Format these values in code with `Intl.NumberFormat` or `Intl.DateTimeFormat` and pass the result in (for example `new Intl.NumberFormat(getLocale(), { style: "currency", currency: "EUR" }).format(price)`), or use a standard style such as `{share, number, percent}`, `{d, date, short}` or `{t, time, short}`.
 - **HTML in messages** still works with `{@html m.key()}`. The ICU plugin treats tags as plain text; for type-checked links and emphasis, use Paraglide's [markup](/markup), which needs the inlang message format.
 
 ## 3. Replace call sites
@@ -131,7 +144,9 @@ Two things need attention:
 | `locale.set("de")` | `setLocale("de")` (navigates or reloads) |
 | `$locales` | `locales` from `$lib/paraglide/runtime.js` |
 | `$isLoading`, `waitLocale()` | Remove |
-| `$number(n)`, `$date(d)`, `$time(d)` | `new Intl.NumberFormat(getLocale()).format(n)`, or format inside the message |
+| `$number(n)` | `new Intl.NumberFormat(getLocale()).format(n)`, or format inside the message |
+| `$date(d)` | `new Intl.DateTimeFormat(getLocale(), { dateStyle: "short" }).format(d)` |
+| `$time(d)` | `new Intl.DateTimeFormat(getLocale(), { timeStyle: "short" }).format(d)` |
 | `$json("list.items")` | See [objects and arrays](/objects-and-arrays) |
 | `addMessages(locale, dict)` at runtime | No equivalent; messages are compiled |
 
@@ -155,7 +170,34 @@ Because both libraries read the same flattened files, you can move one component
 
 - Keep svelte-i18n's `register()` and `init()` until the last `$_` call is gone.
 - Add new messages to the same JSON files; both libraries see them.
-- Keep the two locales in sync. With Paraglide's cookie or URL strategy, initialize svelte-i18n with `initialLocale: getLocale()` so both render the same language.
+- Keep the two locales in sync by setting svelte-i18n's `locale` store from Paraglide's locale where each request or page load starts, not in the module-level `init()`, which runs once:
+
+  ```ts
+  // src/routes/+layout.ts (browser)
+  import { browser } from "$app/environment";
+  import { locale as svelteI18nLocale, waitLocale } from "svelte-i18n";
+  import { getLocale } from "$lib/paraglide/runtime.js";
+
+  export const load = async () => {
+    if (browser) svelteI18nLocale.set(getLocale());
+    await waitLocale();
+  };
+  ```
+
+  ```ts
+  // src/hooks.server.ts (server)
+  import type { Handle } from "@sveltejs/kit";
+  import { locale as svelteI18nLocale } from "svelte-i18n";
+  import { paraglideMiddleware } from "$lib/paraglide/server.js";
+
+  export const handle: Handle = ({ event, resolve }) =>
+    paraglideMiddleware(event.request, ({ request, locale }) => {
+      svelteI18nLocale.set(locale);
+      return resolve({ ...event, request });
+    });
+  ```
+
+  On the server, svelte-i18n's `locale` store is still one value shared by every request, so concurrent requests in different languages can render the remaining `$_` calls in the wrong language, as before the migration. Calls you have moved to `m.*` are request-scoped. The limitation ends with the last `$_` call.
 
 See [incremental migration](/incremental-migration) for the general pattern.
 

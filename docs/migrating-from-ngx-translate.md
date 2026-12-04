@@ -120,7 +120,7 @@ Messages are plain functions that return strings, so they work with `OnPush` and
 | --- | --- |
 | `{{ 'HOME.TITLE' \| translate }}` | `{{ m['HOME.TITLE']() }}` |
 | `{{ 'HOME.HELLO' \| translate: { name } }}` | `{{ m['HOME.HELLO']({ name }) }}` |
-| `<div [translate]="'HOME.TITLE'" [translateParams]="{ name }"></div>` | `<div>{{ m['HOME.TITLE']({ name }) }}</div>` |
+| `<div [translate]="'HOME.HELLO'" [translateParams]="{ name }"></div>` | `<div>{{ m['HOME.HELLO']({ name }) }}</div>` |
 | `[title]="'HOME.TITLE' \| translate"` | `[title]="m['HOME.TITLE']()"` |
 | `translate.instant('HOME.TITLE', params)` | `m['HOME.TITLE'](params)` |
 | `translate.get(key)`, `translate.stream(key)` | `m[...]()` (synchronous; wrap in `of()` if an API needs an Observable) |
