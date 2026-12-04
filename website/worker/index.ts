@@ -1,44 +1,141 @@
-// Proxies /ingest/* to PostHog so ad blockers don't drop analytics; everything else is static assets.
+// Proxies /ingest/* to PostHog, handles always-prefixed locale routing, serves
+// static prerendered assets, and logs search/AI bot requests to PostHog.
+import {
+  DEFAULT_LOCALE,
+  extractLocaleFromPathname,
+  isNonLocalizedPath,
+  isSupportedLocale,
+  pickLocaleFromAcceptLanguage,
+  resolveLocaleVariantRedirect,
+  withLocalePrefix,
+  type SupportedLocale,
+} from "../src/i18n/config";
 
 type Env = {
   ASSETS: { fetch(request: Request): Promise<Response> };
   POSTHOG_KEY: string;
 };
 
+function getCookieLocale(request: Request): SupportedLocale | null {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const [rawName, ...rest] = part.trim().split("=");
+    if (rawName === "PARAGLIDE_LOCALE") {
+      try {
+        const value = decodeURIComponent(rest.join("="));
+        if (isSupportedLocale(value)) return value;
+      } catch {
+        continue;
+      }
+    }
+  }
+  return null;
+}
+
 export default {
   async fetch(
     request: Request,
     env: Env,
-    ctx: { waitUntil(promise: Promise<unknown>): void }
+    ctx: { waitUntil(promise: Promise<unknown>): void },
   ): Promise<Response> {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/ingest/")) {
-      const response = await env.ASSETS.fetch(request);
-      ctx.waitUntil(logBotRequest(request, url, response.status, env));
-      return response;
+    if (url.pathname.startsWith("/ingest/")) {
+      return proxyPosthog(request, url);
     }
 
-    const host = url.pathname.startsWith("/ingest/static/")
-      ? "us-assets.i.posthog.com"
-      : "us.i.posthog.com";
-    const headers = new Headers(request.headers);
-    headers.delete("cookie");
-    // Preserve the visitor IP for PostHog's cookieless hash.
-    headers.set(
-      "x-forwarded-for",
-      request.headers.get("cf-connecting-ip") ?? ""
+    const response = await route(request, url, env);
+    ctx.waitUntil(
+      logBotRequest(request, url, response.status, env).catch((error) =>
+        console.error("Failed to log bot request", error),
+      ),
     );
-
-    return fetch(
-      `https://${host}${url.pathname.replace(/^\/ingest/, "")}${url.search}`,
-      {
-        method: request.method,
-        headers,
-        body: request.body,
-      }
-    );
+    return response;
   },
 };
+
+async function route(
+  request: Request,
+  url: URL,
+  env: Env,
+): Promise<Response> {
+  // Agent markdown (`/*.md`), `llms*.txt`, `robots.txt`, `sitemap.xml`, and
+  // static assets stay unprefixed.
+  if (isNonLocalizedPath(url.pathname)) {
+    return env.ASSETS.fetch(request);
+  }
+
+  // Regional / cased locale prefixes (e.g. /zh-CN/basics -> /zh/basics).
+  const variantRedirect = resolveLocaleVariantRedirect(url.pathname);
+  if (variantRedirect) {
+    const target = new URL(url.toString());
+    target.pathname = variantRedirect.target;
+    return Response.redirect(target.toString(), variantRedirect.status);
+  }
+
+  // Always-prefixed URLs: redirect unprefixed page requests to /:locale/...
+  const { locale: pathLocale } = extractLocaleFromPathname(url.pathname);
+  if (!pathLocale && (request.method === "GET" || request.method === "HEAD")) {
+    const preferredLocale =
+      getCookieLocale(request) ??
+      pickLocaleFromAcceptLanguage(request.headers.get("accept-language")) ??
+      DEFAULT_LOCALE;
+    const target = new URL(url.toString());
+    target.pathname = withLocalePrefix(url.pathname, preferredLocale);
+    return new Response(null, {
+      status: 307,
+      headers: {
+        location: target.toString(),
+        "cache-control": "private, no-store",
+        vary: "Accept-Language, Cookie",
+      },
+    });
+  }
+
+  const assetResponse = await env.ASSETS.fetch(request);
+  if (
+    assetResponse.status === 404 &&
+    pathLocale &&
+    (request.method === "GET" || request.method === "HEAD")
+  ) {
+    const notFoundUrl = new URL(url.toString());
+    notFoundUrl.pathname = `/${pathLocale}/not-found`;
+    const notFoundAsset = await env.ASSETS.fetch(
+      new Request(notFoundUrl.toString(), { method: request.method }),
+    );
+    if (notFoundAsset.status === 200) {
+      const headers = new Headers(notFoundAsset.headers);
+      return new Response(request.method === "HEAD" ? null : notFoundAsset.body, {
+        status: 404,
+        headers,
+      });
+    }
+  }
+
+  return assetResponse;
+}
+
+function proxyPosthog(request: Request, url: URL) {
+  const host = url.pathname.startsWith("/ingest/static/")
+    ? "us-assets.i.posthog.com"
+    : "us.i.posthog.com";
+  const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  // Preserve the visitor IP for PostHog's cookieless hash.
+  headers.set(
+    "x-forwarded-for",
+    request.headers.get("cf-connecting-ip") ?? "",
+  );
+
+  return fetch(
+    `https://${host}${url.pathname.replace(/^\/ingest/, "")}${url.search}`,
+    {
+      method: request.method,
+      headers,
+      body: request.body,
+    },
+  );
+}
 
 // The bot filter of PostHog's "AI bot access" dashboards.
 const BOT =
@@ -51,7 +148,7 @@ async function logBotRequest(
   request: Request,
   url: URL,
   status: number,
-  env: Env
+  env: Env,
 ) {
   const userAgent = request.headers.get("user-agent") ?? "";
   const file = url.pathname.split("/").pop()!;
@@ -63,7 +160,7 @@ async function logBotRequest(
   ) {
     return;
   }
-  await fetch("https://us.i.posthog.com/i/v0/e/", {
+  const response = await fetch("https://us.i.posthog.com/i/v0/e/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -84,4 +181,7 @@ async function logBotRequest(
       },
     }),
   });
+  if (!response.ok) {
+    throw new Error(`PostHog responded with ${response.status}`);
+  }
 }

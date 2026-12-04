@@ -221,13 +221,19 @@ describe("Paraglide docs data helpers", () => {
   it("formats important route titles", () => {
     expect(formatNavTitle("sveltekit")).toBe("SvelteKit");
     expect(formatNavTitle("i18n-routing")).toBe("i18n Routing");
-    expect(formatNavTitle("server-side-rendering")).toBe("Server Side Rendering");
+    expect(formatNavTitle("server-side-rendering")).toBe(
+      "Server-Side Rendering",
+    );
   });
 
-  it("builds canonical URLs on the new domain", () => {
-    expect(canonicalUrlForPath("/")).toBe("https://paraglidejs.com");
+  it("builds localized canonical URLs on the new domain", () => {
+    expect(canonicalUrlForPath("/")).toBe("https://paraglidejs.com/en");
+    expect(canonicalUrlForPath("/", "zh")).toBe("https://paraglidejs.com/zh");
     expect(canonicalUrlForPath("/react-router")).toBe(
-      "https://paraglidejs.com/react-router"
+      "https://paraglidejs.com/en/react-router",
+    );
+    expect(canonicalUrlForPath("/react-router", "zh")).toBe(
+      "https://paraglidejs.com/zh/react-router",
     );
   });
 });

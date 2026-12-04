@@ -3,18 +3,22 @@ import { notFound } from "@tanstack/react-router";
 import authorsJson from "../../../blog/authors.json";
 import tocJson from "../../../blog/table_of_contents.json";
 import { SITE_NAME, SITE_URL } from "../site";
-import {
-  extractMarkdownDescription,
-  extractMarkdownH1,
-} from "../docs/seo";
+import { extractMarkdownDescription, extractMarkdownH1 } from "../docs/seo";
 import { rewriteOldMarketplaceUrl } from "../docs/data";
+import {
+  DEFAULT_LOCALE,
+  OG_LOCALE_MAP,
+  buildLocalizedLinks,
+  isSupportedLocale,
+  withLocalePrefix,
+  type SupportedLocale,
+} from "../i18n/config";
+import {
+  getLocalizedBlogMarkdown,
+  localizeInternalHtmlLinks,
+} from "../i18n/contentLoader";
+import { m } from "../paraglide/messages";
 
-const blogMarkdownFiles = import.meta.glob<string>("../../../blog/**/*.md", {
-  query: "?raw",
-  import: "default",
-});
-
-const blogRootPrefix = "../../../blog/";
 const blogOgImage =
   "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/og.png";
 
@@ -43,6 +47,7 @@ export type BlogPostSummary = {
 };
 
 export type BlogPostData = BlogPostSummary & {
+  locale: SupportedLocale;
   html: string;
   readingTime: number;
   ogImageAlt?: string;
@@ -56,26 +61,34 @@ type Frontmatter = Record<string, unknown> | undefined;
 const toc = tocJson as BlogTocEntry[];
 const authorsMap = authorsJson as Record<string, BlogAuthor>;
 
-export async function loadBlogIndex() {
-  const posts = await Promise.all(toc.map(loadBlogSummary));
-  posts.sort(comparePostsNewestFirst);
-  return { posts };
+function resolveLocale(locale?: string): SupportedLocale {
+  return locale && isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
 }
 
-export async function loadBlogPost(slug: string) {
+export async function loadBlogIndex(locale?: string) {
+  const activeLocale = resolveLocale(locale);
+  const posts = await Promise.all(
+    toc.map((entry) => loadBlogSummary(entry, activeLocale)),
+  );
+  posts.sort(comparePostsNewestFirst);
+  return { posts, locale: activeLocale };
+}
+
+export async function loadBlogPost(slug: string, locale?: string) {
+  const activeLocale = resolveLocale(locale);
   const sortedToc = [...toc].sort(compareEntriesNewestFirst);
   const currentIndex = sortedToc.findIndex((item) => item.slug === slug);
   const entry = sortedToc[currentIndex];
   if (!entry) throw notFound();
 
-  const rawMarkdown = await loadBlogMarkdown(entry.path);
+  const rawMarkdown = await getLocalizedBlogMarkdown(entry.path, activeLocale);
   const parsed = await parse(rawMarkdown, {
     assetBaseUrl: `/blog/${entry.slug}/`,
   });
   const title = getBlogTitle(rawMarkdown, parsed.frontmatter) ?? entry.slug;
   const description =
     getBlogDescription(rawMarkdown, parsed.frontmatter) ??
-    "Updates and technical notes from the Paraglide JS team.";
+    m.blog_fallback_description({}, { locale: activeLocale });
   const ogImage = getBlogOgImage(parsed.frontmatter, entry.slug);
   const ogImageAlt =
     typeof parsed.frontmatter?.["og:image:alt"] === "string"
@@ -89,6 +102,7 @@ export async function loadBlogPost(slug: string) {
 
   return {
     slug: entry.slug,
+    locale: activeLocale,
     title,
     description,
     date: entry.date,
@@ -97,9 +111,16 @@ export async function loadBlogPost(slug: string) {
     ogImage,
     ogImageAlt,
     imports,
-    html: rewriteBlogHtmlLinks(parsed.html),
-    prevPost: prevEntry ? await loadBlogNavPost(prevEntry) : undefined,
-    nextPost: nextEntry ? await loadBlogNavPost(nextEntry) : undefined,
+    html: localizeInternalHtmlLinks(
+      rewriteBlogHtmlLinks(parsed.html),
+      activeLocale,
+    ),
+    prevPost: prevEntry
+      ? await loadBlogNavPost(prevEntry, activeLocale)
+      : undefined,
+    nextPost: nextEntry
+      ? await loadBlogNavPost(nextEntry, activeLocale)
+      : undefined,
   } satisfies BlogPostData;
 }
 
@@ -107,17 +128,20 @@ export function getBlogStaticPaths() {
   return ["/blog", ...toc.map((entry) => `/blog/${entry.slug}`)];
 }
 
-export function blogCanonicalUrl(slug?: string) {
-  return `${SITE_URL}/blog${slug ? `/${slug}` : ""}`;
+export function blogCanonicalUrl(
+  slug?: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
+) {
+  const canonicalPath = `/blog${slug ? `/${slug}` : ""}`;
+  return `${SITE_URL.replace(/\/+$/, "")}${withLocalePrefix(canonicalPath, locale)}`;
 }
 
-export function buildBlogIndexHead() {
-  const title = `Blog | ${SITE_NAME}`;
-  const description =
-    "Updates, technical notes, and implementation guides for Paraglide JS.";
-  const canonicalUrl = blogCanonicalUrl();
+export function buildBlogIndexHead(locale: SupportedLocale = DEFAULT_LOCALE) {
+  const title = m.blog_meta_title({}, { locale });
+  const description = m.blog_subtitle({}, { locale });
+  const canonicalUrl = blogCanonicalUrl(undefined, locale);
   return {
-    links: [{ rel: "canonical", href: canonicalUrl }],
+    links: buildLocalizedLinks("/blog", locale, SITE_URL),
     meta: [
       { title },
       { name: "description", content: description },
@@ -126,7 +150,7 @@ export function buildBlogIndexHead() {
       { property: "og:url", content: canonicalUrl },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: SITE_NAME },
-      { property: "og:locale", content: "en_US" },
+      { property: "og:locale", content: OG_LOCALE_MAP[locale] },
       { property: "og:image", content: blogOgImage },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: blogOgImage },
@@ -150,15 +174,24 @@ export function buildBlogIndexHead() {
 
 export function buildBlogPostHead(post?: BlogPostData) {
   if (!post) return buildBlogIndexHead();
-  const title = `${post.title} | ${SITE_NAME} Blog`;
-  const canonicalUrl = blogCanonicalUrl(post.slug);
+  const locale = post.locale ?? DEFAULT_LOCALE;
+  const title = m.blog_post_meta_title({ title: post.title }, { locale });
+  const canonicalPath = `/blog/${post.slug}`;
+  const canonicalUrl = blogCanonicalUrl(post.slug, locale);
   const image = absolutizeBlogUrl(post.ogImage ?? blogOgImage);
-  const links = [{ rel: "canonical", href: canonicalUrl }];
+  const links: Array<{ rel: string; href: string; hrefLang?: string }> =
+    buildLocalizedLinks(canonicalPath, locale, SITE_URL);
   if (post.prevPost) {
-    links.push({ rel: "prev", href: blogCanonicalUrl(post.prevPost.slug) });
+    links.push({
+      rel: "prev",
+      href: blogCanonicalUrl(post.prevPost.slug, locale),
+    });
   }
   if (post.nextPost) {
-    links.push({ rel: "next", href: blogCanonicalUrl(post.nextPost.slug) });
+    links.push({
+      rel: "next",
+      href: blogCanonicalUrl(post.nextPost.slug, locale),
+    });
   }
 
   return {
@@ -171,14 +204,20 @@ export function buildBlogPostHead(post?: BlogPostData) {
       { property: "og:url", content: canonicalUrl },
       { property: "og:type", content: "article" },
       { property: "og:site_name", content: SITE_NAME },
-      { property: "og:locale", content: "en_US" },
+      { property: "og:locale", content: OG_LOCALE_MAP[locale] },
       { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: image },
-      { name: "twitter:image:alt", content: post.ogImageAlt ?? `${post.title} cover` },
+      {
+        name: "twitter:image:alt",
+        content:
+          post.ogImageAlt ?? m.blog_cover_alt({ title: post.title }, { locale }),
+      },
       { name: "twitter:title", content: title },
       { name: "twitter:description", content: post.description },
-      ...(post.date ? [{ property: "article:published_time", content: post.date }] : []),
+      ...(post.date
+        ? [{ property: "article:published_time", content: post.date }]
+        : []),
       ...(post.authors ?? []).map((author) => ({
         property: "article:author",
         content: author.name,
@@ -215,35 +254,28 @@ export function buildBlogPostHead(post?: BlogPostData) {
   };
 }
 
-async function loadBlogSummary(entry: BlogTocEntry) {
-  const rawMarkdown = await loadBlogMarkdown(entry.path);
+async function loadBlogSummary(entry: BlogTocEntry, locale: SupportedLocale) {
+  const rawMarkdown = await getLocalizedBlogMarkdown(entry.path, locale);
   const parsed = await parse(rawMarkdown);
   return {
     slug: entry.slug,
     title: getBlogTitle(rawMarkdown, parsed.frontmatter) ?? entry.slug,
     description:
       getBlogDescription(rawMarkdown, parsed.frontmatter) ??
-      "Updates and technical notes from the Paraglide JS team.",
+      m.blog_fallback_description({}, { locale }),
     date: entry.date,
     authors: resolveAuthors(entry),
     ogImage: getBlogOgImage(parsed.frontmatter, entry.slug),
   } satisfies BlogPostSummary;
 }
 
-async function loadBlogNavPost(entry: BlogTocEntry) {
-  const rawMarkdown = await loadBlogMarkdown(entry.path);
+async function loadBlogNavPost(entry: BlogTocEntry, locale: SupportedLocale) {
+  const rawMarkdown = await getLocalizedBlogMarkdown(entry.path, locale);
   const parsed = await parse(rawMarkdown);
   return {
     slug: entry.slug,
     title: getBlogTitle(rawMarkdown, parsed.frontmatter) ?? entry.slug,
   };
-}
-
-async function loadBlogMarkdown(relativePath: string) {
-  const normalized = relativePath.replace(/^[./]+/, "");
-  const loader = blogMarkdownFiles[`${blogRootPrefix}${normalized}`];
-  if (!loader) throw new Error(`Missing blog markdown: ${relativePath}`);
-  return loader();
 }
 
 function getBlogTitle(rawMarkdown: string, frontmatter: Frontmatter) {
@@ -283,8 +315,14 @@ function resolveAuthors(entry: BlogTocEntry) {
 }
 
 function calculateReadingTime(text: string) {
-  const words = text.trim().split(/\s+/).length;
-  return Math.max(1, Math.ceil(words / 200));
+  const cjkChars = (
+    text.match(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g) ?? []
+  ).length;
+  const nonCjkText = text
+    .replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]/g, " ")
+    .trim();
+  const nonCjkWords = nonCjkText ? nonCjkText.split(/\s+/).length : 0;
+  return Math.max(1, Math.ceil(cjkChars / 400 + nonCjkWords / 200));
 }
 
 function comparePostsNewestFirst(a: BlogPostSummary, b: BlogPostSummary) {

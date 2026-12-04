@@ -1,0 +1,22 @@
+{
+  "$schema": "https://assets.gtx.dev/config-schema.json",
+  "defaultLocale": "en",
+  "locales": ["zh"],
+  "omitConfigIds": true,
+  "files": {
+    "json": {
+      "include": ["messages/[locale].json"]
+    },
+    "md": {
+      "include": ["content-i18n/[locale]/**/*.md"]
+    }
+  },
+  "options": {
+    "jsonSchema": {
+      "messages/*.json": {
+        "include": ["$.*"],
+        "exclude": ["$.$schema"]
+      }
+    }
+  }
+}

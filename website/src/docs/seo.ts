@@ -3,9 +3,14 @@ import { GITHUB_REPOSITORY, SITE_NAME, SITE_URL } from "../site";
 import { markdownPathForRoute } from "./agent-markdown";
 import type { DocsPageData } from "./data";
 import { canonicalUrlForPath, formatNavTitle } from "./data";
+import {
+  DEFAULT_LOCALE,
+  OG_LOCALE_MAP,
+  buildLocalizedLinks,
+  type SupportedLocale,
+} from "../i18n/config";
+import { m } from "../paraglide/messages";
 
-const PRODUCT_DESCRIPTION =
-  "Compiler-first i18n for TanStack Start, SvelteKit, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.";
 const DEFAULT_OG_IMAGE =
   "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/og.png";
 
@@ -27,16 +32,23 @@ type HeadInput = {
   pagePath: string;
   rawMarkdown: string;
   frontmatter?: Record<string, {}>;
+  locale?: SupportedLocale;
 };
 
 export function buildPageHead(data: DocsPageData) {
+  const locale = data.locale ?? DEFAULT_LOCALE;
   const pageTitle = buildTitle(data);
   const description = getDescription(data);
-  const canonicalUrl = canonicalUrlForPath(data.pagePath);
+  const canonicalUrl = canonicalUrlForPath(data.pagePath, locale);
   const image = getImage(data);
   const subpageTitle = getSubpageTitle(data);
-  const links: Array<{ rel: string; href: string; type?: string }> = [
-    { rel: "canonical", href: canonicalUrl },
+  const links: Array<{
+    rel: string;
+    href: string;
+    hrefLang?: string;
+    type?: string;
+  }> = [
+    ...buildLocalizedLinks(data.pagePath, locale, SITE_URL),
     {
       rel: "alternate",
       type: "text/markdown",
@@ -45,10 +57,16 @@ export function buildPageHead(data: DocsPageData) {
   ];
 
   if (data.prevPagePath) {
-    links.push({ rel: "prev", href: canonicalUrlForPath(data.prevPagePath) });
+    links.push({
+      rel: "prev",
+      href: canonicalUrlForPath(data.prevPagePath, locale),
+    });
   }
   if (data.nextPagePath) {
-    links.push({ rel: "next", href: canonicalUrlForPath(data.nextPagePath) });
+    links.push({
+      rel: "next",
+      href: canonicalUrlForPath(data.nextPagePath, locale),
+    });
   }
 
   return {
@@ -56,22 +74,31 @@ export function buildPageHead(data: DocsPageData) {
     scripts: [
       {
         type: "application/ld+json",
-        children: JSON.stringify(buildWebPageJsonLd(pageTitle, description, canonicalUrl, image)),
+        children: JSON.stringify(
+          buildWebPageJsonLd(pageTitle, description, canonicalUrl, image),
+        ),
       },
       {
         type: "application/ld+json",
-        children: JSON.stringify(buildBreadcrumbJsonLd(data, canonicalUrl, subpageTitle)),
+        children: JSON.stringify(
+          buildBreadcrumbJsonLd(data, canonicalUrl, subpageTitle),
+        ),
       },
       {
         type: "application/ld+json",
-        children: JSON.stringify(buildSoftwareJsonLd()),
+        children: JSON.stringify(buildSoftwareJsonLd(locale)),
       },
       ...(subpageTitle
         ? [
             {
               type: "application/ld+json",
               children: JSON.stringify(
-                buildArticleJsonLd(subpageTitle, description, canonicalUrl, image)
+                buildArticleJsonLd(
+                  subpageTitle,
+                  description,
+                  canonicalUrl,
+                  image,
+                ),
               ),
             },
           ]
@@ -85,13 +112,13 @@ export function buildPageHead(data: DocsPageData) {
       { property: "og:url", content: canonicalUrl },
       { property: "og:type", content: subpageTitle ? "article" : "website" },
       { property: "og:site_name", content: SITE_NAME },
-      { property: "og:locale", content: "en_US" },
+      { property: "og:locale", content: OG_LOCALE_MAP[locale] },
       { property: "og:image", content: image },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: image },
       {
         name: "twitter:image:alt",
-        content: "Paraglide JS compiler-first i18n documentation.",
+        content: m.seo_twitter_image_alt({}, { locale }),
       },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: description },
@@ -122,12 +149,15 @@ export function getSubpageTitle(input: HeadInput) {
   if (ogTitle) return ogTitle;
   const h1 = extractMarkdownH1(input.rawMarkdown);
   if (h1) return h1;
-  return deriveTitleFromPath(input.pagePath);
+  return deriveTitleFromPath(input.pagePath, input.locale);
 }
 
 export function getDescription(input: HeadInput) {
-  if (input.pagePath === "/") return PRODUCT_DESCRIPTION;
-  const routeDescription = getRouteDescription(input.pagePath);
+  const locale = input.locale ?? DEFAULT_LOCALE;
+  if (input.pagePath === "/") {
+    return m.seo_product_description({}, { locale });
+  }
+  const routeDescription = getRouteDescription(input.pagePath, locale);
   if (routeDescription) return routeDescription;
   return (
     (typeof input.frontmatter?.description === "string"
@@ -142,13 +172,21 @@ export function getDescription(input: HeadInput) {
 
 export function extractOgMeta(frontmatter?: Record<string, {}>) {
   if (!frontmatter) return [];
-  const handledKeys = new Set(["og:title", "og:description", "og:url", "og:type", "og:site_name", "og:locale", "og:image"]);
+  const handledKeys = new Set([
+    "og:title",
+    "og:description",
+    "og:url",
+    "og:type",
+    "og:site_name",
+    "og:locale",
+    "og:image",
+  ]);
   return Object.entries(frontmatter)
     .filter(
       ([key, value]) =>
         key.startsWith("og:") &&
         !handledKeys.has(key) &&
-        typeof value === "string"
+        typeof value === "string",
     )
     .map(([key, value]) => ({
       property: key,
@@ -159,7 +197,9 @@ export function extractOgMeta(frontmatter?: Record<string, {}>) {
 export function extractTwitterMeta(frontmatter?: Record<string, {}>) {
   if (!frontmatter) return [];
   return Object.entries(frontmatter)
-    .filter(([key, value]) => key.startsWith("twitter:") && typeof value === "string")
+    .filter(
+      ([key, value]) => key.startsWith("twitter:") && typeof value === "string",
+    )
     .map(([key, value]) => ({
       name: key,
       content: value as string,
@@ -204,9 +244,9 @@ export function extractMarkdownDescription(markdown: string) {
   return paragraph.length ? paragraph.join(" ") : undefined;
 }
 
-export function deriveTitleFromPath(path: string) {
+export function deriveTitleFromPath(path: string, locale?: SupportedLocale) {
   const segment = path.split("/").filter(Boolean).at(-1);
-  return segment ? formatNavTitle(segment) : undefined;
+  return segment ? formatNavTitle(segment, locale) : undefined;
 }
 
 function stripFrontmatter(markdown: string) {
@@ -221,29 +261,24 @@ function getImage(data: DocsPageData) {
     typeof data.frontmatter?.["og:image"] === "string"
       ? String(data.frontmatter["og:image"])
       : undefined;
-  return (
-    frontmatterImage ||
-    DEFAULT_OG_IMAGE
-  );
+  return frontmatterImage || DEFAULT_OG_IMAGE;
 }
 
-function getRouteDescription(pagePath: string) {
-  const descriptions: Record<string, string> = {
-    "/compiler-options":
-      "Reference for configuring the Paraglide JS compiler and generated message output.",
-    "/runtime":
-      "Runtime API reference for Paraglide JS message functions, locale state, and client-side helpers.",
-    "/server":
-      "Server API reference for Paraglide JS SSR, middleware, and request-scoped localization helpers.",
+function getRouteDescription(pagePath: string, locale: SupportedLocale) {
+  const opts = { locale };
+  const descriptions: Record<string, () => string> = {
+    "/compiler-options": () => m.seo_route_compiler_options({}, opts),
+    "/runtime": () => m.seo_route_runtime({}, opts),
+    "/server": () => m.seo_route_server({}, opts),
   };
-  return descriptions[pagePath];
+  return descriptions[pagePath]?.();
 }
 
 function buildWebPageJsonLd(
   name: string,
   description: string,
   url: string,
-  image: string
+  image: string,
 ) {
   return {
     "@context": "https://schema.org",
@@ -258,14 +293,15 @@ function buildWebPageJsonLd(
 function buildBreadcrumbJsonLd(
   data: DocsPageData,
   canonicalUrl: string,
-  subpageTitle?: string
+  subpageTitle?: string,
 ) {
+  const locale = data.locale ?? DEFAULT_LOCALE;
   const items: Array<Record<string, {}>> = [
     {
       "@type": "ListItem",
       position: 1,
       name: SITE_NAME,
-      item: SITE_URL,
+      item: canonicalUrlForPath("/", locale),
     },
   ];
 
@@ -285,12 +321,12 @@ function buildBreadcrumbJsonLd(
   };
 }
 
-export function buildSoftwareJsonLd() {
+export function buildSoftwareJsonLd(locale: SupportedLocale = DEFAULT_LOCALE) {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareSourceCode",
     name: SITE_NAME,
-    description: PRODUCT_DESCRIPTION,
+    description: m.seo_product_description({}, { locale }),
     url: SITE_URL,
     image: DEFAULT_OG_IMAGE,
     maintainer: GENERAL_TRANSLATION_ORGANIZATION,
@@ -306,7 +342,7 @@ function buildArticleJsonLd(
   headline: string,
   description: string,
   url: string,
-  image: string
+  image: string,
 ) {
   return {
     "@context": "https://schema.org",
