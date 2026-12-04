@@ -358,13 +358,14 @@ function fillMissingUrlParts(url, match) {
  */
 function fillPattern(pattern, values, origin) {
   // Pre-process the pattern to handle explicit port numbers
-  // This detects patterns like "http://localhost:5173" and protects the port number
+  // This detects patterns like "http://localhost:5173", ":protocol://localhost:5173",
+  // or "https://:tenant.localhost:5173" and protects the port number
   // from being interpreted as a parameter
   let processedPattern = pattern.replace(
-    /(https?:\/\/[^:/]+):(\d+)(\/|$)/g,
-    (_, protocol, port, slash) => {
+    /^([^/?#]+:\/\/[^/?#]+):(\d+)([/?#]|$)/,
+    (_, authority, port, delimiter) => {
       // Replace ":5173" with "#PORT-5173#" to protect it from parameter replacement
-      return `${protocol}#PORT-${port}#${slash}`;
+      return `${authority}#PORT-${port}#${delimiter}`;
     }
   );
 
