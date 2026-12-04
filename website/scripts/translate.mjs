@@ -1,7 +1,6 @@
 import { execFileSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compileParaglide } from "./compile-paraglide.mjs";
 import { prepareI18n } from "./prepare-i18n.mjs";
 
 const websiteDir = path.resolve(
@@ -9,11 +8,10 @@ const websiteDir = path.resolve(
   "..",
 );
 const binDir = path.join(websiteDir, "node_modules", ".bin");
-const forceTranslate = process.argv.includes("--force");
 
 prepareI18n();
 
-if (!process.env.GT_API_KEY && !forceTranslate) {
+if (!process.env.GT_API_KEY) {
   console.log(
     "translate: GT_API_KEY is not set; skipping GT translation (localized routes will fall back to English)",
   );
@@ -30,7 +28,7 @@ function runLocalBin(name, args) {
 }
 
 // 1. Compile Paraglide first on fresh CI checkouts so src/paraglide exists for paraglide-context.
-await compileParaglide();
+runLocalBin("paraglide-js", ["compile", "--project", "./project.inlang"]);
 
 // 2. Collect source-code context around every Paraglide message call so GT
 // translates messages/en.json with full UI context (messages/en.metadata.json).

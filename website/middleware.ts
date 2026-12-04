@@ -3,34 +3,16 @@
 import {
   DEFAULT_LOCALE,
   extractLocaleFromPathname,
+  getCookieLocale,
   isNonLocalizedPath,
-  isSupportedLocale,
   pickLocaleFromAcceptLanguage,
   resolveLocaleVariantRedirect,
   withLocalePrefix,
-  type SupportedLocale,
 } from "./src/i18n/config";
 
 export const config = {
   matcher: ["/", "/((?!en/|zh/|ingest/|assets/|benchmark-data/).+)"],
 };
-
-function getCookieLocale(request: Request): SupportedLocale | null {
-  const cookieHeader = request.headers.get("cookie");
-  if (!cookieHeader) return null;
-  for (const part of cookieHeader.split(";")) {
-    const [rawName, ...rest] = part.trim().split("=");
-    if (rawName === "PARAGLIDE_LOCALE") {
-      try {
-        const value = decodeURIComponent(rest.join("="));
-        if (isSupportedLocale(value)) return value;
-      } catch {
-        continue;
-      }
-    }
-  }
-  return null;
-}
 
 function nextResponse(): Response {
   return new Response(null, {

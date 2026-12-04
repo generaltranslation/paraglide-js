@@ -13,7 +13,7 @@ pnpm install
 pnpm --filter @inlang/paraglide-js-website dev
 ```
 
-`dev`, `test`, and `lint` automatically build the workspace `@inlang/paraglide-js` compiler first if `dist/index.js` is not yet present on a fresh checkout.
+`dev`, `test`, and `lint` automatically build the workspace `@inlang/paraglide-js` compiler first if `dist/index.js` is not yet present on a fresh checkout. Because this check only tests whether `dist/index.js` exists, run `pnpm run build` at the repository root after editing the compiler itself so the website picks up your changes.
 
 ## Build
 

@@ -8,8 +8,8 @@
     "translate": "node ./scripts/translate.mjs",
     "build": "node ./scripts/translate.mjs && vite build && node ./scripts/postbuild-sitemap.mjs",
     "preview": "vite preview",
-    "test": "node ./scripts/prepare-i18n.mjs && node ./scripts/compile-paraglide.mjs && vitest run",
-    "lint": "node ./scripts/prepare-i18n.mjs && node ./scripts/compile-paraglide.mjs && tsc --noEmit"
+    "test": "node ./scripts/prepare-i18n.mjs && paraglide-js compile --project ./project.inlang && vitest run",
+    "lint": "node ./scripts/prepare-i18n.mjs && paraglide-js compile --project ./project.inlang && tsc --noEmit"
   },
   "dependencies": {
     "@opral/markdown-wc": "0.8.1",

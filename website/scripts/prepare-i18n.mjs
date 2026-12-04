@@ -1,4 +1,4 @@
-import { execFileSync } from "node:child_process";
+import { execSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -75,24 +75,7 @@ export function ensureWorkspaceCompiler() {
   console.log(
     "prepare-i18n: building workspace @inlang/paraglide-js compiler (dist/index.js not found)...",
   );
-  const npmExecPath = process.env.npm_execpath;
-  if (npmExecPath && /\.[cm]?js$/i.test(npmExecPath)) {
-    execFileSync(process.execPath, [npmExecPath, "run", "build"], {
-      cwd: repoRoot,
-      stdio: "inherit",
-      env: process.env,
-    });
-  } else {
-    execFileSync(
-      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
-      ["run", "build"],
-      {
-        cwd: repoRoot,
-        stdio: "inherit",
-        env: process.env,
-      },
-    );
-  }
+  execSync("pnpm run build", { cwd: repoRoot, stdio: "inherit" });
 }
 
 export function prepareI18n() {

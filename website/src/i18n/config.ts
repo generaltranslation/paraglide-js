@@ -213,3 +213,24 @@ export function pickLocaleFromAcceptLanguage(
   }
   return null;
 }
+
+/**
+ * Extracts a supported locale from the `PARAGLIDE_LOCALE` request cookie.
+ * Malformed percent-encoded values are ignored safely.
+ */
+export function getCookieLocale(request: Request): SupportedLocale | null {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return null;
+  for (const part of cookieHeader.split(";")) {
+    const [rawName, ...rest] = part.trim().split("=");
+    if (rawName === "PARAGLIDE_LOCALE") {
+      try {
+        const value = decodeURIComponent(rest.join("="));
+        if (isSupportedLocale(value)) return value;
+      } catch {
+        continue;
+      }
+    }
+  }
+  return null;
+}

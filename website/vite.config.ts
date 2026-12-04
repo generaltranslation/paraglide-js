@@ -17,7 +17,6 @@ import { viteStaticCopy } from "vite-plugin-static-copy";
 import { paraglideLocalizedStaticPages } from "./src/ssg/static-pages";
 import { agentMarkdownPlugin } from "./src/ssg/agent-markdown-plugin";
 import {
-  SUPPORTED_LOCALES,
   extractLocaleFromPathname,
   isNonLocalizedPath,
   stripLocalePrefix,
@@ -145,30 +144,6 @@ export default defineConfig(({ mode, command }: ConfigEnv) => {
     plugins: [
       paraglideVitePlugin({
         project: "./project.inlang",
-        outdir: "./src/paraglide",
-        emitTsDeclarations: true,
-        cookieName: "PARAGLIDE_LOCALE",
-        strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
-        urlPatterns: [
-          {
-            pattern: "/ingest/:path(.*)?",
-            localized: SUPPORTED_LOCALES.map((locale) => [
-              locale,
-              "/ingest/:path(.*)?",
-            ]),
-          },
-          {
-            pattern: "/",
-            localized: SUPPORTED_LOCALES.map((locale) => [locale, `/${locale}`]),
-          },
-          {
-            pattern: "/:path(.*)?",
-            localized: SUPPORTED_LOCALES.map((locale) => [
-              locale,
-              `/${locale}/:path(.*)?`,
-            ]),
-          },
-        ],
       }) as PluginOption,
       viteTsConfigPaths({
         projects: ["./tsconfig.json"],

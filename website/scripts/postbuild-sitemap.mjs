@@ -1,9 +1,17 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const clientDist = path.resolve(process.cwd(), "dist/client");
-const supportedLocales = ["en", "zh"];
-const defaultLocale = "en";
+const websiteDir = path.resolve(
+  path.dirname(fileURLToPath(import.meta.url)),
+  "..",
+);
+const clientDist = path.join(websiteDir, "dist/client");
+const settings = JSON.parse(
+  readFileSync(path.join(websiteDir, "project.inlang/settings.json"), "utf8"),
+);
+const supportedLocales = settings.locales ?? ["en"];
+const defaultLocale = settings.baseLocale ?? "en";
 const localePrefixRe = new RegExp(`^/(${supportedLocales.join("|")})(?=/|$)`);
 
 function stripLocale(pathname) {
