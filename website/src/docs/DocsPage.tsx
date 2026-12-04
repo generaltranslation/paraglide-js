@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { DocsHeading, DocsPageData, DocsSection } from "./data";
+import { DocsPageActions } from "./DocsPageActions";
 import { initMarkdownInteractive } from "../components/markdown-interactive";
 import { m } from "../paraglide/messages";
 
@@ -16,17 +17,6 @@ export function DocsPage({
   const [activeId, setActiveId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOnThisPageOpen, setMobileOnThisPageOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const copyMarkdown = async () => {
-    try {
-      await navigator.clipboard.writeText(data.rawMarkdown);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy markdown:", error);
-    }
-  };
 
   useEffect(() => {
     if (!data.imports || data.imports.length === 0) return;
@@ -85,17 +75,6 @@ export function DocsPage({
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, [headings]);
-
-  const copyButton = (
-    <button
-      type="button"
-      onClick={copyMarkdown}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-    >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? m.docs_copied() : m.docs_copy_markdown()}
-    </button>
-  );
 
   const hasH1 = /^<h1[\s>]/i.test(data.markdown.trim());
   const h1Match = hasH1
@@ -169,18 +148,31 @@ export function DocsPage({
             <section className="min-h-[calc(100vh-4rem)] min-w-0 flex-1 pb-16">
               {hasH1 ? (
                 <>
-                  <div className="flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                  <div className="mb-4 flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div
-                      className="marketplace-markdown w-full min-w-0 flex-1 break-words [&>h1]:!mt-0 [&>h1]:!pt-0"
+                      className="marketplace-markdown w-full min-w-0 flex-1 break-words [&>h1]:!m-0 [&>h1]:!pt-0"
                       dangerouslySetInnerHTML={{ __html: h1Html }}
                     />
-                    {copyButton}
+                    <DocsPageActions
+                      pagePath={data.pagePath}
+                      rawMarkdown={data.rawMarkdown}
+                      locale={data.locale}
+                      align="responsive"
+                      className="sm:mt-1"
+                    />
                   </div>
                   {renderMarkdown(restHtml)}
                 </>
               ) : (
                 <>
-                  <div className="flex justify-end pb-2 pt-5">{copyButton}</div>
+                  <div className="flex justify-end pb-2 pt-5">
+                    <DocsPageActions
+                      pagePath={data.pagePath}
+                      rawMarkdown={data.rawMarkdown}
+                      locale={data.locale}
+                      align="end"
+                    />
+                  </div>
                   {renderMarkdown(data.markdown)}
                 </>
               )}
@@ -412,22 +404,6 @@ function scrollToAnchor(anchor: string) {
       behavior: "smooth",
     });
   }
-}
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="m5 13 4 4L19 7" />
-    </svg>
-  );
 }
 
 function MenuIcon() {
