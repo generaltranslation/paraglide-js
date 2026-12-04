@@ -35,7 +35,13 @@ npx @inlang/paraglide-js@latest init
 
 ### 2. Add the Vite plugin, server output and an adapter to `astro.config.mjs`:
 
-Astro has no `vite.config`, so the Paraglide Vite plugin goes under `vite.plugins`. The `url` [strategy](/strategy) makes `/de/about` render in German. This example uses the [`@astrojs/node`](https://docs.astro.build/en/guides/integrations-guide/node/) adapter:
+Astro has no `vite.config`, so the Paraglide Vite plugin goes under `vite.plugins`. The `url` [strategy](/strategy) makes `/de/about` render in German. This example uses the [`@astrojs/node`](https://docs.astro.build/en/guides/integrations-guide/node/) adapter. Install it first:
+
+```bash
+npm install @astrojs/node
+```
+
+Then edit the config:
 
 ```diff
 import { defineConfig } from "astro/config";
@@ -148,7 +154,7 @@ import { m } from "./paraglide/messages.js";
 import { getLocale, getTextDirection, setLocale } from "./paraglide/runtime.js";
 
 // Use messages
-m.greeting({ name: "World" }); // "Hello World!"
+m.example_message({ username: "World" }); // "Hello world World" (the starter message init creates)
 
 // Get and set locale
 getLocale();    // "en"

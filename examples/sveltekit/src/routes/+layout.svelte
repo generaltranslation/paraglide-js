@@ -3,6 +3,8 @@
   import { page } from '$app/state';
   import { baseLocale, locales, localizeHref } from '$lib/paraglide/runtime';
 
+  let { children } = $props();
+
   // Your production origin. Search engines need absolute hreflang URLs.
   const siteUrl = 'https://example.com';
   const alternate = (locale: (typeof locales)[number]) =>
@@ -27,7 +29,7 @@
   {/each}
 </nav>
 
-<slot></slot>
+{@render children()}
 
 <style>
   .locale-switcher {

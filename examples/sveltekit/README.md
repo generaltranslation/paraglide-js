@@ -124,7 +124,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 
 // Use messages
-m.greeting({ name: 'World' }); // "Hello World!"
+m.example_message({ username: 'World' }); // "Hello world World" (the starter message init creates)
 
 // Get and set locale
 getLocale(); // "en"
