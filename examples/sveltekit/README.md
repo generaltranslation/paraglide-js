@@ -38,7 +38,7 @@ npx @inlang/paraglide-js@latest init --outdir ./src/lib/paraglide
 `init` creates `project.inlang` and `messages/`, compiles messages to `src/lib/paraglide`, and adds the Vite plugin to `vite.config.ts`. In CI or with a coding agent, add `--yes`.
 
 > [!NOTE]
-> The snippets below use SvelteKit 3, which imports `src/lib` as `#lib`. In SvelteKit 2, use `$lib` instead of `#lib`, and import `Handle` and `Reroute` from `@sveltejs/kit` instead of `@sveltejs/kit/hooks`.
+> The snippets below use SvelteKit 3, which imports `src/lib` as `#lib`. In SvelteKit 2, use `$lib` instead of `#lib`, import `Handle` and `Reroute` from `@sveltejs/kit` instead of `@sveltejs/kit/hooks`, and replace `import type { Path } from '$app/types'` with `import type { Pathname as Path } from '$app/types'`.
 
 #### Add the `paraglideVitePlugin()` to `vite.config.js`.
 
