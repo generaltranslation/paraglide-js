@@ -12,7 +12,7 @@ export default function App() {
           {(locale) => (
             <button
               type="button"
-              aria-pressed={getLocale() === locale}
+              aria-pressed={getLocale() === locale ? "true" : "false"}
               onClick={() => setLocale(locale)}
             >
               {locale.toUpperCase()}

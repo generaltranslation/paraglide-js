@@ -33,7 +33,6 @@
       "/astro": "./examples/astro/README.md",
       "/vite": "./examples/vite/README.md",
       "/solid": "./examples/solid/README.md",
-      "/qwik": "./docs/getting-started/qwik.md",
       "/vanilla-js-ts": "./docs/getting-started/vanilla-js-ts.md",
       "/standalone-servers": "./docs/getting-started/standalone-servers.md",
       "/hono": "./examples/hono/README.md"

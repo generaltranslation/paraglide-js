@@ -22,7 +22,7 @@ cd my-solid-app
 npm install
 ```
 
-In an existing Solid + Vite app, start from its root directory.
+The template uses Solid 2. Paraglide also supports Solid 1.8 and later: see [Solid 1.x](#solid-1x) for the two imports that differ. In an existing Solid + Vite app, start from its root directory.
 
 ## 2. Install Paraglide
 
@@ -75,11 +75,11 @@ You only need to write the base locale yourself: the last step fills in the othe
 
 ## 4. Configure the Vite plugin
 
-Add Paraglide next to `vite-plugin-solid` in `vite.config.ts`:
+Add Paraglide next to the Solid plugin in `vite.config.ts`:
 
 ```ts
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 import { paraglideVitePlugin } from "@inlang/paraglide-js";
 
 export default defineConfig({
@@ -97,7 +97,7 @@ export default defineConfig({
 
 The cookie remembers a language the user picked; `preferredLanguage` uses the browser's language on the first visit; `baseLocale` is the fallback. Use the [URL strategy](https://paraglidejs.com/strategy#url) when each language needs its own URL.
 
-`emitTsDeclarations` (TypeScript 5.6+) gives your editor autocomplete for message keys and parameters. The generated files are JavaScript, so keep `allowJs: true` in the `tsconfig.json` that includes `src`. The plugin writes a `.gitignore` into `src/paraglide`, so the generated output stays out of Git.
+`emitTsDeclarations` (TypeScript 5.6+) writes `.d.ts` files next to the generated JavaScript, which gives your editor and `tsc` the message keys and parameters; the template's `tsconfig` needs no changes. The plugin also writes a `.gitignore` into `src/paraglide`, so the generated output stays out of Git.
 
 ## 5. Render translations and switch languages
 
@@ -117,7 +117,7 @@ export default function App() {
           {(locale) => (
             <button
               type="button"
-              aria-pressed={getLocale() === locale}
+              aria-pressed={getLocale() === locale ? "true" : "false"}
               onClick={() => setLocale(locale)}
             >
               {locale.toUpperCase()}
@@ -137,7 +137,7 @@ export default function App() {
 Set the document language before rendering, in `src/index.tsx`:
 
 ```tsx
-import { render } from "solid-js/web";
+import { render } from "@solidjs/web";
 import App from "./App.tsx";
 import { getLocale, getTextDirection } from "./paraglide/runtime.js";
 
@@ -177,20 +177,36 @@ Choose DE: the page reloads with `Hallo World!` and the German link text. Then b
 
 ```sh
 npm run build
-npx tsc --noEmit
 ```
 
-Vite bundling does not type check, so run `tsc` in CI as well.
+The template's `build` script runs `tsc -b` before `vite build`, so invalid message keys or missing parameters fail the build. On a fresh checkout or in CI, the generated files don't exist yet when `tsc` runs. Compile them first with a `prebuild` script in `package.json`:
+
+```json
+{
+  "scripts": {
+    "prebuild": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide"
+  }
+}
+```
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=solid), which maintains Paraglide JS. One command fills every missing translation in `messages/{locale}.json`, keeping markup tags such as `{#link}` intact:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=solid), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
 
 ```bash
-npx @inlang/cli machine translate --provider gt --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang
 ```
 
 See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+
+## Solid 1.x
+
+On Solid 1.8 or later, everything above is the same except two imports:
+
+- `vite.config.ts`: `import solid from "vite-plugin-solid";`
+- `src/index.tsx`: `import { render } from "solid-js/web";`
+
+The [runnable example](https://github.com/opral/paraglide-js/tree/main/examples/solid) uses Solid 1.9.
 
 ## Server rendering
 

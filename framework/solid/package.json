@@ -29,7 +29,7 @@
   },
   "peerDependencies": {
     "@inlang/paraglide-js": ">=2.11.0 <4",
-    "solid-js": "^1.8.0"
+    "solid-js": "^1.8.0 || ^2.0.0"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "workspace:*",

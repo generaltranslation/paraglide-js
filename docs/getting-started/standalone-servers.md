@@ -42,12 +42,12 @@ Add to your `package.json` scripts:
 Or compile programmatically at startup:
 
 ```ts
-import { compile } from '@inlang/paraglide-js'
+import { compile } from "@inlang/paraglide-js";
 
 await compile({
-  project: './project.inlang',
-  outdir: './src/paraglide',
-})
+  project: "./project.inlang",
+  outdir: "./src/paraglide",
+});
 ```
 
 ## Framework Examples
@@ -57,133 +57,153 @@ In every example, your route handlers run **inside** the middleware callback. Th
 ### Hono
 
 ```ts
-import { Hono } from 'hono'
-import { paraglideMiddleware } from './src/paraglide/server.js'
-import { getLocale } from './src/paraglide/runtime.js'
-import { m } from './src/paraglide/messages.js'
+import { Hono } from "hono";
+import { paraglideMiddleware } from "./src/paraglide/server.js";
+import { getLocale } from "./src/paraglide/runtime.js";
+import { m } from "./src/paraglide/messages.js";
 
-const app = new Hono()
+const app = new Hono();
 
 app.use((c, next) => {
   return paraglideMiddleware(c.req.raw, async () => {
-    await next()
-    return c.res
-  })
-})
+    await next();
+    return c.res;
+  });
+});
 
-app.get('/', (c) => {
+app.get("/", (c) => {
   return c.json({
     locale: getLocale(),
-    message: m.hello({ name: 'World' }),
-  })
-})
+    message: m.hello({ name: "World" }),
+  });
+});
 
-export default app
+export default app;
 ```
 
-The same app runs on Node.js, Cloudflare Workers, Deno, and Bun. See the [Hono guide](https://paraglidejs.com/hono) for each runtime.
+The [Hono guide](https://paraglidejs.com/hono) runs this app on Node.js and Cloudflare Workers.
 
 ### Express
 
 Express uses Node.js request/response objects, so convert the request to a Web API `Request` and call `next()` inside the callback:
 
 ```ts
-import express from 'express'
-import { paraglideMiddleware } from './src/paraglide/server.js'
-import { getLocale } from './src/paraglide/runtime.js'
-import { m } from './src/paraglide/messages.js'
+import express from "express";
+import { paraglideMiddleware } from "./src/paraglide/server.js";
+import { getLocale } from "./src/paraglide/runtime.js";
+import { m } from "./src/paraglide/messages.js";
 
-const app = express()
+const app = express();
 
 app.use((req, res, next) => {
-  const url = new URL(req.originalUrl, `${req.protocol}://${req.get('host')}`)
+  const url = new URL(req.originalUrl, `${req.protocol}://${req.get("host")}`);
   const request = new Request(url, {
     method: req.method,
     headers: req.headers as HeadersInit,
-  })
+  });
 
-  paraglideMiddleware(request, async () => {
-    next()
-    return new Response(null)
+  paraglideMiddleware(request, async ({ request }) => {
+    // With the URL strategy, route on the de-localized path (/de/about -> /about)
+    const { pathname, search } = new URL(request.url);
+    req.url = pathname + search;
+    next();
+    return new Response(null);
   })
     .then((response) => {
       // With the URL strategy, the middleware may redirect instead of calling back
-      const location = response.headers.get('Location')
-      if (location) res.redirect(response.status, location)
+      const location = response.headers.get("Location");
+      if (location) res.redirect(response.status, location);
     })
-    .catch(next)
-})
+    .catch(next);
+});
 
-app.get('/', (req, res) => {
+app.get("/", (req, res) => {
   res.json({
     locale: getLocale(),
-    message: m.hello({ name: 'World' }),
-  })
-})
+    message: m.hello({ name: "World" }),
+  });
+});
 
-app.listen(3000)
+app.listen(3000);
 ```
 
 ### Fastify
 
 ```ts
-import Fastify from 'fastify'
-import { paraglideMiddleware } from './src/paraglide/server.js'
-import { getLocale } from './src/paraglide/runtime.js'
-import { m } from './src/paraglide/messages.js'
+import Fastify from "fastify";
+import { paraglideMiddleware } from "./src/paraglide/server.js";
+import { getLocale } from "./src/paraglide/runtime.js";
+import { m } from "./src/paraglide/messages.js";
 
-const app = Fastify()
+const app = Fastify();
 
-app.addHook('onRequest', (req, reply, done) => {
-  const url = new URL(req.url, `${req.protocol}://${req.host}`)
+app.addHook("onRequest", (req, reply, done) => {
+  const url = new URL(req.originalUrl, `${req.protocol}://${req.host}`);
   const request = new Request(url, {
     method: req.method,
     headers: req.headers as HeadersInit,
-  })
+  });
 
   paraglideMiddleware(request, async () => {
-    done()
-    return new Response(null)
+    done();
+    return new Response(null);
   })
     .then((response) => {
-      const location = response.headers.get('Location')
-      if (location) reply.redirect(location, response.status)
+      const location = response.headers.get("Location");
+      if (location) reply.redirect(location, response.status);
     })
-    .catch(done)
-})
+    .catch(done);
+});
 
-app.get('/', async () => {
+app.get("/", async () => {
   return {
     locale: getLocale(),
-    message: m.hello({ name: 'World' }),
-  }
-})
+    message: m.hello({ name: "World" }),
+  };
+});
 
-app.listen({ port: 3000 })
+app.listen({ port: 3000 });
 ```
 
 Use a callback-style `onRequest` hook as shown: calling `done()` inside the middleware callback keeps the rest of the request lifecycle in the locale context.
+
+Fastify can't change the route from a hook. With the [URL strategy](https://paraglidejs.com/strategy#url), de-localize the path in the `rewriteUrl` option so `/de/about` matches the `/about` route:
+
+```ts
+import { deLocalizeUrl } from "./src/paraglide/runtime.js";
+
+const app = Fastify({
+  rewriteUrl: (req) => {
+    const url = deLocalizeUrl(
+      new URL(req.url ?? "/", `http://${req.headers.host}`)
+    );
+    return url.pathname + url.search;
+  },
+});
+```
+
+This snippet targets Fastify 5.
 
 ### Elysia
 
 Elysia handles Web API requests directly, so wrap its `fetch` handler:
 
 ```ts
-import { Elysia } from 'elysia'
-import { paraglideMiddleware } from './src/paraglide/server.js'
-import { getLocale } from './src/paraglide/runtime.js'
-import { m } from './src/paraglide/messages.js'
+import { Elysia } from "elysia";
+import { paraglideMiddleware } from "./src/paraglide/server.js";
+import { getLocale } from "./src/paraglide/runtime.js";
+import { m } from "./src/paraglide/messages.js";
 
-const app = new Elysia().get('/', () => ({
+const app = new Elysia().get("/", () => ({
   locale: getLocale(),
-  message: m.hello({ name: 'World' }),
-}))
+  message: m.hello({ name: "World" }),
+}));
 
 Bun.serve({
   port: 3000,
   fetch: (request) =>
     paraglideMiddleware(request, ({ request }) => app.handle(request)),
-})
+});
 ```
 
 ## Emails and background jobs
@@ -191,9 +211,12 @@ Bun.serve({
 Code that runs outside a request, such as a queue worker or a cron job, has no request locale. Pass the recipient's locale to the message instead:
 
 ```ts
-import { m } from './src/paraglide/messages.js'
+import { m } from "./src/paraglide/messages.js";
 
-const subject = m.welcome_email_subject({ name: user.name }, { locale: user.locale })
+const subject = m.welcome_email_subject(
+  { name: user.name },
+  { locale: user.locale }
+);
 ```
 
 ## Configuration
@@ -202,10 +225,10 @@ Configure locale detection strategy in your compile options:
 
 ```ts
 await compile({
-  project: './project.inlang',
-  outdir: './src/paraglide',
-  strategy: ['url', 'cookie', 'preferredLanguage', 'baseLocale'],
-})
+  project: "./project.inlang",
+  outdir: "./src/paraglide",
+  strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+});
 ```
 
 Or via CLI, with strategies separated by spaces:
@@ -219,13 +242,13 @@ npx @inlang/paraglide-js compile \
 
 ## Translate your messages
 
-To translate your message files, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=standalone-servers), which maintains Paraglide JS:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=standalone-servers), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
 
 ```bash
-npx @inlang/cli machine translate --provider gt --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang
 ```
 
-See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
 
 ## See Also
 

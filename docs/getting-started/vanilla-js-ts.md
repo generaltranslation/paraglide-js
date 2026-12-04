@@ -56,7 +56,12 @@ m.greeting({ name: "Welt" }, { locale: "de" });
 
 ```ts
 import { m } from "./paraglide/messages.js";
-import { getLocale, getTextDirection, locales, setLocale } from "./paraglide/runtime.js";
+import {
+  getLocale,
+  getTextDirection,
+  locales,
+  setLocale,
+} from "./paraglide/runtime.js";
 
 document.documentElement.lang = getLocale();
 document.documentElement.dir = getTextDirection();
@@ -113,18 +118,26 @@ In Lit templates, call messages inside `render()`:
 
 ```ts
 import { LitElement, html } from "lit";
-import { customElement, property } from "lit/decorators.js";
 import { m } from "./paraglide/messages.js";
 
-@customElement("greeting-card")
 export class GreetingCard extends LitElement {
-  @property() name = "World";
+  static properties = { name: {} };
+  declare name: string;
+
+  constructor() {
+    super();
+    this.name = "World";
+  }
 
   render() {
     return html`<p>${m.greeting({ name: this.name })}</p>`;
   }
 }
+
+customElements.define("greeting-card", GreetingCard);
 ```
+
+This uses Lit's `static properties`, which works without decorator compiler settings. If your project already uses Lit decorators, `@property()` works the same way.
 
 Lit escapes interpolated values, so translations are rendered as text.
 
@@ -134,10 +147,10 @@ If you publish components that other apps use, compile messages into your packag
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=vanilla-js-ts), which maintains Paraglide JS. One command fills every missing translation in `messages/{locale}.json`:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=vanilla-js-ts), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
 
 ```bash
-npx @inlang/cli machine translate --provider gt --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang
 ```
 
 See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.

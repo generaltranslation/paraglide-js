@@ -6,7 +6,7 @@ og:title: Paraglide JS for Hono, Cloudflare Workers and Node.js
 
 # Hono, Cloudflare Workers & Node.js i18n with Paraglide JS
 
-Servers send text too: API error messages, validation errors, emails, push notifications. Paraglide JS compiles your translation files into typed functions, `m.error_email_invalid({ email })`, that run anywhere JavaScript runs. There is no dictionary to load at startup and no file system access at runtime, so the same code runs on Node.js, Cloudflare Workers, Deno, and Bun.
+Servers send text too: API error messages, validation errors, emails, push notifications. Paraglide JS compiles your translation files into typed functions, `m.error_email_invalid({ email })`, that run anywhere JavaScript runs. There is no dictionary to load at startup and no file system access at runtime, so the same code runs on Node.js and Cloudflare Workers.
 
 This guide builds one Hono app that runs on both Node.js and Cloudflare Workers. It detects each request's locale from a cookie or the `Accept-Language` header and renders emails in the recipient's language.
 
@@ -14,11 +14,14 @@ This guide builds one Hono app that runs on both Node.js and Cloudflare Workers.
 
 ## 1. Install
 
-In your server project:
+Start from a new or existing Node.js project that uses ES modules (`"type": "module"` in `package.json`):
 
 ```sh
+mkdir my-api && cd my-api
+npm init -y
+npm pkg set type=module
 npm install hono @hono/node-server
-npm install --save-dev @inlang/paraglide-js wrangler
+npm install --save-dev @inlang/paraglide-js typescript @types/node wrangler
 ```
 
 `@hono/node-server` is only needed for Node.js and `wrangler` only for Cloudflare Workers; skip the one you don't deploy to.
@@ -54,7 +57,20 @@ Create `messages/en.json`:
 }
 ```
 
-Write the base locale yourself; the last step translates `messages/de.json` with one command.
+Create `messages/de.json`:
+
+```json
+{
+  "greeting": "Hallo {name}!",
+  "error_email_required": "Bitte gib eine E-Mail-Adresse ein.",
+  "error_email_invalid": "„{email}“ ist keine gültige E-Mail-Adresse.",
+  "signup_success": "Willkommen an Bord, {email}!",
+  "welcome_email_subject": "Willkommen bei Acme, {name}",
+  "welcome_email_body": "Hallo {name}, danke für deine Anmeldung. Dein Konto ist bereit."
+}
+```
+
+When you add messages later, write them in `messages/en.json` only: the [last step](#translate-your-messages) fills in the other locales with one command. Until a message is translated, Paraglide falls back to the base locale.
 
 ## 3. Compile messages
 
@@ -73,7 +89,26 @@ Servers usually have no bundler plugin, so compile with the CLI before building 
 
 The strategy is checked in order: the `PARAGLIDE_LOCALE` cookie set by a Paraglide frontend, then the `Accept-Language` header, then the base locale. Pass strategies space-separated. See [strategies](https://paraglidejs.com/strategy) for URL-based, custom header and database lookups.
 
-The compiler emits JavaScript with `.d.ts` files into `src/paraglide` and a `.gitignore` that keeps it out of Git. If you compile with `tsc`, set `allowJs: true` so the generated files are copied to `dist`.
+The compiler emits JavaScript with `.d.ts` files into `src/paraglide` and a `.gitignore` that keeps it out of Git.
+
+Create `tsconfig.json`. `allowJs` makes `tsc` copy the generated JavaScript into `dist`:
+
+```json
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "outDir": "./dist",
+    "rootDir": "./src",
+    "strict": true,
+    "allowJs": true,
+    "skipLibCheck": true,
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
+```
 
 ## 4. Detect the locale per request
 
@@ -191,7 +226,7 @@ Create `wrangler.jsonc` and enable Node.js compatibility, which provides `AsyncL
 npm run dev:worker
 ```
 
-The same `app.ts` serves both runtimes. Compiled messages are plain modules, so Wrangler bundles only the messages you import. The example's Worker, with Hono included, is about 30 KB gzipped.
+The same `app.ts` serves both runtimes. Compiled messages are plain modules, so Wrangler bundles only the messages you import.
 
 > [!NOTE]
 > Without `nodejs_compat`, Workers have no `AsyncLocalStorage`. Keep the flag on; disabling AsyncLocalStorage is only safe on runtimes that isolate every request. See [AsyncLocalStorage](https://paraglidejs.com/middleware#asynclocalstorage).
@@ -211,13 +246,13 @@ The [example's smoke test](https://github.com/opral/paraglide-js/tree/main/examp
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono), which maintains Paraglide JS. One command fills every missing translation in `messages/{locale}.json`:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
 
 ```bash
-npx @inlang/cli machine translate --provider gt --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang
 ```
 
-Run it in CI before `compile` to keep server messages translated as you add them. See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
 
 ## Share messages with your frontend
 
