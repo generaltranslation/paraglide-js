@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "greeting": "Hallo {name}!",
+  "error_email_required": "Bitte gib eine E-Mail-Adresse ein.",
+  "error_email_invalid": "„{email}“ ist keine gültige E-Mail-Adresse.",
+  "signup_success": "Willkommen an Bord, {email}!",
+  "welcome_email_subject": "Willkommen bei Acme, {name}",
+  "welcome_email_body": "Hallo {name}, danke für deine Anmeldung. Dein Konto ist bereit."
+}

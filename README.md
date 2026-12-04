@@ -99,6 +99,8 @@ The compiler turns your messages into typed ESM functions. Modern bundlers can r
 - **[React Router guide](https://paraglidejs.com/react-router)** — SSR and client routing.
 - **[Astro guide](https://paraglidejs.com/astro)** — static and server-rendered sites.
 - **[Vite guide](https://paraglidejs.com/vite)** — React, Vue, Solid, or vanilla JS/TS.
+- **[Solid](https://paraglidejs.com/solid)**, **[Qwik](https://paraglidejs.com/qwik)**, and **[Web Components](https://paraglidejs.com/vanilla-js-ts)** guides — no framework adapter needed.
+- **[Hono, Cloudflare Workers & Node.js guide](https://paraglidejs.com/hono)** — localized API errors and emails, per-request locale on servers and edge runtimes.
 
 > [!TIP]
 > <img src="https://vitejs.dev/logo.svg" alt="Vite" width="16" height="16" /> **Paraglide is ideal for Vite-based apps.** Setup is one plugin, messages compile to ESM, and Vite's tree-shaking eliminates unused translations automatically. [Get started →](https://paraglidejs.com/vite)
