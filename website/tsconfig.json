@@ -12,5 +12,5 @@
     "target": "ES2022",
     "types": ["vite/client", "node"]
   },
-  "include": ["src", "worker", "vite.config.ts"]
+  "include": ["src", "worker", "middleware.ts", "middleware.test.ts", "vite.config.ts"]
 }

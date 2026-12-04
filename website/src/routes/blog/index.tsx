@@ -1,24 +1,34 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { buildBlogIndexHead, loadBlogIndex } from "../../blog/data";
 import type { BlogAuthor } from "../../blog/data";
+import { getLocale } from "../../paraglide/runtime";
+import { m } from "../../paraglide/messages";
+import {
+  DEFAULT_LOCALE,
+  INTL_LOCALE_MAP,
+  isSupportedLocale,
+  type SupportedLocale,
+} from "../../i18n/config";
 
 export const Route = createFileRoute("/blog/")({
-  loader: loadBlogIndex,
-  head: buildBlogIndexHead,
+  loader: () => loadBlogIndex(getLocale()),
+  head: ({ loaderData }) =>
+    buildBlogIndexHead(loaderData?.locale ?? DEFAULT_LOCALE),
   component: BlogIndexPage,
 });
 
 function BlogIndexPage() {
-  const { posts } = Route.useLoaderData();
+  const { posts, locale } = Route.useLoaderData();
+  const activeLocale = isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
 
   return (
     <div className="bg-white text-slate-900">
       <div className="mx-auto max-w-3xl px-6 py-16">
         <h1 className="mb-4 text-4xl font-bold tracking-tight text-slate-900">
-          Blog
+          {m.blog_heading()}
         </h1>
         <p className="mb-12 text-lg leading-8 text-slate-600">
-          Updates, technical notes, and implementation guides for Paraglide JS.
+          {m.blog_subtitle()}
         </p>
 
         <div className="flex flex-col gap-6">
@@ -51,7 +61,9 @@ function BlogIndexPage() {
                     {post.date ? (
                       <>
                         <span className="text-slate-300">.</span>
-                        <time dateTime={post.date}>{formatDate(post.date)}</time>
+                        <time dateTime={post.date}>
+                          {formatDate(post.date, activeLocale)}
+                        </time>
                       </>
                     ) : null}
                   </div>
@@ -85,9 +97,9 @@ function Authors({ authors }: { authors?: BlogAuthor[] }) {
   );
 }
 
-function formatDate(dateString: string) {
+function formatDate(dateString: string, locale: SupportedLocale) {
   try {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(INTL_LOCALE_MAP[locale], {
       year: "numeric",
       month: "long",
       day: "numeric",

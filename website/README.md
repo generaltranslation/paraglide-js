@@ -13,6 +13,8 @@ pnpm install
 pnpm --filter @inlang/paraglide-js-website dev
 ```
 
+`dev`, `test`, and `lint` automatically build the workspace `@inlang/paraglide-js` compiler first if `dist/index.js` is not yet present on a fresh checkout. Because this check only tests whether `dist/index.js` exists, run `pnpm run build` at the repository root after editing the compiler itself so the website picks up your changes.
+
 ## Build
 
 ```sh
@@ -36,3 +38,10 @@ Build and deploy logs are on the Worker's **Deployments** tab in the Cloudflare 
 ### Environment variables
 
 Variables read through `import.meta.env` are inlined by Vite at build time, so they belong under **Settings → Build → Variables and secrets** in Cloudflare, not under the Worker's runtime variables. Anything set there ships in the client bundle, so only add values that are safe to make public.
+
+## Localization
+
+The site uses Paraglide JS (`@inlang/paraglide-js`), `@generaltranslation/paraglide-js` (`paraglide-context`), and the General Translation CLI (`gt`) with always-prefixed locale URLs (`/en/...`, `/zh/...`).
+
+- Source UI copy lives in `messages/en.json`. Target locale files (`messages/zh.json`, `content-i18n/`, `src/paraglide/`, `messages/*.metadata.json`, `gt-lock.json`) are gitignored and generated at build time only.
+- When `GT_API_KEY` is set as an encrypted build secret in Cloudflare Workers Builds, `scripts/translate.mjs` runs `paraglide-context` and `gt translate` before `vite build`. Without `GT_API_KEY`, builds still succeed and localized routes fall back to English.

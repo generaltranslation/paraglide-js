@@ -1,5 +1,6 @@
 import {
   HeadContent,
+  Link,
   Scripts,
   createRootRoute,
 } from "@tanstack/react-router";
@@ -8,6 +9,9 @@ import appCss from "../styles.css?url";
 import { Header } from "../components/Header";
 import { Footer } from "../components/Footer";
 import { initAnalytics } from "../analytics";
+import { getLocale } from "../paraglide/runtime";
+import { m } from "../paraglide/messages";
+import { DEFAULT_LOCALE, isSupportedLocale } from "../i18n/config";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -34,14 +38,19 @@ export const Route = createRootRoute({
 });
 
 function RootDocument({ children }: { children: ReactNode }) {
+  const currentLocale = getLocale();
+  const activeLocale = isSupportedLocale(currentLocale)
+    ? currentLocale
+    : DEFAULT_LOCALE;
+
   useEffect(() => {
     initAnalytics().catch((error) =>
-      console.error("Analytics failed to load", error)
+      console.error("Analytics failed to load", error),
     );
   }, []);
 
   return (
-    <html lang="en">
+    <html lang={activeLocale} dir="ltr">
       <head>
         <HeadContent />
       </head>
@@ -55,18 +64,20 @@ function RootDocument({ children }: { children: ReactNode }) {
   );
 }
 
-function NotFoundPage() {
+export function NotFoundPage() {
   return (
     <div className="flex min-h-[60vh] items-center justify-center px-6">
       <div className="text-center">
-        <p className="text-6xl font-semibold tracking-tight text-slate-900">404</p>
-        <p className="mt-3 text-xl text-slate-600">Not found</p>
-        <a
+        <p className="text-6xl font-semibold tracking-tight text-slate-900">
+          404
+        </p>
+        <p className="mt-3 text-xl text-slate-600">{m.not_found_title()}</p>
+        <Link
           className="mt-4 inline-block text-sm font-medium text-[#3451b2] transition-colors hover:text-[#3a5ccc]"
-          href="/"
+          to="/"
         >
-          Back to docs
-        </a>
+          {m.not_found_back_to_docs()}
+        </Link>
       </div>
     </div>
   );
