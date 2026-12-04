@@ -50,6 +50,7 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   // ... other
++  site: "https://example.com", // your production origin, used for hreflang
 +  vite: {
 +    plugins: [
 +      paraglideVitePlugin({
@@ -96,7 +97,7 @@ You can read more about about Astro's middleware [here](https://docs.astro.build
 
 ### 4. Add a layout with `<html lang>` and `hreflang` alternates
 
-Create a layout that declares each page's locale and text direction, and lists the other language versions of the page so search engines can show the right one. `hreflang` URLs must be absolute, so set your production origin as [`site`](https://docs.astro.build/en/reference/configuration-reference/#site) in `astro.config.mjs` (for example `site: "https://example.com"`):
+Create a layout that declares each page's locale and text direction, and lists the other language versions of the page so search engines can show the right one. `hreflang` URLs must be absolute, so they use the [`site`](https://docs.astro.build/en/reference/configuration-reference/#site) origin from step 2:
 
 ```astro
 ---

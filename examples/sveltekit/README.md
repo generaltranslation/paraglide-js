@@ -161,17 +161,21 @@ Tell search engines about the other language versions of each page in the root `
   import { page } from '$app/state';
   import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
 
+  let { children } = $props();
+
   const siteUrl = 'https://example.com'; // your production origin
   const alternate = (locale: (typeof locales)[number]) =>
     new URL(localizeHref(page.url.pathname, { locale }), siteUrl).href;
 </script>
 
 <svelte:head>
-  {#each locales as locale}
+  {#each locales as locale (locale)}
     <link rel="alternate" hreflang={locale} href={alternate(locale)} />
   {/each}
   <link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />
 </svelte:head>
+
+{@render children()}
 ```
 
 Use the same URLs in your sitemap. [`generateStaticLocalizedUrls()`](/static-site-generation#page-discovery) lists every localized URL of a set of paths.

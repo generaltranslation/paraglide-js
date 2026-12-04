@@ -12,14 +12,14 @@
 </script>
 
 <svelte:head>
-  {#each locales as locale}
+  {#each locales as locale (locale)}
     <link rel="alternate" hreflang={locale} href={alternate(locale)} />
   {/each}
   <link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />
 </svelte:head>
 
 <nav class="locale-switcher" aria-label="Languages">
-  {#each locales as locale}
+  {#each locales as locale (locale)}
     <a
       href={resolve(localizeHref(page.url.pathname, { locale }) as '/' | '/about')}
       data-sveltekit-reload
