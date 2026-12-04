@@ -133,8 +133,8 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   const detected = await detectBundler(ctx2);
   const isSvelteKit =
     detected.bundler === "vite" && detected.framework === "sveltekit";
-  // `/de/about` needs the url strategy. A strategy in
-  // project.inlang/paraglide.config.* wins over one in the plugin call.
+  // `/de/about` needs the url strategy. Plugin options override
+  // project.inlang/paraglide.config.*, so a strategy set there is left alone.
   const strategy =
     isSvelteKit &&
     (await loadParaglideConfig({ projectDir: projectPath, logger }))?.config
@@ -227,18 +227,19 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     };
     await addMessageLint({ ...ctx9, lint });
     if (options.compile !== false) {
-      // Match what Vite will generate: paraglide.config wins over the plugin.
+      // Match what Vite will generate: plugin options override
+      // paraglide.config.
       const compileStrategy =
-        (
-          await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
-            () => undefined
-          )
-        )?.config.strategy ??
         (ctx6.bundler === "vite"
           ? existingPluginStrategy(
               await ctx.fs.readFile(ctx6.configPath, "utf8").catch(() => "")
             )
-          : undefined);
+          : undefined) ??
+        (
+          await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
+            () => undefined
+          )
+        )?.config.strategy;
       try {
         await compile({
           project: ctx9.projectPath,

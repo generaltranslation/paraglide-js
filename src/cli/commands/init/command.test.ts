@@ -304,6 +304,27 @@ test("init and its reruns compile with the strategy in vite.config", async () =>
   );
 });
 
+test("init compiles with the plugin's strategy over paraglide.config's, like Vite", async () => {
+  await writeFile(
+    join(root, "vite.config.ts"),
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js';\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    sveltekit(),\n    paraglideVitePlugin({\n      project: './project.inlang',\n      outdir: './src/lib/paraglide',\n      strategy: ['url', 'baseLocale']\n    })\n  ]\n});\n"
+  );
+  await mkdir(join(root, "project.inlang"));
+  await writeFile(
+    join(root, "project.inlang/settings.json"),
+    JSON.stringify({ baseLocale: "en", locales: ["en", "de"], modules: [] })
+  );
+  await writeFile(
+    join(root, "project.inlang/paraglide.config.js"),
+    "export default { strategy: ['cookie', 'baseLocale'] };\n"
+  );
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true });
+  expect(
+    await readFile(join(root, "src/lib/paraglide/runtime.js"), "utf8")
+  ).toMatch(/strategy = \[\s*"url",\s*"baseLocale"\s*\]/);
+});
+
 test("an outdir read from vite.config becomes a default the prompt accepts", () => {
   const root = join(tmpdir(), "app");
   expect(asDefaultOutdir(root, "src/paraglide")).toBe("./src/paraglide");
