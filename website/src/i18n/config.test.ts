@@ -72,6 +72,18 @@ describe("paraglide website i18n config helpers", () => {
       status: 301,
     });
     expect(resolveLocaleVariantRedirect("/fr-FR/basics")).toEqual({
+      target: "/fr/basics",
+      status: 307,
+    });
+    expect(resolveLocaleVariantRedirect("/es-MX/basics")).toEqual({
+      target: "/es/basics",
+      status: 307,
+    });
+    expect(resolveLocaleVariantRedirect("/ja-JP/basics")).toEqual({
+      target: "/ja/basics",
+      status: 307,
+    });
+    expect(resolveLocaleVariantRedirect("/de-DE/basics")).toEqual({
       target: "/en/basics",
       status: 301,
     });
@@ -85,7 +97,12 @@ describe("paraglide website i18n config helpers", () => {
     expect(buildLocalizedLinks("/basics", "zh")).toEqual([
       { rel: "canonical", href: "https://paraglidejs.com/zh/basics" },
       { rel: "alternate", hrefLang: "en", href: "https://paraglidejs.com/en/basics" },
+      { rel: "alternate", hrefLang: "es", href: "https://paraglidejs.com/es/basics" },
+      { rel: "alternate", hrefLang: "fr", href: "https://paraglidejs.com/fr/basics" },
       { rel: "alternate", hrefLang: "zh", href: "https://paraglidejs.com/zh/basics" },
+      { rel: "alternate", hrefLang: "ja", href: "https://paraglidejs.com/ja/basics" },
+      { rel: "alternate", hrefLang: "it", href: "https://paraglidejs.com/it/basics" },
+      { rel: "alternate", hrefLang: "ru", href: "https://paraglidejs.com/ru/basics" },
       { rel: "alternate", hrefLang: "x-default", href: "https://paraglidejs.com/en/basics" },
     ]);
   });
@@ -93,7 +110,12 @@ describe("paraglide website i18n config helpers", () => {
   it("picks best supported locale from Accept-Language", () => {
     expect(pickLocaleFromAcceptLanguage("zh-CN,zh;q=0.9,en;q=0.8")).toBe("zh");
     expect(pickLocaleFromAcceptLanguage("en-US,en;q=0.9,zh;q=0.5")).toBe("en");
-    expect(pickLocaleFromAcceptLanguage("fr-FR,fr;q=0.9")).toBeNull();
+    expect(pickLocaleFromAcceptLanguage("fr-FR,fr;q=0.9")).toBe("fr");
+    expect(pickLocaleFromAcceptLanguage("es-419,es;q=0.9")).toBe("es");
+    expect(pickLocaleFromAcceptLanguage("ja-JP,ja;q=0.9")).toBe("ja");
+    expect(pickLocaleFromAcceptLanguage("it-IT,it;q=0.9")).toBe("it");
+    expect(pickLocaleFromAcceptLanguage("ru-RU,ru;q=0.9")).toBe("ru");
+    expect(pickLocaleFromAcceptLanguage("de-DE,de;q=0.9")).toBeNull();
     expect(pickLocaleFromAcceptLanguage(null)).toBeNull();
   });
 });
