@@ -5,7 +5,7 @@ describe("Vercel routing middleware", () => {
   it("redirects / to /zh when Chinese is the highest-ranked supported Accept-Language", () => {
     const res = middleware(
       new Request("https://paraglidejs.com/", {
-        headers: { "accept-language": "fr-CA,zh-CN;q=0.9,en;q=0.8" },
+        headers: { "accept-language": "de-DE,zh-CN;q=0.9,en;q=0.8" },
       }),
     );
 
@@ -13,6 +13,14 @@ describe("Vercel routing middleware", () => {
     expect(res.headers.get("location")).toBe("https://paraglidejs.com/zh");
     expect(res.headers.get("cache-control")).toBe("private, no-store");
     expect(res.headers.get("vary")).toBe("Accept-Language, Cookie");
+
+    const frRes = middleware(
+      new Request("https://paraglidejs.com/", {
+        headers: { "accept-language": "fr-CA,zh-CN;q=0.9,en;q=0.8" },
+      }),
+    );
+    expect(frRes.status).toBe(307);
+    expect(frRes.headers.get("location")).toBe("https://paraglidejs.com/fr");
   });
 
   it("skips q=0 languages and routes zh;q=0,en;q=1 to /en", () => {
@@ -59,7 +67,7 @@ describe("Vercel routing middleware", () => {
       new Request("https://paraglidejs.com/", {
         headers: {
           cookie: "PARAGLIDE_LOCALE=%",
-          "accept-language": "fr-CA,zh-CN;q=0.9,en;q=0.8",
+          "accept-language": "de-DE,zh-CN;q=0.9,en;q=0.8",
         },
       }),
     );

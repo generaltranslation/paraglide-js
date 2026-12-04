@@ -85,8 +85,11 @@ export function BenchmarkExplorer() {
       <p className="mb-4 text-sm text-slate-600">
         {m.benchmark_subtitle({ repeats: String(data.settings.repeats) })}
       </p>
-      <div className="mb-6 grid grid-cols-2 gap-4">
-        <label className="text-sm font-medium" htmlFor={`${id}-locales`}>
+      <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <label
+          className="flex flex-col justify-between text-sm font-medium"
+          htmlFor={`${id}-locales`}
+        >
           {m.benchmark_label_locales()}
           <select
             id={`${id}-locales`}
@@ -101,7 +104,10 @@ export function BenchmarkExplorer() {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium" htmlFor={`${id}-used`}>
+        <label
+          className="flex flex-col justify-between text-sm font-medium"
+          htmlFor={`${id}-used`}
+        >
           {m.benchmark_label_used()}
           <select
             id={`${id}-used`}
@@ -118,7 +124,10 @@ export function BenchmarkExplorer() {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium" htmlFor={`${id}-total`}>
+        <label
+          className="flex flex-col justify-between text-sm font-medium"
+          htmlFor={`${id}-total`}
+        >
           {m.benchmark_label_total()}
           <select
             id={`${id}-total`}
@@ -135,7 +144,10 @@ export function BenchmarkExplorer() {
             ))}
           </select>
         </label>
-        <label className="text-sm font-medium" htmlFor={`${id}-metric`}>
+        <label
+          className="flex flex-col justify-between text-sm font-medium"
+          htmlFor={`${id}-metric`}
+        >
           {m.benchmark_label_metric()}
           <select
             id={`${id}-metric`}

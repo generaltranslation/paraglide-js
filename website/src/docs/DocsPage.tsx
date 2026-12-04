@@ -169,9 +169,9 @@ export function DocsPage({
             <section className="min-h-[calc(100vh-4rem)] min-w-0 flex-1 pb-16">
               {hasH1 ? (
                 <>
-                  <div className="flex items-start justify-between gap-4 pt-5">
+                  <div className="flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div
-                      className="marketplace-markdown min-w-0 flex-1 [&>h1]:!mt-0 [&>h1]:!pt-0"
+                      className="marketplace-markdown w-full min-w-0 flex-1 break-words [&>h1]:!mt-0 [&>h1]:!pt-0"
                       dangerouslySetInnerHTML={{ __html: h1Html }}
                     />
                     {copyButton}

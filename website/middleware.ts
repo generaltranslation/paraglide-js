@@ -11,7 +11,10 @@ import {
 } from "./src/i18n/config";
 
 export const config = {
-  matcher: ["/", "/((?!en/|zh/|ingest/|assets/|benchmark-data/).+)"],
+  matcher: [
+    "/",
+    "/((?!en/|es/|fr/|zh/|ja/|it/|ru/|ingest/|assets/|benchmark-data/).+)",
+  ],
 };
 
 function nextResponse(): Response {
