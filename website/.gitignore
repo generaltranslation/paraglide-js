@@ -1,0 +1,11 @@
+dist
+.tanstack
+.nitro
+.wrangler
+src/paraglide
+project.inlang/cache
+content-i18n
+gt-lock.json
+messages/*.json
+!messages/en.json
+messages/*.metadata.json

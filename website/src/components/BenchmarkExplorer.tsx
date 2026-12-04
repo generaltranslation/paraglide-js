@@ -1,6 +1,13 @@
 import { useEffect, useId, useState } from "react";
 import data from "../../../benchmark/results/results.json";
 import { MarkdownHtml } from "../docs/DocsPage";
+import { m } from "../paraglide/messages";
+import { getLocale } from "../paraglide/runtime";
+import {
+  DEFAULT_LOCALE,
+  INTL_LOCALE_MAP,
+  isSupportedLocale,
+} from "../i18n/config";
 
 const names: Record<string, string> = {
   paraglide: "Paraglide JS",
@@ -11,40 +18,6 @@ const names: Record<string, string> = {
 };
 type Result = (typeof data.summary)[number];
 type Metric = "ready" | "initialBytes" | "journeyBytes";
-const metrics: Record<
-  Metric,
-  {
-    label: string;
-    controlLabel: string;
-    unit: string;
-    value: (r: Result) => number;
-  }
-> = {
-  ready: {
-    label: "Initial translated DOM readiness",
-    controlLabel: "DOM readiness (ms)",
-    unit: "ms",
-    value: (r) => r.steps.initial.readyMs.median,
-  },
-  initialBytes: {
-    label: "Initial Brotli transfer",
-    controlLabel: "Initial transfer (KiB)",
-    unit: "KiB",
-    value: (r) => r.initialWire.median / 1024,
-  },
-  journeyBytes: {
-    label: "Full journey Brotli transfer",
-    controlLabel: "Journey transfer (KiB)",
-    unit: "KiB",
-    value: (r) => r.journeyWire.median / 1024,
-  },
-};
-const steps = [
-  ["initial", "Cold visit"],
-  ["navigate", "Navigate"],
-  ["switch-locale", "Switch locale (reload)"],
-  ["revisit", "Revisit"],
-] as const;
 const number = (value: number) => value.toFixed(1);
 
 export function BenchmarkExplorer() {
@@ -55,26 +28,69 @@ export function BenchmarkExplorer() {
   const [used, setUsed] = useState(50);
   const [total, setTotal] = useState(1000);
   const [metric, setMetric] = useState<Metric>("ready");
+
+  const currentLocale = getLocale();
+  const intlLocale =
+    INTL_LOCALE_MAP[
+      isSupportedLocale(currentLocale) ? currentLocale : DEFAULT_LOCALE
+    ];
+
+  const metrics: Record<
+    Metric,
+    {
+      label: string;
+      controlLabel: string;
+      unit: string;
+      value: (r: Result) => number;
+    }
+  > = {
+    ready: {
+      label: m.benchmark_metric_ready_label(),
+      controlLabel: m.benchmark_metric_ready_control(),
+      unit: "ms",
+      value: (r) => r.steps.initial.readyMs.median,
+    },
+    initialBytes: {
+      label: m.benchmark_metric_initial_bytes_label(),
+      controlLabel: m.benchmark_metric_initial_bytes_control(),
+      unit: "KiB",
+      value: (r) => r.initialWire.median / 1024,
+    },
+    journeyBytes: {
+      label: m.benchmark_metric_journey_bytes_label(),
+      controlLabel: m.benchmark_metric_journey_bytes_control(),
+      unit: "KiB",
+      value: (r) => r.journeyWire.median / 1024,
+    },
+  };
+
+  const steps = [
+    ["initial", m.benchmark_step_initial()],
+    ["navigate", m.benchmark_step_navigate()],
+    ["switch-locale", m.benchmark_step_switch_locale()],
+    ["revisit", m.benchmark_step_revisit()],
+  ] as const;
+
   const rows = data.summary.filter(
-    (r) => r.localeCount === locales && r.used === used && r.total === total
+    (r) => r.localeCount === locales && r.used === used && r.total === total,
   );
   const selected = metrics[metric];
   const max = Math.max(...rows.map(selected.value));
+
   return (
     <section
-      aria-label="Interactive benchmark explorer"
+      aria-label={m.benchmark_explorer_aria()}
       className="my-6 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-6"
     >
       <p className="mb-4 text-sm text-slate-600">
-        {data.settings.repeats}-run medians; lower is better. Language changes
-        reload the page.
+        {m.benchmark_subtitle({ repeats: String(data.settings.repeats) })}
       </p>
       <div className="mb-6 grid grid-cols-2 gap-4">
         <label className="text-sm font-medium" htmlFor={`${id}-locales`}>
-          Locales
+          {m.benchmark_label_locales()}
           <select
             id={`${id}-locales`}
-            aria-label="Locales"
+            aria-label={m.benchmark_label_locales()}
             disabled={!interactive}
             value={locales}
             onChange={(e) => setLocales(Number(e.target.value))}
@@ -86,10 +102,10 @@ export function BenchmarkExplorer() {
           </select>
         </label>
         <label className="text-sm font-medium" htmlFor={`${id}-used`}>
-          Messages used per route
+          {m.benchmark_label_used()}
           <select
             id={`${id}-used`}
-            aria-label="Messages used per route"
+            aria-label={m.benchmark_label_used()}
             disabled={!interactive}
             value={used}
             onChange={(e) => setUsed(Number(e.target.value))}
@@ -103,10 +119,10 @@ export function BenchmarkExplorer() {
           </select>
         </label>
         <label className="text-sm font-medium" htmlFor={`${id}-total`}>
-          Total catalog messages
+          {m.benchmark_label_total()}
           <select
             id={`${id}-total`}
-            aria-label="Total catalog messages"
+            aria-label={m.benchmark_label_total()}
             disabled={!interactive}
             value={total}
             onChange={(e) => setTotal(Number(e.target.value))}
@@ -120,31 +136,32 @@ export function BenchmarkExplorer() {
           </select>
         </label>
         <label className="text-sm font-medium" htmlFor={`${id}-metric`}>
-          Metric
+          {m.benchmark_label_metric()}
           <select
             id={`${id}-metric`}
-            aria-label="Metric"
+            aria-label={m.benchmark_label_metric()}
             disabled={!interactive}
             value={metric}
             onChange={(e) => setMetric(e.target.value as Metric)}
             className="mt-1 block w-full rounded-md border border-slate-300 bg-white p-2"
           >
-            {Object.entries(metrics).map(([key, m]) => (
+            {Object.entries(metrics).map(([key, metricEntry]) => (
               <option key={key} value={key}>
-                {m.controlLabel}
+                {metricEntry.controlLabel}
               </option>
             ))}
           </select>
         </label>
       </div>
       <noscript>
-        <p className="mb-3 text-sm text-slate-600">
-          All results are below. Enable JavaScript to filter.
-        </p>
+        <p className="mb-3 text-sm text-slate-600">{m.benchmark_noscript()}</p>
       </noscript>
       <p role="status" className="mb-3 text-sm text-slate-600">
-        {locales} locales · {used} messages used ·{" "}
-        {total.toLocaleString("en-US")} total messages
+        {m.benchmark_status({
+          locales: String(locales),
+          used: String(used),
+          total: total.toLocaleString(intlLocale),
+        })}
       </p>
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm">
@@ -154,10 +171,10 @@ export function BenchmarkExplorer() {
           <thead>
             <tr>
               <th scope="col" className="pb-2">
-                Implementation
+                {m.benchmark_col_implementation()}
               </th>
               <th scope="col" className="pb-2 text-right">
-                Median ({selected.unit})
+                {m.benchmark_col_median({ unit: selected.unit })}
               </th>
             </tr>
           </thead>
@@ -180,8 +197,10 @@ export function BenchmarkExplorer() {
                   {number(selected.value(r))}
                   {metric === "ready" && (
                     <span className="mt-1 block text-xs text-slate-500">
-                      {number(r.steps.initial.readyMs.min)}–
-                      {number(r.steps.initial.readyMs.max)} ms range
+                      {m.benchmark_range({
+                        min: number(r.steps.initial.readyMs.min),
+                        max: number(r.steps.initial.readyMs.max),
+                      })}
                     </span>
                   )}
                 </td>
@@ -190,23 +209,20 @@ export function BenchmarkExplorer() {
           </tbody>
         </table>
       </div>
-      <p className="mt-4 text-xs text-slate-600">
-        Translated text in the DOM, not paint or interaction readiness. Brotli
-        transfer includes response headers.
-      </p>
+      <p className="mt-4 text-xs text-slate-600">{m.benchmark_footnote()}</p>
       <details className="mt-5">
         <summary className="cursor-pointer text-sm font-medium">
-          Navigation and locale-switch timing
+          {m.benchmark_details_summary()}
         </summary>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <caption className="mb-2 text-left">
-              Median translated DOM update time by journey step (ms)
+              {m.benchmark_details_caption()}
             </caption>
             <thead>
               <tr>
                 <th scope="col" className="pr-3">
-                  Implementation
+                  {m.benchmark_col_implementation()}
                 </th>
                 {steps.map(([key, label]) => (
                   <th scope="col" className="px-2 py-2 text-right" key={key}>
@@ -234,7 +250,7 @@ export function BenchmarkExplorer() {
       </details>
       <p className="mt-5 text-xs text-slate-600">
         <a href="#methodology" className="underline">
-          Conditions, versions, and methodology
+          {m.benchmark_methodology_link()}
         </a>
       </p>
     </section>

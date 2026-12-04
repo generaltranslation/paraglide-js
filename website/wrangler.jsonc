@@ -19,5 +19,10 @@
   "vars": {
     // Public key; it also ships in the client bundle.
     "POSTHOG_KEY": "phc_rH1nuPeAuDviJYOBl36xX5g5o6j41VMK8xp12bChT2i"
+  },
+  "previews": {
+    "vars": {
+      "POSTHOG_KEY": ""
+    }
   }
 }

@@ -2,6 +2,7 @@
  * Interactive features for markdown content
  * - Copy buttons for code blocks
  */
+import { m } from "../paraglide/messages";
 
 const COPY_BUTTON_CLASS = "mwc-copy-button";
 
@@ -14,7 +15,7 @@ function ensureCopyButtons(root: Document | Element = document) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = COPY_BUTTON_CLASS;
-    button.textContent = "Copy";
+    button.textContent = m.code_copy();
 
     // Ensure pre has relative positioning for absolute button
     (pre as HTMLElement).style.position = "relative";
@@ -33,9 +34,9 @@ function handleCopyClick(event: Event) {
   navigator.clipboard.writeText(code);
 
   const previous = button.textContent;
-  button.textContent = "Copied!";
+  button.textContent = m.docs_copied();
   window.setTimeout(() => {
-    button.textContent = previous || "Copy";
+    button.textContent = previous || m.code_copy();
   }, 1500);
 }
 

@@ -152,10 +152,11 @@ describe("agent Markdown export", () => {
     let previous = -1;
     for (const page of pages) {
       const sourceUrl = `${SITE}${page.route === "/" ? "" : page.route}`;
+      const canonicalUrl = `${SITE}/en${page.route === "/" ? "" : page.route}`;
       const path = markdownPathForRoute(page.route);
       expect(files.get(path.slice(1))?.startsWith(`Source: ${sourceUrl}\n\n`), page.route).toBe(true);
       expect(headers).toContain(
-        `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${sourceUrl}>; rel="canonical"\n`
+        `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrl}>; rel="canonical"\n`
       );
       const index = full.indexOf(
         `Source: ${SITE}${page.route === "/" ? "/" : page.route}\n`
@@ -183,9 +184,9 @@ describe("agent Markdown export", () => {
       await server.listen();
       const baseUrl = server.resolvedUrls!.local[0]!;
       for (const [path, canonical] of [
-        ["/index.md", SITE],
-        ["/basics.md", `${SITE}/basics`],
-        ["/tanstack-start.md", `${SITE}/tanstack-start`],
+        ["/index.md", `${SITE}/en`],
+        ["/basics.md", `${SITE}/en/basics`],
+        ["/tanstack-start.md", `${SITE}/en/tanstack-start`],
       ]) {
         const response = await globalThis.fetch(new URL(path!, baseUrl));
         expect(response.status).toBe(200);

@@ -1,5 +1,6 @@
 import manifest from "../../../marketplace-manifest.json";
 import blogToc from "../../../blog/table_of_contents.json";
+import { SUPPORTED_LOCALES, withLocalePrefix } from "../i18n/config";
 
 export function paraglideStaticPages() {
   const paths = new Set<string>(["/"]);
@@ -19,8 +20,29 @@ export function paraglideStaticPages() {
   return Array.from(paths);
 }
 
+export function paraglideLocalizedStaticPages(): Array<{
+  path: string;
+  sitemap?: { exclude?: boolean };
+}> {
+  const canonicalPaths = paraglideStaticPages();
+  const localized: Array<{ path: string; sitemap?: { exclude?: boolean } }> =
+    [];
+
+  for (const locale of SUPPORTED_LOCALES) {
+    for (const canonicalPath of canonicalPaths) {
+      localized.push({ path: withLocalePrefix(canonicalPath, locale) });
+    }
+    localized.push({
+      path: withLocalePrefix("/not-found", locale),
+      sitemap: { exclude: true },
+    });
+  }
+
+  return localized;
+}
+
 function flattenPages(
-  pages: Record<string, string> | Record<string, Record<string, string>>
+  pages: Record<string, string> | Record<string, Record<string, string>>,
 ) {
   const flatPages: Record<string, string> = {};
   for (const [key, value] of Object.entries(pages) as Array<

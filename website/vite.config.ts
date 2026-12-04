@@ -1,14 +1,26 @@
 import { createReadStream, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv, type ConfigEnv, type Plugin } from "vite";
+import {
+  defineConfig,
+  loadEnv,
+  type ConfigEnv,
+  type Plugin,
+  type PluginOption,
+} from "vite";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import viteTsConfigPaths from "vite-tsconfig-paths";
 import tailwindcss from "@tailwindcss/vite";
 import { viteStaticCopy } from "vite-plugin-static-copy";
-import { paraglideStaticPages } from "./src/ssg/static-pages";
+import { paraglideLocalizedStaticPages } from "./src/ssg/static-pages";
 import { agentMarkdownPlugin } from "./src/ssg/agent-markdown-plugin";
+import {
+  extractLocaleFromPathname,
+  isNonLocalizedPath,
+  stripLocalePrefix,
+} from "./src/i18n/config";
 
 const websiteDir = dirname(fileURLToPath(import.meta.url));
 const blogDir = join(websiteDir, "../blog");
@@ -85,12 +97,42 @@ function serveBlogAssetsPlugin(): Plugin {
 
         response.setHeader(
           "Content-Type",
-          blogAssetMimeTypes.get(extension) ?? "application/octet-stream"
+          blogAssetMimeTypes.get(extension) ?? "application/octet-stream",
         );
         createReadStream(assetPath).pipe(response);
       });
     },
   };
+}
+
+function filterPrerenderPage(page: {
+  path: string;
+  sitemap?: { exclude?: boolean };
+}) {
+  if (isNonLocalizedPath(page.path)) {
+    page.sitemap = { ...page.sitemap, exclude: true };
+    return false;
+  }
+
+  // Skip unprefixed page routes discovered by autoStaticPathsDiscovery;
+  // at runtime, worker/index.ts redirects them to `/:locale/...`.
+  const { locale } = extractLocaleFromPathname(page.path);
+  if (!locale) {
+    page.sitemap = { ...page.sitemap, exclude: true };
+    return false;
+  }
+
+  // Skip trailing-slash duplicates like `/en/blog/`.
+  if (page.path.length > 1 && page.path.endsWith("/")) {
+    page.sitemap = { ...page.sitemap, exclude: true };
+    return false;
+  }
+
+  if (stripLocalePrefix(page.path) === "/not-found") {
+    page.sitemap = { ...page.sitemap, exclude: true };
+  }
+
+  return true;
 }
 
 export default defineConfig(({ mode, command }: ConfigEnv) => {
@@ -100,12 +142,16 @@ export default defineConfig(({ mode, command }: ConfigEnv) => {
 
   return {
     plugins: [
+      paraglideVitePlugin({
+        project: "./project.inlang",
+      }) as PluginOption,
       viteTsConfigPaths({
         projects: ["./tsconfig.json"],
       }),
       tailwindcss(),
       serveBlogAssetsPlugin(),
-      !isTest && agentMarkdownPlugin({ repoRoot: join(websiteDir, ".."), siteUrl }),
+      !isTest &&
+        agentMarkdownPlugin({ repoRoot: join(websiteDir, ".."), siteUrl }),
       !isTest &&
         viteStaticCopy({
           targets: [
@@ -115,35 +161,29 @@ export default defineConfig(({ mode, command }: ConfigEnv) => {
               dest: "../client/benchmark-data",
             })),
           ],
-          watch: command === "serve" ? { reloadPageOnChange: true } : undefined,
+          watch:
+            command === "serve" ? { reloadPageOnChange: true } : undefined,
         }),
-      tanstackStart({
-        prerender: {
-          enabled: true,
-          autoSubfolderIndex: false,
-          autoStaticPathsDiscovery: true,
-          crawlLinks: false,
-          concurrency: 8,
-          retryCount: 2,
-          retryDelay: 1000,
-          maxRedirects: 5,
-          failOnError: true,
-        },
-        sitemap: {
-          enabled: true,
-          host: siteUrl,
-        },
-        pages: [
-          ...paraglideStaticPages().map((path) => ({ path })),
-          // Static path discovery also finds the blog index route as `/blog/`.
-          // The blog is served at `/blog`, so skip the duplicate.
-          {
-            path: "/blog/",
-            prerender: { enabled: false },
-            sitemap: { exclude: true },
+      !isTest &&
+        tanstackStart({
+          prerender: {
+            enabled: true,
+            autoSubfolderIndex: false,
+            autoStaticPathsDiscovery: true,
+            crawlLinks: false,
+            concurrency: 8,
+            retryCount: 2,
+            retryDelay: 1000,
+            maxRedirects: 5,
+            failOnError: true,
+            filter: filterPrerenderPage,
           },
-        ],
-      }),
+          sitemap: {
+            enabled: true,
+            host: siteUrl,
+          },
+          pages: paraglideLocalizedStaticPages(),
+        }),
       viteReact(),
     ].filter(Boolean),
     server: {

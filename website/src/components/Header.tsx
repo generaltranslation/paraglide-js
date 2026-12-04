@@ -1,17 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { GITHUB_REPOSITORY, NPM_URL } from "../site";
-
-const SOCIAL_PROOF = {
-  npmWeeklyDownloads: {
-    label: ">1M weekly downloads",
-    title: "More than 1,000,000 weekly npm downloads",
-  },
-  githubStars: {
-    label: ">750 stars",
-    title: "More than 750 GitHub stars",
-  },
-};
+import { m } from "../paraglide/messages";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export function Header() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -31,41 +22,44 @@ export function Header() {
         </Link>
 
         <nav
-          aria-label="Primary"
+          aria-label={m.header_primary_nav_aria()}
           className="hidden items-center gap-4 text-sm font-medium text-slate-600 sm:flex"
         >
           <Link to="/blog" className="text-slate-950 hover:text-slate-600">
-            Blog
+            {m.header_blog()}
           </Link>
           <a
             href={NPM_URL}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex items-center gap-1.5 text-slate-950 hover:text-slate-600"
-            title={SOCIAL_PROOF.npmWeeklyDownloads.title}
+            title={m.header_npm_weekly_downloads_title()}
           >
             <NpmIcon />
             NPM
-            <SocialProofMetric>{SOCIAL_PROOF.npmWeeklyDownloads.label}</SocialProofMetric>
+            <SocialProofMetric>
+              {m.header_npm_weekly_downloads_label()}
+            </SocialProofMetric>
           </a>
           <a
             href={GITHUB_REPOSITORY}
             target="_blank"
             rel="noreferrer"
             className="group inline-flex items-center gap-1.5 text-slate-950 hover:text-slate-600"
-            title={SOCIAL_PROOF.githubStars.title}
+            title={m.header_github_stars_title()}
           >
             <GitHubIcon />
             GitHub
-            <SocialProofMetric>{SOCIAL_PROOF.githubStars.label}</SocialProofMetric>
+            <SocialProofMetric>{m.header_github_stars_label()}</SocialProofMetric>
           </a>
+          <LanguageSwitcher dropdownPosition="below" align="end" />
         </nav>
 
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           className="flex h-9 w-9 items-center justify-center rounded-md text-slate-600 hover:bg-slate-100 sm:hidden"
-          aria-label="Toggle menu"
+          aria-label={m.header_toggle_menu()}
           aria-controls="site-mobile-menu"
           aria-expanded={mobileMenuOpen}
         >
@@ -84,30 +78,35 @@ export function Header() {
               className="text-slate-950"
               onClick={() => setMobileMenuOpen(false)}
             >
-              Blog
+              {m.header_blog()}
             </Link>
             <a
               href={NPM_URL}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5"
-              title={SOCIAL_PROOF.npmWeeklyDownloads.title}
+              title={m.header_npm_weekly_downloads_title()}
             >
               <NpmIcon />
               NPM
-              <SocialProofMetric>{SOCIAL_PROOF.npmWeeklyDownloads.label}</SocialProofMetric>
+              <SocialProofMetric>
+                {m.header_npm_weekly_downloads_label()}
+              </SocialProofMetric>
             </a>
             <a
               href={GITHUB_REPOSITORY}
               target="_blank"
               rel="noreferrer"
               className="inline-flex items-center gap-1.5"
-              title={SOCIAL_PROOF.githubStars.title}
+              title={m.header_github_stars_title()}
             >
               <GitHubIcon />
               GitHub
-              <SocialProofMetric>{SOCIAL_PROOF.githubStars.label}</SocialProofMetric>
+              <SocialProofMetric>{m.header_github_stars_label()}</SocialProofMetric>
             </a>
+            <div className="pt-1">
+              <LanguageSwitcher dropdownPosition="below" align="start" />
+            </div>
           </div>
         </div>
       ) : null}

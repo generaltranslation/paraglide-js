@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npx -y pnpm@10.23.0 install --frozen-lockfile",
-  "buildCommand": "npx -y pnpm@10.23.0 build",
+  "buildCommand": "cd .. && npx -y pnpm@10.23.0 build:website",
   "outputDirectory": "dist/client",
   "cleanUrls": true,
   "trailingSlash": false,
@@ -23,7 +23,7 @@
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" },
         {
           "key": "Link",
-          "value": "<https://paraglidejs.com/:page>; rel=\"canonical\""
+          "value": "<https://paraglidejs.com/en/:page>; rel=\"canonical\""
         }
       ]
     },
@@ -32,7 +32,7 @@
       "headers": [
         {
           "key": "Link",
-          "value": "<https://paraglidejs.com>; rel=\"canonical\""
+          "value": "<https://paraglidejs.com/en>; rel=\"canonical\""
         }
       ]
     }

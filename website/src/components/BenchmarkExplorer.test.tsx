@@ -60,7 +60,7 @@ describe("benchmark explorer", () => {
     expect(paraglideStaticPages()).toContain("/benchmark");
     expect(buildPageHead(page).links).toContainEqual({
       rel: "canonical",
-      href: "https://paraglidejs.com/benchmark",
+      href: "https://paraglidejs.com/en/benchmark",
     });
   });
 
