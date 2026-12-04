@@ -95,3 +95,41 @@ test("lint conflicts fail before writing dependencies or replacing files", async
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test("preflightMessageLint rejects oxlint versions older than 1.88, including 0.x", async () => {
+  const root = await mkdtemp(join(tmpdir(), "paraglide-oxlint-version-"));
+  try {
+    const packageJsonPath = join(root, "package.json");
+    const ctx = {
+      fs,
+      root,
+      packageJsonPath,
+      outdir: "./src/paraglide",
+      lint: "oxlint" as const,
+    };
+    for (const version of [
+      "^0.16.0",
+      "0.15.10",
+      "~0.16.0",
+      "workspace:^0.16.0",
+      "^1.87.0",
+    ]) {
+      await writeFile(
+        packageJsonPath,
+        JSON.stringify({ devDependencies: { oxlint: version } })
+      );
+      await expect(preflightMessageLint(ctx)).rejects.toThrow(
+        "Oxlint 1.88 or later"
+      );
+    }
+    for (const version of ["^1.88.0", "^2.0.0", "latest", "catalog:"]) {
+      await writeFile(
+        packageJsonPath,
+        JSON.stringify({ devDependencies: { oxlint: version } })
+      );
+      await expect(preflightMessageLint(ctx)).resolves.toBeUndefined();
+    }
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
