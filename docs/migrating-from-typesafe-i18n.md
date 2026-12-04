@@ -58,17 +58,32 @@ import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const i18nDir = "src/i18n";
-const needsManualConversion = new Set<string>();
+const needsManualConversion = new Map<string, Set<string>>();
+const flag = (key: string, reason: string) =>
+  needsManualConversion.set(key, (needsManualConversion.get(key) ?? new Set()).add(reason));
 
 function convert(value: unknown, key: string): unknown {
   if (typeof value === "string") {
-    // plurals {{…}}, formatters and switch-case {x|…}, and index arguments {0}
-    if (/\{\{|\{[^{}]*\||\{\s*\d+\s*\}/.test(value)) needsManualConversion.add(key);
-    // typed arguments: {name:string} -> {name}
-    return value.replace(/\{\s*(\w+)\s*:\s*\w+\s*\}/g, "{$1}");
+    // {name}, {name:string}, {name?}, {name?:string}, {0:number} -> {name} / {0}
+    const converted = value.replace(
+      /\{\s*(\w+)\s*(\?)?\s*(?::\s*\w+\s*)?\}/g,
+      (_, name: string, optional?: string) => {
+        if (optional) flag(key, `optional argument {${name}?}`);
+        return `{${name}}`;
+      },
+    );
+    const plurals = /\{\{[^{}]*\}\}/g;
+    const switchCases = /\{[^{}]*\|\s*\{[^{}]*\}\s*\}/g;
+    const rest = converted.replace(plurals, "").replace(switchCases, "");
+    if (plurals.test(converted)) flag(key, "plural {{…}}");
+    if (switchCases.test(converted)) flag(key, "switch-case {x|{…}}");
+    if (/\{[^{}]*\|/.test(rest)) flag(key, "formatter {x|…}");
+    if (/\{[^{}|]*:[^{}|]*\}/.test(rest)) flag(key, "argument type that isn't one word");
+    if (/\{\s*\d+\s*\}/.test(converted)) flag(key, "index argument {0}");
+    return converted;
   }
   if (Array.isArray(value)) {
-    needsManualConversion.add(key);
+    flag(key, "array");
     return value;
   }
   return Object.fromEntries(
@@ -96,7 +111,9 @@ for (const locale of readdirSync(i18nDir, { withFileTypes: true })) {
   const json = JSON.stringify(convert(dictionary, ""), null, 2);
   writeFileSync(join("messages", `${locale.name}.json`), json + "\n");
 }
-console.log("Convert these messages by hand:", [...needsManualConversion]);
+for (const [key, reasons] of needsManualConversion) {
+  console.log(`Convert by hand: ${key} (${[...reasons].join(", ")})`);
+}
 ```
 
 Run it from the project root:
@@ -105,7 +122,7 @@ Run it from the project root:
 npx tsx scripts/export-typesafe-i18n.mts
 ```
 
-It overwrites `messages/{locale}.json`, keeps your nesting, strips argument types (`{name:string}` → `{name}`), and lists the messages that need a manual conversion in the next step. For example:
+It overwrites `messages/{locale}.json`, keeps your nesting, strips argument types (`{name:string}` → `{name}`), and lists each message that needs a manual conversion in the next step, with the reason. For example:
 
 ```ts
 // src/i18n/en/index.ts
@@ -126,7 +143,7 @@ becomes
 }
 ```
 
-and the script prints `Convert these messages by hand: [ 'apples' ]`.
+and the script prints `Convert by hand: apples (plural {{…}})`.
 
 ## 3. Map the message syntax
 
@@ -148,7 +165,7 @@ See [message keys](/message-keys) for why flat keys work best for new messages. 
 
 ### Index arguments
 
-Paraglide parameters are named. Rename `{0}`, `{1}` and update the calls:
+Paraglide parameters are named. Rename `{0}`, `{1}` (also when typed, like `{0:number}`) and update the calls:
 
 ```diff
 - "apples": "{0} apples"
@@ -159,6 +176,13 @@ Paraglide parameters are named. Rename `{0}`, `{1}` and update the calls:
 LL.apples(12); // typesafe-i18n
 m.apples({ count: 12 }); // Paraglide
 ```
+
+### Optional arguments
+
+typesafe-i18n renders nothing for an optional argument (`{name?}` or `{name?:string}`) that you leave out. Paraglide parameters are always required, and a missing one renders as `undefined`. The script turns `{name?:string}` into `{name}` and lists the message, so review each call:
+
+- Where leaving the value empty is fine, pass an empty string: `m.greeting({ name: user.name ?? "" })`. With `strict` on, TypeScript reports any call that could pass `undefined`.
+- Where the surrounding text should disappear too, use two messages, for example `greeting` ("Hello {name}!") and `greeting_anonymous` ("Hello!"), and choose one in code.
 
 ### Plurals
 
