@@ -319,3 +319,18 @@ test("a strategy in paraglide.config isn't overridden", async () => {
   expect(config).toContain('outdir: "./src/lib/paraglide"');
   expect(config).not.toContain("strategy");
 });
+
+test("a rerun on a SvelteKit app from an earlier init keeps its outdir and adds the strategy", async () => {
+  // What init wrote before it knew SvelteKit.
+  const earlier =
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js'\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [paraglideVitePlugin({ project: \"./project.inlang\", outdir: \"./src/paraglide\", emitTsDeclarations: true }),sveltekit()]\n});\n";
+  await writeFile(join(root, "vite.config.ts"), earlier);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true, compile: false });
+  expect(await readFile(join(root, "vite.config.ts"), "utf8")).toBe(
+    earlier.replace(
+      "paraglideVitePlugin({",
+      'paraglideVitePlugin({ strategy: ["url","cookie","baseLocale"],'
+    )
+  );
+});

@@ -35,7 +35,10 @@ import {
   DEFAULT_PROJECT_PATH,
   DEFAULT_OUTDIR,
 } from "../../../services/config/defaults.js";
-import { updateViteConfig } from "../../steps/add-vite-plugin.js";
+import {
+  existingPluginOutdir,
+  updateViteConfig,
+} from "../../steps/add-vite-plugin.js";
 import { loadParaglideConfig } from "../../../services/config/load-paraglide-config.js";
 import {
   SVELTEKIT_DEFAULT_OUTDIR,
@@ -136,10 +139,18 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       .strategy === undefined
       ? SVELTEKIT_DEFAULT_STRATEGY
       : undefined;
+  // A rerun keeps the outdir the plugin already compiles to, e.g. one from
+  // an earlier init. New SvelteKit setups match `npx sv add paraglide`.
+  const configuredOutdir =
+    detected.bundler === "vite"
+      ? existingPluginOutdir(
+          await ctx.fs.readFile(detected.configPath, "utf8").catch(() => "")
+        )
+      : undefined;
   const ctx4 = await promptForOutdir({
     ...ctx2,
-    // Matches `npx sv add paraglide`, so a rerun on top of it lines up.
-    defaultOutdir: isSvelteKit ? SVELTEKIT_DEFAULT_OUTDIR : undefined,
+    defaultOutdir:
+      configuredOutdir ?? (isSvelteKit ? SVELTEKIT_DEFAULT_OUTDIR : undefined),
   });
   const normalizedOutput =
     "./" +

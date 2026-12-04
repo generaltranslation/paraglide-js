@@ -64,6 +64,24 @@ type UpdateResult =
       updated?: undefined;
     };
 
+const PLUGIN_CALL = /\bparaglideVitePlugin\s*\(\s*\{([\s\S]*?)\}\s*\)/;
+
+/**
+ * The outdir an existing `paraglideVitePlugin({ outdir })` call sets, so a
+ * rerun of init keeps it. Undefined if there's no call or it can't be read.
+ */
+export function existingPluginOutdir(config: string): string | undefined {
+  if (!config.includes("@inlang/paraglide-js")) return undefined;
+  const call = config.match(PLUGIN_CALL);
+  if (!call) return undefined;
+  try {
+    const outdir = JSON5.parse("{" + call[1] + "}").outdir;
+    return typeof outdir === "string" ? outdir : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * @private Only exported for testings
  */
@@ -75,9 +93,7 @@ export function updateViteConfig(args: {
   strategy?: readonly string[];
 }): UpdateResult {
   if (args.config.includes("@inlang/paraglide-js")) {
-    const call = args.config.match(
-      /\bparaglideVitePlugin\s*\(\s*\{([\s\S]*?)\}\s*\)/
-    );
+    const call = args.config.match(PLUGIN_CALL);
     if (!call)
       return {
         ok: false,
