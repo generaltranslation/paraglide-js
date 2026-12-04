@@ -178,6 +178,32 @@ const view = (
 );
 ```
 
+### Angular
+
+Package: [`@inlang/paraglide-js-angular`](https://www.npmjs.com/package/@inlang/paraglide-js-angular)
+
+Give each tag a template with `*paraglideMarkup`, and render its content with `[paraglideChildren]`:
+
+```ts
+import { ParaglideChildren, ParaglideMarkup, ParaglideMessage } from "@inlang/paraglide-js-angular";
+import * as m from "./paraglide/messages.js";
+
+@Component({
+  selector: "app-cta",
+  imports: [ParaglideMessage, ParaglideMarkup, ParaglideChildren],
+  template: `
+    <paraglide-message [message]="cta">
+      <a *paraglideMarkup="'link'; let tag" [href]="tag.options['to']"><ng-container [paraglideChildren]="tag" /></a>
+    </paraglide-message>
+  `,
+})
+export class ContactCta {
+  protected readonly cta = m.cta;
+}
+```
+
+See the [Angular guide](https://paraglidejs.com/angular#6-rich-text).
+
 ## Low-level API: `message.parts()`
 
 If you want custom rendering, use `parts()` directly:

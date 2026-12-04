@@ -28,11 +28,17 @@ try {
   assert.match(en.html, /<h1>Hello Angular!<\/h1>/);
   assert.match(en.html, /<a href="https:\/\/paraglidejs.com\/markup">terms of service<\/a>\./);
   assert.match(en.vary ?? '', /Cookie/);
+  // Nested markup renders through <paraglide-message> templates.
+  assert.match(
+    en.html,
+    /<strong>Paraglide JS<\/strong> compiles your messages\. <a href="https:\/\/paraglidejs.com\/angular">Read the <em>Angular guide<\/em><\/a>\./,
+  );
 
   const de = await render({ cookie: 'PARAGLIDE_LOCALE=de' });
   assert.match(de.html, /<html lang="de" dir="ltr"/);
   assert.match(de.html, /<h1>Hallo Angular!<\/h1>/);
   assert.match(de.html, />Nutzungsbedingungen<\/a>\./);
+  assert.match(de.html, /Lies den <em>Angular-Leitfaden<\/em><\/a>\./);
 
   const preferred = await render({ 'accept-language': 'de-DE,de;q=0.9' });
   assert.match(preferred.html, /<h1>Hallo Angular!<\/h1>/);

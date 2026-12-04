@@ -110,7 +110,7 @@ export function angularNextSteps(args: { ssr: boolean }): string {
   return (
     `Angular: run \`npm run ${ANGULAR_WATCH_SCRIPT_NAME}\` next to \`npm start\` to recompile when messages change.` +
     (args.ssr
-      ? " For server-side rendering, wrap the Angular request handler in src/server.ts with paraglideMiddleware and render routes per request (RenderMode.Server)."
+      ? " For server-rendered pages in each visitor's language, install @inlang/paraglide-js-angular, use paraglideRequestHandler (it runs paraglideMiddleware) in src/server.ts and provideParaglideServer in app.config.server.ts, and render routes per request (RenderMode.Server)."
       : "") +
     " Guide: https://paraglidejs.com/angular"
   );

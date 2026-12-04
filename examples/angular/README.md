@@ -28,9 +28,12 @@ In an existing app, start from the directory that contains `angular.json`. This 
 ```sh
 npx @inlang/paraglide-js@latest init
 npm install
+npm install @inlang/paraglide-js-angular
 ```
 
 `init` creates `project.inlang/settings.json` and `messages/`, adds `@inlang/paraglide-js` to `devDependencies`, and, because it finds `angular.json`, adds the compile scripts from step 4 and runs the compiler before `ng build` and `ng serve`. It then compiles once so that `src/paraglide` exists. Inspect its changes before continuing. For unattended setup (CI, coding agents), add `--yes`.
+
+`@inlang/paraglide-js-angular` is optional and small: a component for messages with markup (step 6) and two helpers for server-side rendering (step 7). Plain-text messages need nothing but the compiled `m` functions.
 
 To set up the project by hand instead, follow steps 3 and 4.
 
@@ -164,54 +167,83 @@ Import messages with `import * as m` or by name (`import { greeting } from '../p
 
 ## 6. Rich text
 
-Messages can contain markup, such as `{#link}terms of service{/link}`, so translators decide where the link goes in each language. `m.terms()` returns the text without the markup; `m.terms.parts()` returns text and markup parts. Paraglide has no Angular markup component yet; this helper turns the parts into text runs a template can render:
+Messages can contain markup, such as `{#link}terms of service{/link}`, so translators decide where the link goes in each language. `m.terms()` returns the text without the markup. To render the markup, use `<paraglide-message>` and give each tag a template:
 
 ```ts
-// src/app/markup.ts
-import type { MessagePart } from '../paraglide/runtime.js';
+import { ParaglideChildren, ParaglideMarkup, ParaglideMessage } from '@inlang/paraglide-js-angular';
 
-export type MarkupSegment = { text: string; markup?: string };
-
-export function markupSegments(parts: MessagePart[]): MarkupSegment[] {
-  const open: string[] = [];
-  const segments: MarkupSegment[] = [];
-  for (const part of parts) {
-    if (part.type === 'markup-start') open.push(part.name);
-    else if (part.type === 'markup-end') open.pop();
-    else if (part.type === 'text') segments.push({ text: part.value, markup: open.at(-1) });
-  }
-  return segments;
+@Component({
+  imports: [ParaglideMessage, ParaglideMarkup, ParaglideChildren],
+  // ...
+})
+export class App {
+  protected readonly messages = { terms: m.terms /* , ... */ };
 }
 ```
 
-Add `protected readonly terms = markupSegments(m.terms.parts());` to the component and render it. Keep the blocks on one line, or Angular adds spaces around the link:
-
 ```html
 <p>
-  @for (segment of terms; track $index) {@if (segment.markup === 'link') {<a href="/terms">{{ segment.text }}</a>} @else {{{ segment.text }}}}
+  <paraglide-message [message]="messages.terms">
+    <a *paraglideMarkup="'link'; let tag" href="/terms"><ng-container [paraglideChildren]="tag" /></a>
+  </paraglide-message>
 </p>
 ```
 
-Tag names like `link` are yours to choose; Paraglide never turns them into HTML on its own. The helper covers wrapping tags one level deep. See [Markup](https://paraglidejs.com/markup) for nested and standalone tags, options and attributes. Avoid building HTML strings and binding them with `[innerHTML]`.
+`*paraglideMarkup="'link'"` matches the tag name in the message, and `[paraglideChildren]` renders the text and tags inside it, so nested tags such as `{#link}Read the {#em}guide{/em}{/link}` work too. `tag.options` and `tag.attributes` carry the tag's options and attributes, such as `to` in `{#link to=|/terms|}`. Tags without a template render only their content. Pass parameters with `[inputs]="{ name: 'Ada' }"`.
+
+Tag names like `link` are yours to choose; Paraglide never turns them into HTML on its own. See [Markup](https://paraglidejs.com/markup). Avoid building HTML strings and binding them with `[innerHTML]`.
 
 ## 7. Server-side rendering with @angular/ssr
 
 On the server, `paraglideMiddleware()` picks the locale for each request and keeps it separate from concurrent requests. Three changes wire it into Angular's Express server.
 
-In `src/server.ts`, wrap the Angular request handler:
+In `src/server.ts`, replace the generated `app.use((req, res, next) => { angularApp.handle(req)... })` handler with:
 
 ```ts
-import {
-  AngularNodeAppEngine,
-  createNodeRequestHandler,
-  createWebRequestFromNodeRequest,
-  isMainModule,
-  writeResponseToNodeResponse,
-} from '@angular/ssr/node';
+import { paraglideRequestHandler } from '@inlang/paraglide-js-angular/node';
 import { getServerAsyncLocalStorage } from './paraglide/runtime.js';
 import { paraglideMiddleware } from './paraglide/server.js';
 
 // ... keep the generated `app`, `angularApp` and static file setup
+
+app.use(paraglideRequestHandler(angularApp, { paraglideMiddleware, getServerAsyncLocalStorage }));
+```
+
+In `src/app/app.config.server.ts`, add `provideParaglideServer()`:
+
+```ts
+import { mergeApplicationConfig, ApplicationConfig } from '@angular/core';
+import { provideServerRendering, withRoutes } from '@angular/ssr';
+import { provideParaglideServer } from '@inlang/paraglide-js-angular';
+import * as runtime from '../paraglide/runtime.js';
+import { appConfig } from './app.config';
+import { serverRoutes } from './app.routes.server';
+
+const serverConfig: ApplicationConfig = {
+  providers: [provideServerRendering(withRoutes(serverRoutes)), provideParaglideServer(runtime)],
+};
+
+export const config = mergeApplicationConfig(appConfig, serverConfig);
+```
+
+The Angular CLI bundles `server.ts` separately from your app, so each bundle has its own copy of the Paraglide runtime. `paraglideRequestHandler()` passes the middleware's request storage through Angular's request context, and `provideParaglideServer()` hands it to the app's copy. Without the provider, every server-rendered page comes out in the base locale.
+
+Finally, render pages per request. New projects prerender every route at build time, which would freeze each page in the base locale. In `src/app/app.routes.server.ts`:
+
+```ts
+import { RenderMode, ServerRoute } from '@angular/ssr';
+
+export const serverRoutes: ServerRoute[] = [{ path: '**', renderMode: RenderMode.Server }];
+```
+
+The server now sends HTML in the visitor's language, with `lang` and `dir` set on `<html>`, and adds `Vary: Cookie, Accept-Language` so caches keep the languages apart. The browser reads the same cookie, so hydration finds the same text. `ng serve` uses the same `server.ts`, so this also works in development.
+
+### SSR without the package
+
+The handler and provider are short. In `server.ts`:
+
+```ts
+import { createWebRequestFromNodeRequest, writeResponseToNodeResponse } from '@angular/ssr/node';
 
 app.use(async (req, res, next) => {
   try {
@@ -226,51 +258,14 @@ app.use(async (req, res, next) => {
 });
 ```
 
-Replace the generated `app.use((req, res, next) => { angularApp.handle(req)... })` handler with this one.
-
-The Angular CLI bundles `server.ts` separately from your app, so each bundle has its own copy of the Paraglide runtime. The middleware's request storage travels to the app through Angular's request context. In `src/app/app.config.server.ts`, hand it to the app's copy:
+In `app.config.server.ts`, add this provider:
 
 ```ts
-import {
-  mergeApplicationConfig,
-  ApplicationConfig,
-  inject,
-  provideEnvironmentInitializer,
-  REQUEST_CONTEXT,
-} from '@angular/core';
-import { provideServerRendering, withRoutes } from '@angular/ssr';
-import { overwriteServerAsyncLocalStorage } from '../paraglide/runtime.js';
-import { appConfig } from './app.config';
-import { serverRoutes } from './app.routes.server';
-
-type ParaglideRequestContext = {
-  paraglideStorage?: Parameters<typeof overwriteServerAsyncLocalStorage>[0];
-};
-
-const serverConfig: ApplicationConfig = {
-  providers: [
-    provideServerRendering(withRoutes(serverRoutes)),
-    provideEnvironmentInitializer(() => {
-      const context = inject(REQUEST_CONTEXT, { optional: true }) as ParaglideRequestContext | null;
-      if (context?.paraglideStorage) overwriteServerAsyncLocalStorage(context.paraglideStorage);
-    }),
-  ],
-};
-
-export const config = mergeApplicationConfig(appConfig, serverConfig);
+provideEnvironmentInitializer(() => {
+  const context = inject(REQUEST_CONTEXT, { optional: true }) as { paraglideStorage?: any } | null;
+  if (context?.paraglideStorage) overwriteServerAsyncLocalStorage(context.paraglideStorage);
+}),
 ```
-
-Without this provider, every server-rendered page comes out in the base locale.
-
-Finally, render pages per request. New projects prerender every route at build time, which would freeze each page in the base locale. In `src/app/app.routes.server.ts`:
-
-```ts
-import { RenderMode, ServerRoute } from '@angular/ssr';
-
-export const serverRoutes: ServerRoute[] = [{ path: '**', renderMode: RenderMode.Server }];
-```
-
-The server now sends HTML in the visitor's language, with `lang` and `dir` set on `<html>`, and adds `Vary: Cookie, Accept-Language` so caches keep the languages apart. The browser reads the same cookie, so hydration finds the same text. `ng serve` uses the same `server.ts`, so this also works in development.
 
 ## 8. Run and build
 
@@ -321,7 +316,7 @@ Localized URLs (`/de/about`) need the Angular router to understand locale prefix
 
 ### Every server-rendered page is in the base locale
 
-Check that `src/server.ts` calls `paraglideMiddleware()` and passes `paraglideStorage` to `angularApp.handle()`, that `app.config.server.ts` includes the provider from step 7, and that your server routes use `RenderMode.Server`, not `RenderMode.Prerender`.
+Check that `src/server.ts` uses `paraglideRequestHandler()`, that `app.config.server.ts` includes `provideParaglideServer(runtime)`, and that your server routes use `RenderMode.Server`, not `RenderMode.Prerender`.
 
 ### `Cannot find module '../paraglide/messages.js'`
 

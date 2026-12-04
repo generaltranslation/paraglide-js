@@ -1,4 +1,9 @@
 import { ChangeDetectionStrategy, Component, DOCUMENT, inject } from '@angular/core';
+import {
+  ParaglideChildren,
+  ParaglideMarkup,
+  ParaglideMessage,
+} from '@inlang/paraglide-js-angular';
 import * as m from '../paraglide/messages.js';
 import {
   getLocale,
@@ -7,10 +12,10 @@ import {
   setLocale,
   type Locale,
 } from '../paraglide/runtime.js';
-import { markupSegments } from './markup';
 
 @Component({
   selector: 'app-root',
+  imports: [ParaglideMessage, ParaglideMarkup, ParaglideChildren],
   templateUrl: './app.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -21,10 +26,11 @@ export class App {
     greeting: m.greeting,
     current_locale: m.current_locale,
     language_label: m.language_label,
+    intro: m.intro,
+    terms: m.terms,
   };
   protected readonly locales = locales;
   protected readonly locale = getLocale();
-  protected readonly terms = markupSegments(m.terms.parts());
 
   constructor() {
     // Runs during server rendering and in the browser, so the HTML

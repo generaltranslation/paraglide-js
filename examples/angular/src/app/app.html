@@ -14,8 +14,17 @@
     }
   </nav>
 
-  <!-- Text and @if blocks share one line so no spaces appear around the link. -->
+  <!-- Markup tags render with the matching *paraglideMarkup template. -->
   <p>
-    @for (segment of terms; track $index) {@if (segment.markup === 'link') {<a href="https://paraglidejs.com/markup">{{ segment.text }}</a>} @else {{{ segment.text }}}}
+    <paraglide-message [message]="messages.intro">
+      <strong *paraglideMarkup="'strong'; let tag"><ng-container [paraglideChildren]="tag" /></strong>
+      <a *paraglideMarkup="'link'; let tag" href="https://paraglidejs.com/angular"><ng-container [paraglideChildren]="tag" /></a>
+      <em *paraglideMarkup="'em'; let tag"><ng-container [paraglideChildren]="tag" /></em>
+    </paraglide-message>
+  </p>
+  <p>
+    <paraglide-message [message]="messages.terms">
+      <a *paraglideMarkup="'link'; let tag" href="https://paraglidejs.com/markup"><ng-container [paraglideChildren]="tag" /></a>
+    </paraglide-message>
   </p>
 </main>

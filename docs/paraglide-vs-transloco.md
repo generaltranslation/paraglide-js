@@ -35,9 +35,9 @@ Transloco, ngx-translate and Angular's built-in `@angular/localize` are all acti
 | **Switching language** | `setLocale()` reloads the page | [`setActiveLang()`](https://jsverse.gitbook.io/transloco/docs/docs-v8/core-concepts/language-api), no reload | [`use()`](https://ngx-translate.org/reference/translate-service-api/), no reload | Navigate to the other locale's build |
 | **Unused messages** | Removed by the bundler | Shipped in the loaded JSON | Shipped in the loaded JSON | Only messages in the templates are extracted |
 | **Lazy loading by feature** | Messages are split with the code that imports them | ✅ [Scopes](https://jsverse.gitbook.io/transloco/docs/docs-v8/advanced-features/lazy-load/scope-configuration) | Possible with custom loaders | Not needed |
-| **SSR with `@angular/ssr`** | `paraglideMiddleware()` in `server.ts`; [guide](https://paraglidejs.com/angular#7-server-side-rendering-with-angularssr) | Loader needs absolute URLs; its [SSR page](https://jsverse.gitbook.io/transloco/docs/docs-v8/advanced-features/ssr-support) says it is out of date | [SSR recipe](https://ngx-translate.org/recipes/ssr-and-prerender/): bundle JSON or use TransferState | [Per-locale output](https://angular.dev/guide/i18n/deploy), redirect by `Accept-Language` |
+| **SSR with `@angular/ssr`** | `paraglideMiddleware()` via `paraglideRequestHandler()`; [guide](https://paraglidejs.com/angular#7-server-side-rendering-with-angularssr) | Loader needs absolute URLs; its [SSR page](https://jsverse.gitbook.io/transloco/docs/docs-v8/advanced-features/ssr-support) says it is out of date | [SSR recipe](https://ngx-translate.org/recipes/ssr-and-prerender/): bundle JSON or use TransferState | [Per-locale output](https://angular.dev/guide/i18n/deploy), redirect by `Accept-Language` |
 | **Plurals / ICU** | [Variants](https://paraglidejs.com/variants); [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) | [messageformat plugin](https://jsverse.gitbook.io/transloco/docs/docs-v8/plugins-and-extensions/message-format) | Third-party [messageformat compiler](https://ngx-translate.org/resources/plugins/) | ✅ ICU in templates |
-| **Rich text** | [Markup](https://paraglidejs.com/markup) parts; no Angular component yet | No markup component in its docs | `TranslateSlotsComponent` (v18) | Elements inside `i18n` blocks |
+| **Rich text** | `<paraglide-message>` with a template per [markup](https://paraglidejs.com/markup) tag | No markup component in its docs | `TranslateSlotsComponent` (v18) | Elements inside `i18n` blocks |
 | **Message files** | JSON (inlang message format) or other formats via plugins | JSON | JSON | XLIFF 1.2/2.0, XMB, JSON, ARB via [`ng extract-i18n`](https://angular.dev/guide/i18n/translation-files) |
 | **Frameworks** | Angular, React, Vue, Svelte, Solid, Astro, vanilla JS | Angular | Angular | Angular |
 | **Weekly npm downloads (Dec 2026)** | | ~530k (`@jsverse/transloco`) | ~1.95M | ~1.85M (all `@angular/localize` users) |
@@ -84,13 +84,13 @@ Paraglide's `setLocale()` saves the choice and reloads the page, so every compon
 
 ## Server-side rendering
 
-With `@angular/ssr`, Paraglide's middleware picks each request's locale from its cookie or `Accept-Language` header, renders the page in that language, and sets `Vary` headers. The [Angular guide](https://paraglidejs.com/angular#7-server-side-rendering-with-angularssr) shows the three changes this takes. Because translations are compiled in, there is no loader to point at an absolute URL and nothing to transfer to the client.
+With `@angular/ssr`, Paraglide's middleware picks each request's locale from its cookie or `Accept-Language` header, renders the page in that language, and sets `Vary` headers. The [Angular guide](https://paraglidejs.com/angular#7-server-side-rendering-with-angularssr) shows the three changes this takes, two of them one-liners from `@inlang/paraglide-js-angular`. Because translations are compiled in, there is no loader to point at an absolute URL and nothing to transfer to the client.
 
 Transloco's and ngx-translate's HTTP loaders need extra SSR setup: an absolute URL for the server, or bundled translations and TransferState so the browser doesn't fetch them again. `@angular/localize` deploys one prerendered or server-rendered output per locale.
 
 ## Rich text
 
-Translators often need to place a link inside a sentence. Paraglide messages can contain [markup](https://paraglidejs.com/markup) such as `{#link}terms{/link}`, and `m.terms.parts()` gives you text and markup parts to render with `@if`. Paraglide has React, Vue, Svelte and Solid components for this, but none for Angular yet; the [Angular guide](https://paraglidejs.com/angular#6-rich-text) shows a ten-line helper. ngx-translate 18 has `TranslateSlotsComponent`, and `@angular/localize` lets you keep elements inside `i18n` blocks.
+Translators often need to place a link inside a sentence. Paraglide messages can contain [markup](https://paraglidejs.com/markup) such as `{#link}terms{/link}`, and `<paraglide-message>` from `@inlang/paraglide-js-angular` renders each tag with an Angular template you provide, including nested tags (see the [Angular guide](https://paraglidejs.com/angular#6-rich-text)). ngx-translate 18 has `TranslateSlotsComponent`, and `@angular/localize` lets you keep elements inside `i18n` blocks.
 
 ## Migrating from Transloco or ngx-translate
 

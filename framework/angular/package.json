@@ -1,0 +1,63 @@
+{
+  "name": "@inlang/paraglide-js-angular",
+  "version": "0.0.0",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest",
+    "directory": "dist"
+  },
+  "author": "inlang <hello@inlang.com> (https://inlang.com/)",
+  "homepage": "https://paraglidejs.com/angular",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/generaltranslation/paraglide-js"
+  },
+  "keywords": [
+    "angular",
+    "i18n",
+    "paraglide",
+    "ssr",
+    "translation"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/types/inlang-paraglide-js-angular.d.ts",
+      "default": "./dist/fesm2022/inlang-paraglide-js-angular.mjs"
+    },
+    "./node": {
+      "types": "./dist/types/inlang-paraglide-js-angular-node.d.ts",
+      "default": "./dist/fesm2022/inlang-paraglide-js-angular-node.mjs"
+    }
+  },
+  "scripts": {
+    "build": "ng-packagr -p ng-package.json -c tsconfig.lib.json",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "@angular/core": ">=20.0.0",
+    "@angular/ssr": ">=20.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@angular/ssr": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "@types/node": "^22.12.0",
+    "ng-packagr": "^22.3.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0",
+    "typescript": "~6.0.2",
+    "vitest": "3.1.4"
+  }
+}

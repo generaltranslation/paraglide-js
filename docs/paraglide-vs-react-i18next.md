@@ -99,7 +99,7 @@ import { m } from "./paraglide/messages.js";
 />;
 ```
 
-The markup names come from your message and are type-checked. Adapters exist for [React](https://www.npmjs.com/package/@inlang/paraglide-js-react), [Svelte](https://www.npmjs.com/package/@inlang/paraglide-js-svelte), [Vue](https://www.npmjs.com/package/@inlang/paraglide-js-vue), and [Solid](https://www.npmjs.com/package/@inlang/paraglide-js-solid).
+The markup names come from your message and are type-checked. Adapters exist for [React](https://www.npmjs.com/package/@inlang/paraglide-js-react), [Svelte](https://www.npmjs.com/package/@inlang/paraglide-js-svelte), [Vue](https://www.npmjs.com/package/@inlang/paraglide-js-vue), [Solid](https://www.npmjs.com/package/@inlang/paraglide-js-solid), and [Angular](https://www.npmjs.com/package/@inlang/paraglide-js-angular).
 
 ## Pluralization & ICU
 

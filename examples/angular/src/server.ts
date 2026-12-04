@@ -1,10 +1,9 @@
 import {
   AngularNodeAppEngine,
   createNodeRequestHandler,
-  createWebRequestFromNodeRequest,
   isMainModule,
-  writeResponseToNodeResponse,
 } from '@angular/ssr/node';
+import { paraglideRequestHandler } from '@inlang/paraglide-js-angular/node';
 import express from 'express';
 import { join } from 'node:path';
 import { getServerAsyncLocalStorage } from './paraglide/runtime.js';
@@ -27,24 +26,11 @@ app.use(
 );
 
 /**
- * Render the Angular application in the visitor's language. The middleware
- * picks the locale for this request. Angular bundles this file apart from the
- * app, so the app has its own copy of the Paraglide runtime: pass the
- * middleware's request storage along, and `app.config.server.ts` hands it to
- * the app's copy. `getLocale()` then returns this request's locale anywhere
- * during rendering.
+ * Render the Angular application in the visitor's language: the middleware
+ * picks the locale for each request, and `getLocale()` returns it anywhere
+ * during rendering (with `provideParaglideServer()` in app.config.server.ts).
  */
-app.use(async (req, res, next) => {
-  try {
-    const response = await paraglideMiddleware(createWebRequestFromNodeRequest(req), () =>
-      angularApp.handle(req, { paraglideStorage: getServerAsyncLocalStorage() }),
-    );
-    if (response) await writeResponseToNodeResponse(response, res);
-    else next();
-  } catch (error) {
-    next(error);
-  }
-});
+app.use(paraglideRequestHandler(angularApp, { paraglideMiddleware, getServerAsyncLocalStorage }));
 
 /**
  * Start the server if this module is the main entry point, or it is ran via PM2.

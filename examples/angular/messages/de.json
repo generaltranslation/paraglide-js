@@ -3,5 +3,6 @@
   "greeting": "Hallo {name}!",
   "current_locale": "Aktuelle Sprache: {locale}",
   "language_label": "Sprache",
-  "terms": "Mit dem Fortfahren akzeptierst du die {#link}Nutzungsbedingungen{/link}."
+  "terms": "Mit dem Fortfahren akzeptierst du die {#link}Nutzungsbedingungen{/link}.",
+  "intro": "{#strong}Paraglide JS{/strong} kompiliert deine Nachrichten. {#link}Lies den {#em}Angular-Leitfaden{/em}{/link}."
 }
