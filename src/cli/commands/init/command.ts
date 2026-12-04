@@ -16,6 +16,7 @@ import { ENV_VARIABLES } from "../../../services/env-variables/index.js";
 import { detectBundler } from "../../steps/detect-bundler.js";
 import { addVitePlugin } from "../../steps/add-vite-plugin.js";
 import { compile } from "../../../compiler/compile.js";
+import type { CompilerOptions } from "../../../compiler/compiler-options.js";
 import {
   BYOK_URL,
   MACHINE_TRANSLATE_SCRIPT_NAME,
@@ -37,6 +38,7 @@ import {
 } from "../../../services/config/defaults.js";
 import {
   existingPluginOutdir,
+  existingPluginStrategy,
   updateViteConfig,
 } from "../../steps/add-vite-plugin.js";
 import { loadParaglideConfig } from "../../../services/config/load-paraglide-config.js";
@@ -213,12 +215,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       (await translation.writeMachineTranslation?.()) ?? true;
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
-    // The first compile must match the strategy written to vite.config.
-    let appliedStrategy: Awaited<
-      ReturnType<typeof addVitePlugin>
-    >["appliedStrategy"];
-    if (ctx6.bundler === "vite")
-      ({ appliedStrategy } = await addVitePlugin({ ...ctx6, strategy }));
+    if (ctx6.bundler === "vite") await addVitePlugin({ ...ctx6, strategy });
     else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
@@ -230,13 +227,27 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     };
     await addMessageLint({ ...ctx9, lint });
     if (options.compile !== false) {
+      // Match what Vite will generate: paraglide.config wins over the plugin.
+      const compileStrategy =
+        (
+          await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
+            () => undefined
+          )
+        )?.config.strategy ??
+        (ctx6.bundler === "vite"
+          ? existingPluginStrategy(
+              await ctx.fs.readFile(ctx6.configPath, "utf8").catch(() => "")
+            )
+          : undefined);
       try {
         await compile({
           project: ctx9.projectPath,
           outdir: ctx9.outdir,
           cleanOutdir: false,
           emitTsDeclarations: true,
-          ...(appliedStrategy && { strategy: [...appliedStrategy] }),
+          ...(compileStrategy && {
+            strategy: compileStrategy as CompilerOptions["strategy"],
+          }),
         });
         logger.success("Ran the paraglide compiler");
       } catch (error) {

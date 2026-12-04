@@ -288,15 +288,20 @@ test("SvelteKit 3 gets src/lib output, URL routing and a pointer to the hooks", 
   );
 });
 
-test("the first compile uses the strategy init wrote to vite.config", async () => {
+test("init and its reruns compile with the strategy in vite.config", async () => {
   await writeFile(join(root, "vite.config.ts"), svelteKitViteConfig);
   vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  const runtime = () =>
+    readFile(join(root, "src/lib/paraglide/runtime.js"), "utf8");
   await runInit({ yes: true });
-  const runtime = await readFile(
-    join(root, "src/lib/paraglide/runtime.js"),
-    "utf8"
+  expect(await runtime()).toMatch(
+    /strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/
   );
-  expect(runtime).toMatch(/strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/);
+  // A rerun finds the strategy already in vite.config and keeps it.
+  await runInit({ yes: true });
+  expect(await runtime()).toMatch(
+    /strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/
+  );
 });
 
 test("an outdir read from vite.config becomes a default the prompt accepts", () => {
