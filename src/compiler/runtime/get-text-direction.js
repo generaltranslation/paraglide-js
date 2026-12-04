@@ -2,6 +2,7 @@ import { getLocale } from "./get-locale.js";
 
 const rtlLanguages = new Set([
   "ar",
+  "ckb",
   "dv",
   "fa",
   "he",
@@ -12,6 +13,23 @@ const rtlLanguages = new Set([
   "ug",
   "ur",
   "yi",
+]);
+
+// Scripts written right to left. Used when a locale carries an explicit
+// script subtag, e.g. "ku-Arab" (rtl) vs "ku-Latn" (ltr).
+const rtlScripts = new Set([
+  "adlm",
+  "arab",
+  "gara",
+  "hebr",
+  "mand",
+  "mend",
+  "nkoo",
+  "rohg",
+  "samr",
+  "syrc",
+  "thaa",
+  "yezi",
 ]);
 
 /**
@@ -44,6 +62,9 @@ export function getTextDirection(locale = getLocale()) {
     // Ignore Intl.Locale parsing/runtime errors and use fallback below.
   }
 
-  const language = locale.split("-")[0]?.toLowerCase();
-  return rtlLanguages.has(language ?? "") ? "rtl" : "ltr";
+  const [language = "", script = ""] = locale.toLowerCase().split("-");
+  if (/^[a-z]{4}$/.test(script)) {
+    return rtlScripts.has(script) ? "rtl" : "ltr";
+  }
+  return rtlLanguages.has(language) ? "rtl" : "ltr";
 }
