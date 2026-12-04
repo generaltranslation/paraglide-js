@@ -13,6 +13,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 - Fully type-safe with IDE autocomplete
 - SEO-friendly localized URLs with the [i18n routing strategy](https://paraglidejs.com/strategy#url)
 - Works with CSR, SSR, and SSG
+- Sets `<html lang>` per request and supports `hreflang` alternates for SEO
 
 [Source code](https://github.com/opral/paraglide-js/tree/main/examples/sveltekit)
 
@@ -24,14 +25,24 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 npx sv add paraglide
 ```
 
+The Svelte CLI adds the Vite plugin, the hooks, `%paraglide.lang%` in `app.html` and a demo page. It doesn't turn on localized URLs such as `/de/about`, so add `strategy: ['url', 'cookie', 'baseLocale']` to `paraglideVitePlugin()` in `vite.config.ts`, as in the Vite plugin step below. Then skip to [Usage](#usage).
+
 ### Manually
 
-Install paraglide js
+Run `init` in your SvelteKit project:
+
 ```bash
-npx @inlang/paraglide-js@latest init
+npx @inlang/paraglide-js@latest init --outdir ./src/lib/paraglide
 ```
 
+`init` creates `project.inlang` and `messages/`, compiles messages to `src/lib/paraglide`, and adds the Vite plugin to `vite.config.ts`. In CI or with a coding agent, add `--yes`.
+
+> [!NOTE]
+> The snippets below use SvelteKit 3, which imports `src/lib` as `#lib`. In SvelteKit 2, use `$lib` instead of `#lib`, and import `Handle` and `Reroute` from `@sveltejs/kit` instead of `@sveltejs/kit/hooks`.
+
 #### Add the `paraglideVitePlugin()` to `vite.config.js`.
+
+`init` adds the plugin. Make sure it has a [strategy](/strategy) that starts with `url`, so localized URLs such as `/de/about` work. If you set up Paraglide by hand, add the whole call:
 
 > [!NOTE]
 > You can define strategy however you need.
@@ -70,12 +81,10 @@ See https://svelte.dev/docs/kit/accessibility#The-lang-attribute for more inform
 
 #### Add the `paraglideMiddleware()` to `src/hooks.server.ts`
 
-The hook type imports below use SvelteKit 3. For SvelteKit 2, import `Handle` and `Reroute` from `@sveltejs/kit` instead.
-
 ```typescript
 import type { Handle } from '@sveltejs/kit/hooks';
-import { paraglideMiddleware } from '$lib/paraglide/server';
-import { getTextDirection } from '$lib/paraglide/runtime';
+import { paraglideMiddleware } from '#lib/paraglide/server.js';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
 
 // creating a handle to use the paraglide middleware
 const paraglideHandle: Handle = ({ event, resolve }) =>
@@ -101,7 +110,7 @@ IMPORTANT: The `reroute()` function must be exported from the `src/hooks.ts` fil
 
 ```typescript
 import type { Reroute } from '@sveltejs/kit/hooks';
-import { deLocalizeUrl } from '$lib/paraglide/runtime';
+import { deLocalizeUrl } from '#lib/paraglide/runtime.js';
 
 export const reroute: Reroute = (request) => {
   return deLocalizeUrl(request.url).pathname;
@@ -111,8 +120,8 @@ export const reroute: Reroute = (request) => {
 ## Usage
 
 ```js
-import { m } from '$lib/paraglide/messages.js';
-import { getLocale, setLocale } from '$lib/paraglide/runtime.js';
+import { m } from '#lib/paraglide/messages.js';
+import { getLocale, setLocale } from '#lib/paraglide/runtime.js';
 
 // Use messages
 m.greeting({ name: 'World' }); // "Hello World!"
@@ -124,6 +133,36 @@ setLocale('de'); // switches to German
 
 [Learn more about messages, parameters, and locale management →](/basics)
 
+## SEO
+
+### `<html lang>` and text direction
+
+The `%lang%` and `%dir%` placeholders in `src/app.html` are replaced by the `handle` hook above, so every server-rendered or prerendered page declares its locale.
+
+### `hreflang` alternates
+
+Tell search engines about the other language versions of each page in the root `+layout.svelte`. `hreflang` URLs must be absolute, so use your production origin:
+
+```svelte
+<script lang="ts">
+  import { page } from '$app/state';
+  import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
+
+  const siteUrl = 'https://example.com'; // your production origin
+  const alternate = (locale: (typeof locales)[number]) =>
+    new URL(localizeHref(page.url.pathname, { locale }), siteUrl).href;
+</script>
+
+<svelte:head>
+  {#each locales as locale}
+    <link rel="alternate" hreflang={locale} href={alternate(locale)} />
+  {/each}
+  <link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />
+</svelte:head>
+```
+
+Use the same URLs in your sitemap. [`generateStaticLocalizedUrls()`](/static-site-generation#page-discovery) lists every localized URL of a set of paths.
+
 ## Static site generation (SSG)
 
 Enable [pre-rendering](https://svelte.dev/docs/kit/page-options#prerender) by adding the following line to `routes/+layout.ts`:
@@ -133,29 +172,31 @@ Enable [pre-rendering](https://svelte.dev/docs/kit/page-options#prerender) by ad
 +export const prerender = true;
 ```
 
-Then add a locale switcher in `routes/+layout.svelte` to generate all pages during build time. SvelteKit crawls anchor tags during the build and is, thereby, able to generate all pages statically. If you already have a visible locale switcher that links to every locale variant, nothing extra is required. Add `data-sveltekit-reload` (see [paraglide-js#472](https://github.com/opral/paraglide-js/issues/472)) so locale switches trigger a full reload and the new locale is applied.
+Then add a locale switcher to `src/routes/+layout.svelte`. SvelteKit crawls links during the build, so a switcher that links to every locale prerenders every localized page. `data-sveltekit-reload` makes a locale switch load a new document, so the URL, the server-rendered HTML and the runtime locale stay in sync (see [paraglide-js#472](https://github.com/opral/paraglide-js/issues/472)). `setLocale()` already reloads by default.
 
-Add `data-sveltekit-reload` to links that cross locales so the localized URL,
-server-rendered document, and runtime locale stay in sync. `setLocale()`
-already reloads by default.
-
-```diff
-<script>
-  import { page } from '$app/state';
+```svelte
+<!-- src/routes/+layout.svelte -->
+<script lang="ts">
+  import type { Path } from '$app/types';
   import { resolve } from '$app/paths';
-  import { locales, localizeHref } from '$lib/paraglide/runtime';
+  import { page } from '$app/state';
+  import { locales, localizeHref } from '#lib/paraglide/runtime.js';
+
+  let { children } = $props();
 </script>
 
-<nav class="locale-switcher" aria-label="Languages">
-  {#each locales as locale}
-    <a href={resolve(localizeHref(page.url.pathname, { locale }))} data-sveltekit-reload>
+<nav aria-label="Languages">
+  {#each locales as locale (locale)}
+    <a href={resolve(localizeHref(page.url.pathname, { locale }) as Path)} data-sveltekit-reload>
       {locale}
     </a>
   {/each}
 </nav>
 
-<slot></slot>
+{@render children()}
 ```
+
+To prerender a route with a required `[locale]` parameter instead, export [`entries()`](/static-site-generation#sveltekit-entries) from that route.
 
 If you use the static adapter's SPA fallback mode, make asset paths absolute
 to avoid locale-prefixed 404s (see
@@ -181,11 +222,13 @@ export default config;
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=sveltekit), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=sveltekit), which maintains Paraglide JS. One command fills every missing translation and signs you in through your browser the first time:
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --provider gt --project ./project.inlang
 ```
+
+Rerun it whenever you add or change messages in your base locale. `init --machine-translation gt` saves it as `npm run machine-translate`.
 
 See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
 

@@ -1,8 +1,20 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { locales, localizeHref } from '$lib/paraglide/runtime';
+  import { baseLocale, locales, localizeHref } from '$lib/paraglide/runtime';
+
+  // Your production origin. Search engines need absolute hreflang URLs.
+  const siteUrl = 'https://example.com';
+  const alternate = (locale: (typeof locales)[number]) =>
+    new URL(localizeHref(page.url.pathname, { locale }), siteUrl).href;
 </script>
+
+<svelte:head>
+  {#each locales as locale}
+    <link rel="alternate" hreflang={locale} href={alternate(locale)} />
+  {/each}
+  <link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />
+</svelte:head>
 
 <nav class="locale-switcher" aria-label="Languages">
   {#each locales as locale}
