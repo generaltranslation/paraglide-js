@@ -30,6 +30,11 @@ export type DocsHeading = {
   level: number;
 };
 
+export type HeadingIdEntry = {
+  id: string;
+  level: number;
+};
+
 export type DocsSection = {
   title: string;
   pages: DocsNavPage[];
@@ -92,7 +97,20 @@ export async function loadDocsPage(
     normalizeMarkdownAlerts(resolveHtmlLinks(parsed.html, sourceUrl, pageLinkMap)),
     activeLocale,
   );
-  const { html: markdown, headings } = extractHeadingsAndInjectIds(html);
+  let preferredHeadings: HeadingIdEntry[] | undefined;
+  if (activeLocale !== DEFAULT_LOCALE && !mirrorSpec) {
+    const englishContent = await loadMarkdownSource(source, DEFAULT_LOCALE);
+    if (englishContent !== content) {
+      const englishParsed = await parse(englishContent);
+      preferredHeadings = extractHeadingsAndInjectIds(
+        englishParsed.html,
+      ).allHeadings;
+    }
+  }
+  const { html: markdown, headings } = extractHeadingsAndInjectIds(
+    html,
+    preferredHeadings,
+  );
   const { prevRoute, nextRoute } = getPageNeighbors(flatPages, pagePath);
 
   return {
@@ -549,28 +567,47 @@ function extractSearchAndHash(value: string) {
   }
 }
 
-export function extractHeadingsAndInjectIds(html: string): {
+export function extractHeadingsAndInjectIds(
+  html: string,
+  preferredHeadings?: HeadingIdEntry[],
+): {
   html: string;
   headings: DocsHeading[];
+  allHeadings: HeadingIdEntry[];
 } {
   const headings: DocsHeading[] = [];
-  const headingRegex = /<h([1-3])([^>]*)>(.*?)<\/h\1>/gis;
+  const allHeadings: HeadingIdEntry[] = [];
+  const headingRegex = /<h([1-6])([^>]*)>(.*?)<\/h\1>/gis;
   const usedIds = new Set<string>();
+  const preferredByLevel = new Map<number, string[]>();
+
+  if (preferredHeadings) {
+    for (const entry of preferredHeadings) {
+      const queue = preferredByLevel.get(entry.level) ?? [];
+      queue.push(entry.id);
+      preferredByLevel.set(entry.level, queue);
+    }
+  }
 
   const updatedHtml = html.replace(
     headingRegex,
     (_match, level, attrs, inner) => {
+      const numericLevel = Number(level);
       const text = decodeHtmlEntities(stripHtml(String(inner))).trim();
       if (!text) return _match;
-      const baseId = slugifyHeading(text);
+      const preferredId = preferredByLevel.get(numericLevel)?.shift();
+      const baseId = preferredId || slugifyHeading(text);
       const id = uniqueHeadingId(baseId, usedIds);
-      headings.push({ id, text, level: Number(level) });
+      allHeadings.push({ id, level: numericLevel });
+      if (numericLevel <= 3) {
+        headings.push({ id, text, level: numericLevel });
+      }
       const cleanAttrs = String(attrs).replace(/\s+id=(["']).*?\1/i, "");
       const updatedInner = updateHeadingAnchorHref(String(inner), id);
       return `<h${level}${cleanAttrs} id="${id}">${updatedInner}</h${level}>`;
     },
   );
-  return { html: updatedHtml, headings };
+  return { html: updatedHtml, headings, allHeadings };
 }
 
 function updateHeadingAnchorHref(inner: string, id: string) {

@@ -127,6 +127,8 @@ export function LanguageSwitcher({
     setOpen(false);
     if (nextLocale !== activeLocale) {
       setLocale(nextLocale);
+    } else {
+      triggerRef.current?.focus();
     }
   };
 

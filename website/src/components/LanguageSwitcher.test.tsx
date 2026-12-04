@@ -65,9 +65,12 @@ describe("LanguageSwitcher", () => {
     const outside = screen.getByRole("button", { name: "Outside" });
 
     fireEvent.click(trigger);
-    fireEvent.click(screen.getByRole("option", { name: /English/i }));
+    const activeOption = screen.getByRole("option", { name: /English/i });
+    activeOption.focus();
+    fireEvent.click(activeOption);
     expect(runtimeMocks.setLocale).not.toHaveBeenCalled();
     expect(screen.queryByRole("listbox")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
 
     fireEvent.click(trigger);
     const zhOption = screen.getByRole("option", { name: /中文/i });

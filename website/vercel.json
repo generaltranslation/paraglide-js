@@ -6,6 +6,106 @@
   "outputDirectory": "dist/client",
   "cleanUrls": true,
   "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/:locale(EN|En|eN)",
+      "destination": "/en",
+      "statusCode": 301
+    },
+    {
+      "source": "/:locale(EN|En|eN)/:path*",
+      "destination": "/en/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:locale(ZH|Zh|zH)",
+      "destination": "/zh",
+      "statusCode": 301
+    },
+    {
+      "source": "/:locale(ZH|Zh|zH)/:path*",
+      "destination": "/zh/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/:locale([eE][nN]-[a-zA-Z0-9-]+)",
+      "destination": "/en",
+      "statusCode": 307
+    },
+    {
+      "source": "/:locale([eE][nN]-[a-zA-Z0-9-]+)/:path*",
+      "destination": "/en/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/:locale([zZ][hH]-[a-zA-Z0-9-]+)",
+      "destination": "/zh",
+      "statusCode": 307
+    },
+    {
+      "source": "/:locale([zZ][hH]-[a-zA-Z0-9-]+)/:path*",
+      "destination": "/zh/:path*",
+      "statusCode": 307
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "PARAGLIDE_LOCALE", "value": "zh" }],
+      "destination": "/zh",
+      "statusCode": 307
+    },
+    {
+      "source": "/",
+      "has": [{ "type": "cookie", "key": "PARAGLIDE_LOCALE", "value": "en" }],
+      "destination": "/en",
+      "statusCode": 307
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*[zZ][hH](?:[-_;,]|$)"
+        }
+      ],
+      "destination": "/zh",
+      "statusCode": 307
+    },
+    {
+      "source": "/",
+      "destination": "/en",
+      "statusCode": 307
+    },
+    {
+      "source": "/:path((?!en(?:/|$)|zh(?:/|$)|ingest(?:/|$)|assets(?:/|$)|benchmark-data(?:/|$)|blog/[^/]+/assets(?:/|$)|_headers$)(?!.*\\.).+)",
+      "has": [{ "type": "cookie", "key": "PARAGLIDE_LOCALE", "value": "zh" }],
+      "destination": "/zh/:path",
+      "statusCode": 307
+    },
+    {
+      "source": "/:path((?!en(?:/|$)|zh(?:/|$)|ingest(?:/|$)|assets(?:/|$)|benchmark-data(?:/|$)|blog/[^/]+/assets(?:/|$)|_headers$)(?!.*\\.).+)",
+      "has": [{ "type": "cookie", "key": "PARAGLIDE_LOCALE", "value": "en" }],
+      "destination": "/en/:path",
+      "statusCode": 307
+    },
+    {
+      "source": "/:path((?!en(?:/|$)|zh(?:/|$)|ingest(?:/|$)|assets(?:/|$)|benchmark-data(?:/|$)|blog/[^/]+/assets(?:/|$)|_headers$)(?!.*\\.).+)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-language",
+          "value": "^\\s*[zZ][hH](?:[-_;,]|$)"
+        }
+      ],
+      "destination": "/zh/:path",
+      "statusCode": 307
+    },
+    {
+      "source": "/:path((?!en(?:/|$)|zh(?:/|$)|ingest(?:/|$)|assets(?:/|$)|benchmark-data(?:/|$)|blog/[^/]+/assets(?:/|$)|_headers$)(?!.*\\.).+)",
+      "destination": "/en/:path",
+      "statusCode": 307
+    }
+  ],
   "rewrites": [
     {
       "source": "/ingest/static/:path*",

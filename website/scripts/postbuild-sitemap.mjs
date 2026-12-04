@@ -2,10 +2,6 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 const clientDist = path.resolve(process.cwd(), "dist/client");
-const siteUrl = (process.env.SITE_URL || "https://paraglidejs.com").replace(
-  /\/+$/,
-  "",
-);
 const supportedLocales = ["en", "zh"];
 const defaultLocale = "en";
 const localePrefixRe = new RegExp(`^/(${supportedLocales.join("|")})(?=/|$)`);
@@ -40,15 +36,16 @@ if (existsSync(sitemapPath)) {
         if (stripLocale(pathname) === "/not-found") return "";
         if (rest.includes("xhtml:link")) return entry;
 
+        const origin = parsed.origin;
         const canonicalPath = stripLocale(pathname);
         const alternates = [
           ...supportedLocales.map(
             (locale) =>
-              `    <xhtml:link rel="alternate" hreflang="${locale}" href="${siteUrl}${withLocale(canonicalPath, locale)}" />`,
+              `    <xhtml:link rel="alternate" hreflang="${locale}" href="${origin}${withLocale(canonicalPath, locale)}" />`,
           ),
-          `    <xhtml:link rel="alternate" hreflang="x-default" href="${siteUrl}${withLocale(canonicalPath, defaultLocale)}" />`,
+          `    <xhtml:link rel="alternate" hreflang="x-default" href="${origin}${withLocale(canonicalPath, defaultLocale)}" />`,
         ].join("\n");
-        return `\n  <url>\n    <loc>${siteUrl}${pathname}</loc>${rest.trimEnd()}\n${alternates}\n  </url>`;
+        return `\n  <url>\n    <loc>${origin}${pathname}</loc>${rest.trimEnd()}\n${alternates}\n  </url>`;
       } catch {
         return entry;
       }

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { compile } from "@inlang/paraglide-js";
+import { ensureWorkspaceCompiler } from "./prepare-i18n.mjs";
 
 const websiteDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -14,6 +14,8 @@ const websiteDir = path.resolve(
  * `src/paraglide` with Paraglide's default locale strategy.
  */
 export async function compileParaglide() {
+  ensureWorkspaceCompiler();
+  const { compile } = await import("@inlang/paraglide-js");
   const settingsPath = path.join(websiteDir, "project.inlang/settings.json");
   const settings = JSON.parse(readFileSync(settingsPath, "utf8"));
   const locales = Array.isArray(settings.locales) ? settings.locales : ["en"];

@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
   existsSync,
@@ -67,7 +68,36 @@ function collectTranslatableBlogSources() {
   return sources;
 }
 
+export function ensureWorkspaceCompiler() {
+  const compilerEntry = path.join(repoRoot, "dist/index.js");
+  if (existsSync(compilerEntry)) return;
+
+  console.log(
+    "prepare-i18n: building workspace @inlang/paraglide-js compiler (dist/index.js not found)...",
+  );
+  const npmExecPath = process.env.npm_execpath;
+  if (npmExecPath && /\.[cm]?js$/i.test(npmExecPath)) {
+    execFileSync(process.execPath, [npmExecPath, "run", "build"], {
+      cwd: repoRoot,
+      stdio: "inherit",
+      env: process.env,
+    });
+  } else {
+    execFileSync(
+      process.platform === "win32" ? "pnpm.cmd" : "pnpm",
+      ["run", "build"],
+      {
+        cwd: repoRoot,
+        stdio: "inherit",
+        env: process.env,
+      },
+    );
+  }
+}
+
 export function prepareI18n() {
+  ensureWorkspaceCompiler();
+
   // 1. Ensure stub target locale JSON files exist so Paraglide compiles cleanly
   // even when GT_API_KEY is absent (missing keys automatically fall back to en).
   ensureDir(messagesDir);

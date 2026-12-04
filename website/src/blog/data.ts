@@ -4,7 +4,11 @@ import authorsJson from "../../../blog/authors.json";
 import tocJson from "../../../blog/table_of_contents.json";
 import { SITE_NAME, SITE_URL } from "../site";
 import { extractMarkdownDescription, extractMarkdownH1 } from "../docs/seo";
-import { rewriteOldMarketplaceUrl } from "../docs/data";
+import {
+  extractHeadingsAndInjectIds,
+  rewriteOldMarketplaceUrl,
+  type HeadingIdEntry,
+} from "../docs/data";
 import {
   DEFAULT_LOCALE,
   OG_LOCALE_MAP,
@@ -100,6 +104,31 @@ export async function loadBlogPost(slug: string, locale?: string) {
   const nextEntry =
     currentIndex < sortedToc.length - 1 ? sortedToc[currentIndex + 1] : undefined;
 
+  let preferredHeadings: HeadingIdEntry[] | undefined;
+  if (activeLocale !== DEFAULT_LOCALE) {
+    const englishMarkdown = await getLocalizedBlogMarkdown(
+      entry.path,
+      DEFAULT_LOCALE,
+    );
+    if (englishMarkdown !== rawMarkdown) {
+      const englishParsed = await parse(englishMarkdown, {
+        assetBaseUrl: `/blog/${entry.slug}/`,
+      });
+      preferredHeadings = extractHeadingsAndInjectIds(
+        englishParsed.html,
+      ).allHeadings;
+    }
+  }
+
+  const localizedHtml = localizeInternalHtmlLinks(
+    rewriteBlogHtmlLinks(parsed.html),
+    activeLocale,
+  );
+  const { html } = extractHeadingsAndInjectIds(
+    localizedHtml,
+    preferredHeadings,
+  );
+
   return {
     slug: entry.slug,
     locale: activeLocale,
@@ -111,10 +140,7 @@ export async function loadBlogPost(slug: string, locale?: string) {
     ogImage,
     ogImageAlt,
     imports,
-    html: localizeInternalHtmlLinks(
-      rewriteBlogHtmlLinks(parsed.html),
-      activeLocale,
-    ),
+    html,
     prevPost: prevEntry
       ? await loadBlogNavPost(prevEntry, activeLocale)
       : undefined,
