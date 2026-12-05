@@ -31,6 +31,19 @@ assert.equal(body.locale, "en");
 assert.equal(status, 400);
 assert.equal(body.error, "„nope“ ist keine gültige E-Mail-Adresse.");
 
+// Malformed bodies get the localized 400, not a 500
+for (const payload of ["null", '{"email":42}', "not json"]) {
+  [status, body] = await json(
+    await app.request("/signup", {
+      method: "POST",
+      headers: { "Accept-Language": "de", "Content-Type": "application/json" },
+      body: payload,
+    })
+  );
+  assert.equal(status, 400, payload);
+  assert.equal(body.error, "Bitte gib eine E-Mail-Adresse ein.", payload);
+}
+
 // Concurrent requests keep their own locale
 const results = await Promise.all(
   Array.from({ length: 20 }, (_, i) => {

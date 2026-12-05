@@ -150,8 +150,8 @@ Because message functions read the request locale, validation code stays short:
 
 ```ts
 app.post("/signup", async (c) => {
-  const body: { email?: string } = await c.req.json().catch(() => ({}));
-  const email = body.email?.trim();
+  const body = await c.req.json().catch(() => null);
+  const email = typeof body?.email === "string" ? body.email.trim() : "";
 
   if (!email) {
     return c.json({ error: m.error_email_required() }, 400);

@@ -36,3 +36,13 @@ test("renders the locale stored by setLocale()", () => {
     "DE"
   );
 });
+
+test("clicking a language button stores that locale", () => {
+  const root = mount();
+  const de = [...root.querySelectorAll("nav button")].find(
+    (button) => button.textContent === "DE"
+  ) as HTMLButtonElement;
+  // setLocale() then reloads the page, which jsdom doesn't implement and only logs.
+  de.click();
+  expect(document.cookie).toContain("PARAGLIDE_LOCALE=de");
+});
