@@ -131,10 +131,10 @@ const intlNumberStyles = new Set(["decimal", "percent", "currency", "unit"]);
  *
  * The ICU1 plugin imports `{n, number, integer}` as `{$n :number style=integer}`
  * and `{d, date, short}` as `{$d :date style=short}`. Intl knows the number
- * styles "decimal", "percent", "currency" (with a `currency`) and "unit", and
- * throws for others. The date and time styles are Intl's `dateStyle` and
- * `timeStyle`. A style without an Intl equivalent, like an ICU skeleton
- * (`::currency/EUR`), is left out with a warning.
+ * styles "decimal", "percent", "currency" (with a `currency`) and "unit" (with
+ * a `unit`), and throws for others. The date and time styles are Intl's
+ * `dateStyle` and `timeStyle`. A style without an Intl equivalent, like an ICU
+ * skeleton (`::currency/EUR`), is left out with a warning.
  *
  * @example
  *   icuStyleAnnotation({ name: "date", options: [{ name: "style", value: "short" }] })
@@ -184,9 +184,11 @@ export function icuStyleAnnotation(
       };
     }
     const hasCurrency = others.some((option) => option.name === "currency");
+    const hasUnit = others.some((option) => option.name === "unit");
     if (
       !intlNumberStyles.has(value) ||
-      (value === "currency" && !hasCurrency)
+      (value === "currency" && !hasCurrency) ||
+      (value === "unit" && !hasUnit)
     ) {
       ignoreUnknownStyle(annotation.name, value);
       return { ...annotation, options: others };
@@ -279,8 +281,8 @@ function ignoreUnknownStyle(name: string, style: string): void {
   warnedUnknownStyles.add(key);
   logger.warn(
     `The style "${style}" of the formatter "${name}" is not supported and will be ignored.${
-      name === "number" && style === "currency"
-        ? ' The "currency" style needs a "currency" option.'
+      name === "number" && (style === "currency" || style === "unit")
+        ? ` The "${style}" style needs a "${style}" option.`
         : ""
     }`
   );
