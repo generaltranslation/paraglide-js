@@ -16,6 +16,7 @@ import { ENV_VARIABLES } from "../../../services/env-variables/index.js";
 import { detectBundler } from "../../steps/detect-bundler.js";
 import { addVitePlugin } from "../../steps/add-vite-plugin.js";
 import { compile } from "../../../compiler/compile.js";
+import type { CompilerOptions } from "../../../compiler/compiler-options.js";
 import {
   BYOK_URL,
   MACHINE_TRANSLATE_SCRIPT_NAME,
@@ -35,7 +36,16 @@ import {
   DEFAULT_PROJECT_PATH,
   DEFAULT_OUTDIR,
 } from "../../../services/config/defaults.js";
-import { updateViteConfig } from "../../steps/add-vite-plugin.js";
+import {
+  existingPluginOutdir,
+  existingPluginStrategy,
+  updateViteConfig,
+} from "../../steps/add-vite-plugin.js";
+import { loadParaglideConfig } from "../../../services/config/load-paraglide-config.js";
+import {
+  SVELTEKIT_DEFAULT_OUTDIR,
+  SVELTEKIT_DEFAULT_STRATEGY,
+} from "../../../services/config/defaults.js";
 
 export { createInitCommand, initCommand } from "./definition.js";
 
@@ -120,7 +130,33 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
         "The selected project directory is nonempty and has no settings.json; it will not be overwritten."
       );
   }
-  const ctx4 = await promptForOutdir(ctx2);
+  const detected = await detectBundler(ctx2);
+  const isSvelteKit =
+    detected.bundler === "vite" && detected.framework === "sveltekit";
+  // `/de/about` needs the url strategy. Plugin options override
+  // project.inlang/paraglide.config.*, so a strategy set there is left alone.
+  const strategy =
+    isSvelteKit &&
+    (await loadParaglideConfig({ projectDir: projectPath, logger }))?.config
+      .strategy === undefined
+      ? SVELTEKIT_DEFAULT_STRATEGY
+      : undefined;
+  // A rerun keeps the outdir the plugin already compiles to, e.g. one from
+  // an earlier init. New SvelteKit setups match `npx sv add paraglide`.
+  const configuredOutdir =
+    detected.bundler === "vite"
+      ? asDefaultOutdir(
+          root,
+          existingPluginOutdir(
+            await ctx.fs.readFile(detected.configPath, "utf8").catch(() => "")
+          )
+        )
+      : undefined;
+  const ctx4 = await promptForOutdir({
+    ...ctx2,
+    defaultOutdir:
+      configuredOutdir ?? (isSvelteKit ? SVELTEKIT_DEFAULT_OUTDIR : undefined),
+  });
   const normalizedOutput =
     "./" +
     nodePath
@@ -138,7 +174,6 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     );
   const lint = await chooseMessageLint({ ...ctx4, lint: options.lint });
   await preflightMessageLint({ ...ctx4, outdir: normalizedOutput, lint });
-  const detected = await detectBundler(ctx4);
   if (!interactive && detected.bundler === "vite") {
     const config = await ctx.fs.readFile(detected.configPath, "utf8");
     const result = updateViteConfig({
@@ -147,6 +182,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
         "./" +
         nodePath.relative(root, projectPath).split(nodePath.sep).join("/"),
       outdir: normalizedOutput,
+      strategy,
     });
     if (!result.ok && result.reason !== "Already present")
       throw new Error(
@@ -179,7 +215,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       (await translation.writeMachineTranslation?.()) ?? true;
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
-    if (ctx6.bundler === "vite") await addVitePlugin(ctx6);
+    if (ctx6.bundler === "vite") await addVitePlugin({ ...ctx6, strategy });
     else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
@@ -191,12 +227,28 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     };
     await addMessageLint({ ...ctx9, lint });
     if (options.compile !== false) {
+      // Match what Vite will generate: plugin options override
+      // paraglide.config.
+      const compileStrategy =
+        (ctx6.bundler === "vite"
+          ? existingPluginStrategy(
+              await ctx.fs.readFile(ctx6.configPath, "utf8").catch(() => "")
+            )
+          : undefined) ??
+        (
+          await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
+            () => undefined
+          )
+        )?.config.strategy;
       try {
         await compile({
           project: ctx9.projectPath,
           outdir: ctx9.outdir,
           cleanOutdir: false,
           emitTsDeclarations: true,
+          ...(compileStrategy && {
+            strategy: compileStrategy as CompilerOptions["strategy"],
+          }),
         });
         logger.success("Ran the paraglide compiler");
       } catch (error) {
@@ -214,6 +266,10 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       "Setup complete! Install dependencies, then run your build" +
         (lint !== "none" ? " and lint:i18n." : ".")
     );
+    if (isSvelteKit)
+      logger.info(
+        "SvelteKit: if you haven't, add the server hook, the reroute hook and <html lang> from https://paraglidejs.com/sveltekit"
+      );
     const settings = await ctx9.project.settings.get();
     const pattern = settings["plugin.inlang.messageFormat"]?.pathPattern;
     // Known only for the inlang message format plugin.
@@ -251,6 +307,28 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   } finally {
     await initialized.project.close();
   }
+}
+
+/**
+ * An outdir read from vite.config as a `./`-prefixed path inside `root`, which
+ * the outdir prompt accepts. Undefined if it's empty or outside `root`.
+ */
+export function asDefaultOutdir(
+  root: string,
+  outdir: string | undefined
+): string | undefined {
+  if (!outdir?.trim()) return undefined;
+  const relative = nodePath.relative(
+    root,
+    nodePath.resolve(root, outdir.replaceAll("\\", "/"))
+  );
+  if (
+    !relative ||
+    relative.split(nodePath.sep)[0] === ".." ||
+    nodePath.isAbsolute(relative)
+  )
+    return undefined;
+  return "./" + relative.split(nodePath.sep).join("/");
 }
 
 export function machineTranslateNextStep(args: {

@@ -25,24 +25,24 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 npx sv add paraglide
 ```
 
-The Svelte CLI adds the Vite plugin, the hooks, `%paraglide.lang%` in `app.html` and a demo page. It doesn't turn on localized URLs such as `/de/about`, so add `strategy: ['url', 'cookie', 'baseLocale']` to `paraglideVitePlugin()` in `vite.config.ts`, as in the Vite plugin step below. Then skip to [Usage](#usage).
+The Svelte CLI adds the Vite plugin, the hooks, `%paraglide.lang%` in `app.html` and a demo page. It doesn't turn on localized URLs such as `/de/about`, so add `strategy: ['url', 'cookie', 'baseLocale']` to `paraglideVitePlugin()` in `vite.config.ts`, as in the Vite plugin step below. Running `npx @inlang/paraglide-js@latest init --yes` on top adds it for you and keeps everything else the Svelte CLI set up. Then skip to [Usage](#usage).
 
 ### Manually
 
 Run `init` in your SvelteKit project:
 
 ```bash
-npx @inlang/paraglide-js@latest init --outdir ./src/lib/paraglide
+npx @inlang/paraglide-js@latest init
 ```
 
-`init` creates `project.inlang` and `messages/`, compiles messages to `src/lib/paraglide`, and adds the Vite plugin to `vite.config.ts`. In CI or with a coding agent, add `--yes`.
+`init` detects SvelteKit, creates `project.inlang` and `messages/`, compiles messages to `src/lib/paraglide`, and adds the Vite plugin with localized URLs to `vite.config.ts`. Then add the hooks below. In CI or with a coding agent, add `--yes`.
 
 > [!NOTE]
 > The snippets below use SvelteKit 3, which imports `src/lib` as `#lib`. In SvelteKit 2, use `$lib` instead of `#lib`, import `Handle` and `Reroute` from `@sveltejs/kit` instead of `@sveltejs/kit/hooks`, and replace `import type { Path } from '$app/types'` with `import type { Pathname as Path } from '$app/types'`.
 
 #### Add the `paraglideVitePlugin()` to `vite.config.js`.
 
-`init` adds the plugin. Make sure it has a [strategy](/strategy) that starts with `url`, so localized URLs such as `/de/about` work. If you set up Paraglide by hand, add the whole call:
+`init` adds the plugin, with a [strategy](/strategy) that starts with `url` so localized URLs such as `/de/about` work. If you set up Paraglide by hand, add the whole call:
 
 > [!NOTE]
 > You can define strategy however you need.

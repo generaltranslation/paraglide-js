@@ -10,6 +10,7 @@ export const detectBundler: CliStep<
   | {
       bundler: "vite";
       configPath: string;
+      framework?: "sveltekit";
     }
 > = async (ctx) => {
   const potentialViteConfigPaths = [
@@ -36,9 +37,16 @@ export const detectBundler: CliStep<
     };
   }
 
+  // SvelteKit 3 has no svelte.config; its vite.config uses sveltekit().
+  const isSvelteKit = await ctx.fs
+    .readFile(viteConfigPath, "utf8")
+    .then((config) => config.includes("@sveltejs/kit"))
+    .catch(() => false);
+
   return {
     ...ctx,
     bundler: "vite",
     configPath: viteConfigPath,
+    framework: isSvelteKit ? "sveltekit" : undefined,
   };
 };

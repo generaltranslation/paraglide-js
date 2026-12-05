@@ -8,6 +8,8 @@ export const promptForOutdir: CliStep<
     logger: Logger;
     interactive?: boolean;
     outdir?: string;
+    /** Overrides DEFAULT_OUTDIR, e.g. `./src/lib/paraglide` for SvelteKit. */
+    defaultOutdir?: string;
   },
   {
     /** Relative path to the output directory */
@@ -15,13 +17,14 @@ export const promptForOutdir: CliStep<
   }
 > = async (ctx) => {
   if (ctx.outdir !== undefined) return { ...ctx, outdir: ctx.outdir };
-  if (ctx.interactive === false) return { ...ctx, outdir: DEFAULT_OUTDIR };
+  const defaultOutdir = ctx.defaultOutdir ?? DEFAULT_OUTDIR;
+  if (ctx.interactive === false) return { ...ctx, outdir: defaultOutdir };
   const response = await prompt(
     "Which outdir should Paraglide write generated files to?",
     {
       type: "text",
-      initial: DEFAULT_OUTDIR,
-      default: DEFAULT_OUTDIR,
+      initial: defaultOutdir,
+      default: defaultOutdir,
       placeholder:
         "Relative path from the package root to the desired compiler output directory",
     }
