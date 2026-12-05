@@ -87,7 +87,7 @@ Servers usually have no bundler plugin, so compile with the CLI before building 
 }
 ```
 
-The strategy is checked in order: the `PARAGLIDE_LOCALE` cookie set by a Paraglide frontend, then the `Accept-Language` header, then the base locale. Pass strategies space-separated. See [strategies](https://paraglidejs.com/strategy) for URL-based, custom header and database lookups.
+The strategy is checked in order: the `PARAGLIDE_LOCALE` cookie set by a Paraglide frontend, then the `Accept-Language` header, then the base locale. Pass strategies space-separated. See [strategies](https://paraglidejs.com/strategy) for URL-based, custom header and database lookups. For locale-prefixed URLs such as `/de/about`, wrap `app.fetch` instead of using `app.use()`, as shown in [standalone servers](https://paraglidejs.com/standalone-servers#hono).
 
 The compiler emits JavaScript with `.d.ts` files into `src/paraglide` and a `.gitignore` that keeps it out of Git.
 

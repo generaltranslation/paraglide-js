@@ -83,6 +83,25 @@ export default app;
 
 The [Hono guide](https://paraglidejs.com/hono) runs this app on Node.js and Cloudflare Workers.
 
+Hono matches routes before `app.use()` runs, so with the [URL strategy](https://paraglidejs.com/strategy#url) `/de/about` would not reach the `/about` route. Wrap `app.fetch` at the entry point instead, so the router sees the de-localized request:
+
+```ts
+import { Hono, type ExecutionContext } from "hono";
+import { paraglideMiddleware } from "./src/paraglide/server.js";
+import { getLocale } from "./src/paraglide/runtime.js";
+
+const app = new Hono();
+
+app.get("/", (c) => c.json({ locale: getLocale() }));
+
+export default {
+  fetch: (request: Request, env?: unknown, ctx?: ExecutionContext) =>
+    paraglideMiddleware(request, ({ request }) => app.fetch(request, env, ctx)),
+};
+```
+
+On Node.js, pass the same function to `serve({ fetch })`.
+
 ### Express
 
 Express uses Node.js request/response objects, so convert the request to a Web API `Request` and call `next()` inside the callback:
