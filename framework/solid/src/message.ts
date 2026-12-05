@@ -1,4 +1,12 @@
-import type { JSX } from "solid-js";
+import type { Show } from "solid-js";
+
+/**
+ * The element type Solid components return.
+ *
+ * Derived from `Show` because the `JSX` namespace moved out of `solid-js` in
+ * Solid 2 (it lives in `@solidjs/web`), while `Show` exists in both majors.
+ */
+type SolidElement = ReturnType<typeof Show>;
 import type {
   MessageMetadata,
   MessageMarkupAttributes,
@@ -70,7 +78,7 @@ export type MarkupRendererProps<
   TName extends string = string,
 > = {
   name: TName;
-  children?: JSX.Element;
+  children?: SolidElement;
   inputs: TInputs;
   messageOptions?: TOptions;
   options: TTag["options"];
@@ -82,7 +90,7 @@ export type MarkupRenderer<
   TOptions extends MessageOptions = MessageOptions,
   TTag extends MessageMarkupTag = MessageMarkupTag,
   TName extends string = string,
-> = (props: MarkupRendererProps<TInputs, TOptions, TTag, TName>) => JSX.Element;
+> = (props: MarkupRendererProps<TInputs, TOptions, TTag, TName>) => SolidElement;
 
 type MarkupRenderersForSchema<
   TInputs,
@@ -133,14 +141,14 @@ export type MessageProps<TMessage extends MessageLike<any, any, any>> =
 
 type OpenMarkupFrame = {
   name: string;
-  children: JSX.Element[];
+  children: SolidElement[];
   options: MessageMarkupOptions;
   attributes: MessageMarkupAttributes;
 };
 
 export function ParaglideMessage<TMessage extends MessageLike<any, any, any>>(
   props: MessageProps<NoInfer<TMessage>> & { message: TMessage }
-): JSX.Element {
+): SolidElement {
   const { message, options: messageOptions } = props;
   const inputs =
     (props as { inputs?: MessageInputs<TMessage> }).inputs ??
@@ -173,11 +181,11 @@ function renderParts<TInputs, TOptions extends MessageOptions = MessageOptions>(
     messageOptions?: TOptions;
     markup?: AnyMarkupRenderers;
   }
-): JSX.Element[] {
-  const rootChildren: JSX.Element[] = [];
+): SolidElement[] {
+  const rootChildren: SolidElement[] = [];
   const stack: OpenMarkupFrame[] = [];
 
-  const appendNode = (node: JSX.Element) => {
+  const appendNode = (node: SolidElement) => {
     const target = stack[stack.length - 1];
     if (target) {
       target.children.push(node);
@@ -250,13 +258,13 @@ function renderMarkup<
   TOptions extends MessageOptions = MessageOptions,
 >(args: {
   name: string;
-  children: JSX.Element[];
+  children: SolidElement[];
   options: MessageMarkupOptions;
   attributes: MessageMarkupAttributes;
   inputs: TInputs;
   messageOptions?: TOptions;
   markup?: AnyMarkupRenderers;
-}): JSX.Element {
+}): SolidElement {
   const renderer = args.markup?.[args.name];
   const children = toChildren(args.children);
 
@@ -274,12 +282,12 @@ function renderMarkup<
   return children;
 }
 
-function toChildren(nodes: JSX.Element[]): JSX.Element {
+function toChildren(nodes: SolidElement[]): SolidElement {
   if (nodes.length === 0) {
     return null;
   }
   if (nodes.length === 1) {
     return nodes[0] ?? null;
   }
-  return nodes as unknown as JSX.Element;
+  return nodes as unknown as SolidElement;
 }
