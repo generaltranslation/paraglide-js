@@ -1,6 +1,6 @@
 # Paraglide JS
 
-Paraglide JS is a compiler-first internationalization library for React + Vite, TanStack Start, SvelteKit, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.
+Paraglide JS is a compiler-first internationalization library for React + Vite, TanStack Start, SvelteKit, Vue, Nuxt, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.
 
 ## Documentation
 
@@ -13,6 +13,8 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 - [Migrating from typesafe-i18n](https://paraglidejs.com/migrating-from-typesafe-i18n)
 - [Paraglide vs svelte-i18n](https://paraglidejs.com/paraglide-vs-svelte-i18n)
 - [Migrating from svelte-i18n](https://paraglidejs.com/migrating-from-svelte-i18n)
+- [Paraglide vs vue-i18n](https://paraglidejs.com/paraglide-vs-vue-i18n)
+- [Migrating from vue-i18n](https://paraglidejs.com/migrating-from-vue-i18n)
 - [Migrating from ngx-translate](https://paraglidejs.com/migrating-from-ngx-translate)
 - [Build workflow, generated files, Git, and CI](https://paraglidejs.com/build-workflow)
 - [Benchmark and reproduction](https://paraglidejs.com/benchmark)
@@ -21,6 +23,8 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 - [Checking translations: find unused translation keys, missing translations and missing variables, and fail CI](https://paraglidejs.com/checking-translations)
 - [React + Vite](https://paraglidejs.com/react)
 - [SvelteKit](https://paraglidejs.com/sveltekit)
+- [Vue + Vite](https://paraglidejs.com/vue)
+- [Nuxt](https://paraglidejs.com/nuxt)
 - [TanStack Router](https://paraglidejs.com/tanstack-router)
 - [TanStack Start](https://paraglidejs.com/tanstack-start)
 - [React Router](https://paraglidejs.com/react-router)

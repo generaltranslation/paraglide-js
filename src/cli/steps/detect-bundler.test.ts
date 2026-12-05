@@ -61,3 +61,24 @@ describe("SvelteKit", async () => {
     expect(result.bundler === "vite" && result.framework).toBeUndefined();
   });
 });
+
+describe("Nuxt and Vue", async () => {
+  test("detects nuxt.config.ts before any vite.config", async () => {
+    const fs = memfs({
+      "/nuxt.config.ts": "export default defineNuxtConfig({})",
+      "/vite.config.ts": "export default {}",
+    }).fs as unknown as typeof import("node:fs");
+    const result = await detectBundler({ fs: fs.promises, root: "/" });
+    expect(result.bundler).toBe("nuxt");
+    expect(result.configPath).toBe("/nuxt.config.ts");
+  });
+
+  test("detects Vue + Vite from @vitejs/plugin-vue", async () => {
+    const fs = memfs({
+      "/vite.config.ts":
+        "import vue from '@vitejs/plugin-vue'\nexport default { plugins: [vue()] }",
+    }).fs as unknown as typeof import("node:fs");
+    const result = await detectBundler({ fs: fs.promises, root: "/" });
+    expect(result.bundler === "vite" && result.framework).toBe("vue");
+  });
+});

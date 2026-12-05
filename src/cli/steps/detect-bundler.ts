@@ -10,9 +10,22 @@ export const detectBundler: CliStep<
   | {
       bundler: "vite";
       configPath: string;
-      framework?: "sveltekit";
+      framework?: "sveltekit" | "vue";
+    }
+  | {
+      bundler: "nuxt";
+      configPath: string;
     }
 > = async (ctx) => {
+  // Nuxt runs Vite itself; its Vite options live in nuxt.config.
+  const nuxtConfigPath = await findExisting(
+    ctx,
+    ["./nuxt.config.ts", "./nuxt.config.js", "./nuxt.config.mjs", "./nuxt.config.mts"]
+  );
+  if (nuxtConfigPath) {
+    return { ...ctx, bundler: "nuxt", configPath: nuxtConfigPath };
+  }
+
   const potentialViteConfigPaths = [
     "./vite.config.js",
     "./vite.config.ts",
@@ -37,16 +50,34 @@ export const detectBundler: CliStep<
     };
   }
 
-  // SvelteKit 3 has no svelte.config; its vite.config uses sveltekit().
-  const isSvelteKit = await ctx.fs
+  const viteConfig = await ctx.fs
     .readFile(viteConfigPath, "utf8")
-    .then((config) => config.includes("@sveltejs/kit"))
-    .catch(() => false);
+    .catch(() => "");
 
   return {
     ...ctx,
     bundler: "vite",
     configPath: viteConfigPath,
-    framework: isSvelteKit ? "sveltekit" : undefined,
+    // SvelteKit 3 has no svelte.config; its vite.config uses sveltekit().
+    framework: viteConfig.includes("@sveltejs/kit")
+      ? "sveltekit"
+      : viteConfig.includes("@vitejs/plugin-vue")
+        ? "vue"
+        : undefined,
   };
 };
+
+async function findExisting(
+  ctx: { fs: typeof import("node:fs/promises"); root?: string },
+  files: string[]
+): Promise<string | undefined> {
+  for (const file of files) {
+    const filePath = ctx.root ? path.resolve(ctx.root, file) : file;
+    const exists = await ctx.fs
+      .access(filePath)
+      .then(() => true)
+      .catch(() => false);
+    if (exists) return filePath;
+  }
+  return undefined;
+}

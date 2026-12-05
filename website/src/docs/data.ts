@@ -259,6 +259,9 @@ export function formatNavTitle(slug: string, locale?: string) {
       m.docs_nav_migrating_from_svelte_i18n({}, opts),
     "migrating-from-ngx-translate": () =>
       m.docs_nav_migrating_from_ngx_translate({}, opts),
+    "paraglide-vs-vue-i18n": () => m.docs_nav_paraglide_vs_vue_i18n({}, opts),
+    "migrating-from-vue-i18n": () =>
+      m.docs_nav_migrating_from_vue_i18n({}, opts),
   };
 
   if (localizedMap[normalized]) {
@@ -267,6 +270,8 @@ export function formatNavTitle(slug: string, locale?: string) {
 
   const directMap: Record<string, string> = {
     sveltekit: "SvelteKit",
+    vue: "Vue + Vite",
+    nuxt: "Nuxt",
     react: "React + Vite",
     "react-router": "React Router",
     "next-js": "Next.js",

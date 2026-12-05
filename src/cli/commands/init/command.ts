@@ -41,6 +41,13 @@ import {
   existingPluginStrategy,
   updateViteConfig,
 } from "../../steps/add-vite-plugin.js";
+import {
+  addNuxtModule,
+  NUXT_DEFAULT_STRATEGY,
+  nuxtDefaultOutdir,
+  PARAGLIDE_VUE_VERSION_RANGE,
+  updateNuxtConfig,
+} from "../../steps/add-nuxt-module.js";
 import { loadParaglideConfig } from "../../../services/config/load-paraglide-config.js";
 import {
   SVELTEKIT_DEFAULT_OUTDIR,
@@ -133,6 +140,7 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   const detected = await detectBundler(ctx2);
   const isSvelteKit =
     detected.bundler === "vite" && detected.framework === "sveltekit";
+  const isNuxt = detected.bundler === "nuxt";
   // `/de/about` needs the url strategy. Plugin options override
   // project.inlang/paraglide.config.*, so a strategy set there is left alone.
   const strategy =
@@ -155,7 +163,12 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
   const ctx4 = await promptForOutdir({
     ...ctx2,
     defaultOutdir:
-      configuredOutdir ?? (isSvelteKit ? SVELTEKIT_DEFAULT_OUTDIR : undefined),
+      configuredOutdir ??
+      (isSvelteKit
+        ? SVELTEKIT_DEFAULT_OUTDIR
+        : isNuxt
+          ? await nuxtDefaultOutdir(ctx.fs, root)
+          : undefined),
   });
   const normalizedOutput =
     "./" +
@@ -191,6 +204,19 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
           ". Add the plugin manually before rerunning init."
       );
   }
+  if (!interactive && detected.bundler === "nuxt") {
+    const result = updateNuxtConfig({
+      config: await ctx.fs.readFile(detected.configPath, "utf8"),
+      projectPath: "./",
+      outdir: normalizedOutput,
+    });
+    if (!result.ok && result.reason !== "Already present")
+      throw new Error(
+        "nuxt.config cannot be updated automatically: " +
+          result.reason +
+          '. Add "@inlang/paraglide-js-vue/nuxt" to modules manually before rerunning init.'
+      );
+  }
   // Choose before init writes anything, so an unattended choice it can't save
   // fails with no files changed. The script is saved once the project loads.
   const translation = await maybeAddMachineTranslation(ctx4);
@@ -216,7 +242,11 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
     const ctx5 = await addParaglideJsToDevDependencies(portable);
     const ctx6 = await detectBundler(ctx5);
     if (ctx6.bundler === "vite") await addVitePlugin({ ...ctx6, strategy });
-    else await addCompileStepToPackageJSON(ctx6);
+    else if (ctx6.bundler === "nuxt") {
+      // The module compiles messages and adds the Vite plugin itself.
+      await addParaglideVueDependency(ctx6);
+      await addNuxtModule(ctx6);
+    } else await addCompileStepToPackageJSON(ctx6);
     const ctx8 = await maybeAddSherlock(ctx6);
     if (options.check !== false) await addInlangCheck(ctx8);
     const ctx9 = {
@@ -230,6 +260,12 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       // Match what Vite will generate: plugin options override
       // paraglide.config.
       const compileStrategy =
+        (ctx6.bundler === "nuxt" &&
+        (await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
+          () => undefined
+        ))?.config.strategy === undefined
+          ? [...NUXT_DEFAULT_STRATEGY]
+          : undefined) ??
         (ctx6.bundler === "vite"
           ? existingPluginStrategy(
               await ctx.fs.readFile(ctx6.configPath, "utf8").catch(() => "")
@@ -266,6 +302,14 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       "Setup complete! Install dependencies, then run your build" +
         (lint !== "none" ? " and lint:i18n." : ".")
     );
+    if (isNuxt)
+      logger.info(
+        "Nuxt: every page now also renders under a locale prefix such as /de/about. Import messages from ~/paraglide/messages; see https://paraglidejs.com/nuxt for links, a language switcher and API routes."
+      );
+    if (detected.bundler === "vite" && detected.framework === "vue")
+      logger.info(
+        "Vue: see https://paraglidejs.com/vue for localized routes with Vue Router and a language switcher."
+      );
     if (isSvelteKit)
       logger.info(
         "SvelteKit: if you haven't, add the server hook, the reroute hook and <html lang> from https://paraglidejs.com/sveltekit"
@@ -382,6 +426,36 @@ const addParaglideJsToDevDependencies: CliStep<
   })(ctx);
   ctx.logger.success(
     "Added @inlang/paraglide-js to the devDependencies in package.json."
+  );
+  return ctx1;
+};
+
+const addParaglideVueDependency: CliStep<
+  {
+    fs: typeof import("node:fs/promises");
+    logger: Logger;
+    packageJsonPath: string;
+  },
+  unknown
+> = async (ctx) => {
+  const ctx1 = await updatePackageJson({
+    devDependencies: async (devDeps) => {
+      const pkg = JSON.parse(
+        await ctx.fs.readFile(ctx.packageJsonPath, "utf8")
+      );
+      if (
+        pkg.dependencies?.["@inlang/paraglide-js-vue"] ||
+        devDeps["@inlang/paraglide-js-vue"]
+      )
+        return devDeps;
+      return {
+        ...devDeps,
+        "@inlang/paraglide-js-vue": PARAGLIDE_VUE_VERSION_RANGE,
+      };
+    },
+  })(ctx);
+  ctx.logger.success(
+    "Added @inlang/paraglide-js-vue to the devDependencies in package.json."
   );
   return ctx1;
 };

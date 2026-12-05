@@ -1,0 +1,25 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "nav_home": "Startseite",
+  "nav_about": "Über uns",
+  "greeting": "Hallo {name}!",
+  "about_title": "Über dieses Beispiel",
+  "about_body": "Jede Nachricht ist eine typisierte Funktion. Ungenutzte Nachrichten werden aus dem Bundle entfernt.",
+  "items_in_cart": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural"
+      ],
+      "selectors": [
+        "countPlural"
+      ],
+      "match": {
+        "countPlural=one": "Du hast {count} Artikel im Warenkorb.",
+        "countPlural=other": "Du hast {count} Artikel im Warenkorb."
+      }
+    }
+  ],
+  "docs_cta": "{#link to=|https://paraglidejs.com/vue|}Zum Vue-Leitfaden{/link}",
+  "switch_language": "Sprache"
+}

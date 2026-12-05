@@ -27,6 +27,8 @@
     "Getting Started": {
       "/react": "./examples/react/README.md",
       "/sveltekit": "./examples/sveltekit/README.md",
+      "/vue": "./examples/vue/README.md",
+      "/nuxt": "./examples/nuxt/README.md",
       "/tanstack-router": "https://github.com/TanStack/router/tree/main/examples/react/i18n-paraglide",
       "/tanstack-start": "https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide",
       "/react-router": "./examples/react-router/README.md",
@@ -77,7 +79,9 @@
       "/migrating-from-typesafe-i18n": "./docs/migrating-from-typesafe-i18n.md",
       "/paraglide-vs-svelte-i18n": "./docs/paraglide-vs-svelte-i18n.md",
       "/migrating-from-svelte-i18n": "./docs/migrating-from-svelte-i18n.md",
-      "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md"
+      "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md",
+      "/paraglide-vs-vue-i18n": "./docs/paraglide-vs-vue-i18n.md",
+      "/migrating-from-vue-i18n": "./docs/migrating-from-vue-i18n.md"
     }
   },
   "repository": "https://github.com/opral/paraglide-js",
