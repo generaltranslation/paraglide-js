@@ -3,6 +3,13 @@
 // This module must stay free of Vite-only APIs (import.meta.glob, import.meta.env)
 // because the build plugin in `src/ssg/agent-markdown-plugin.ts` runs it in Node.
 import manifest from "../../../marketplace-manifest.json";
+import {
+  extractLocaleFromPathname,
+  isNonLocalizedPath,
+  withLocalePrefix,
+  type SupportedLocale,
+} from "../i18n/config";
+import { SITE_URL } from "../site";
 import { buildMirrorMarkdown, mirrorPages } from "./mirrors";
 
 export const LLMS_FULL_FILE = "llms-full.txt";
@@ -67,8 +74,24 @@ export function mirrorMarkdownForRoute(route: string, exampleMarkdown: string) {
 export function toAgentMarkdown(
   markdown: string,
   page: MarkdownPageSource,
-  siteUrl: string
+  siteUrl: string,
+  options?: { locale?: SupportedLocale }
 ) {
+  const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
+  const locale = options?.locale;
+  const siteHosts = new Set<string>([new URL(SITE_URL).host]);
+  try {
+    siteHosts.add(new URL(normalizedSiteUrl).host);
+  } catch {
+    // Ignore non-URL siteUrl strings in tests.
+  }
+  const localizePath = (pathname: string) => {
+    if (!locale) return pathname;
+    if (isNonLocalizedPath(pathname)) return pathname;
+    if (extractLocaleFromPathname(pathname).locale) return pathname;
+    return withLocalePrefix(pathname, locale);
+  };
+
   const routeBySource = buildRouteBySource();
   const mirror = page.mirrored ? mirrorPages[page.route] : undefined;
   const base = mirror
@@ -82,11 +105,35 @@ export function toAgentMarkdown(
       };
 
   const rewrite = (url: string, kind: "link" | "image") => {
-    if (!url || url.startsWith("#") || /^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    if (!url || url.startsWith("#")) {
+      return url;
+    }
+    if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+      if (locale && kind === "link" && /^https?:\/\//i.test(url)) {
+        try {
+          const parsed = new URL(url);
+          if (siteHosts.has(parsed.host)) {
+            const localizedPathname = localizePath(parsed.pathname);
+            if (localizedPathname !== parsed.pathname) {
+              parsed.pathname = localizedPathname;
+              return parsed.toString();
+            }
+          }
+        } catch {
+          // Leave malformed URLs unchanged.
+        }
+      }
       return url;
     }
     if (url.startsWith("//")) return url;
-    if (url.startsWith("/")) return page.mirrored ? url : `${siteUrl}${url}`;
+    if (url.startsWith("/")) {
+      if (page.mirrored) return url;
+      if (kind === "image") return `${normalizedSiteUrl}${url}`;
+      const pathMatch = url.match(/^([^?#]*)([?#].*)?$/);
+      const pathname = pathMatch?.[1] ?? url;
+      const suffix = pathMatch?.[2] ?? "";
+      return `${normalizedSiteUrl}${localizePath(pathname)}${suffix}`;
+    }
 
     const resolved = new URL(url, kind === "image" ? base.raw : base.blob);
     if (!page.mirrored && kind === "link") {
@@ -99,7 +146,8 @@ export function toAgentMarkdown(
         ? (routeBySource.get(repoPath) ?? routeBySource.get(`${repoPath}.md`))
         : undefined;
       if (route) {
-        return `${siteUrl}${route === "/" ? "/" : route}${resolved.search}${resolved.hash}`;
+        const targetPath = localizePath(route === "/" ? "/" : route);
+        return `${normalizedSiteUrl}${targetPath}${resolved.search}${resolved.hash}`;
       }
     }
     return resolved.href;

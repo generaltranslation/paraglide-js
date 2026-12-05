@@ -104,14 +104,38 @@ export function DocsPageActions({
   const [copied, setCopied] = useState(false);
   const inFlightCopy = useRef<Promise<void> | null>(null);
   const copyTimeoutRef = useRef<number | null>(null);
+  const copyGenerationRef = useRef(0);
+  const focusRafRef = useRef<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const markdownPath = markdownPathForRoute(pagePath);
 
-  useEffect(() => {
+  const cancelPendingFocus = () => {
+    if (focusRafRef.current !== null) {
+      window.cancelAnimationFrame(focusRafRef.current);
+      focusRafRef.current = null;
+    }
+  };
+
+  const closeMenu = ({ restoreFocus = false } = {}) => {
+    cancelPendingFocus();
+    const focusInsideMenu = Boolean(
+      menuRef.current?.contains(document.activeElement),
+    );
     setOpen(false);
+    if (restoreFocus && focusInsideMenu) {
+      toggleRef.current?.focus();
+    }
+  };
+
+  useEffect(() => {
+    copyGenerationRef.current += 1;
+    inFlightCopy.current = null;
+    cancelPendingFocus();
+    setOpen(false);
+    setCopying(false);
     setCopied(false);
     if (copyTimeoutRef.current !== null) {
       window.clearTimeout(copyTimeoutRef.current);
@@ -121,6 +145,8 @@ export function DocsPageActions({
 
   useEffect(() => {
     return () => {
+      copyGenerationRef.current += 1;
+      cancelPendingFocus();
       if (copyTimeoutRef.current !== null) {
         window.clearTimeout(copyTimeoutRef.current);
       }
@@ -134,14 +160,15 @@ export function DocsPageActions({
         containerRef.current &&
         !containerRef.current.contains(event.target as Node)
       ) {
-        setOpen(false);
+        closeMenu();
       }
     }
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
-        const focusInside = containerRef.current?.contains(
-          document.activeElement,
+        const focusInside = Boolean(
+          containerRef.current?.contains(document.activeElement),
         );
+        cancelPendingFocus();
         setOpen(false);
         if (focusInside) {
           toggleRef.current?.focus();
@@ -164,7 +191,7 @@ export function DocsPageActions({
 
   const openExternal = (url: string) => {
     window.open(url, "_blank", "noopener,noreferrer");
-    setOpen(false);
+    closeMenu({ restoreFocus: true });
   };
 
   const formatLocalMarkdown = () => {
@@ -177,7 +204,12 @@ export function DocsPageActions({
         ? `${origin}${pagePath === "/" ? "" : pagePath}`
         : `${origin}${withLocalePrefix(pagePath, locale)}`;
     const body = pageSource
-      ? toAgentMarkdown(rawMarkdown, pageSource, origin)
+      ? toAgentMarkdown(
+          rawMarkdown,
+          pageSource,
+          origin,
+          locale === DEFAULT_LOCALE ? undefined : { locale },
+        )
       : rawMarkdown.trim();
     return `Source: ${sourceUrl}\n\n${body}\n`;
   };
@@ -195,7 +227,7 @@ export function DocsPageActions({
     return formatLocalMarkdown();
   };
 
-  const copyMarkdown = async () => {
+  const copyMarkdown = async (generation: number) => {
     setCopying(true);
     try {
       // Non-English locales already have localized markdown in memory, whereas `.md` endpoints are English-only.
@@ -217,10 +249,14 @@ export function DocsPageActions({
         const text = await loadDefaultLocaleMarkdown();
         await navigator.clipboard.writeText(text);
       }
-      setOpen(false);
+      if (copyGenerationRef.current === generation) {
+        closeMenu({ restoreFocus: true });
+      }
     } finally {
-      setCopying(false);
-      inFlightCopy.current = null;
+      if (copyGenerationRef.current === generation) {
+        setCopying(false);
+        inFlightCopy.current = null;
+      }
     }
   };
 
@@ -230,11 +266,14 @@ export function DocsPageActions({
       window.clearTimeout(copyTimeoutRef.current);
       copyTimeoutRef.current = null;
     }
-    const pending = (inFlightCopy.current ??= copyMarkdown());
+    const generation = copyGenerationRef.current;
+    const pending = (inFlightCopy.current ??= copyMarkdown(generation));
     pending.then(
       () => {
+        if (copyGenerationRef.current !== generation) return;
         setCopied(true);
         copyTimeoutRef.current = window.setTimeout(() => {
+          if (copyGenerationRef.current !== generation) return;
           setCopied(false);
           copyTimeoutRef.current = null;
         }, 1500);
@@ -250,12 +289,14 @@ export function DocsPageActions({
       open &&
       !containerRef.current?.contains(event.relatedTarget as Node | null)
     ) {
-      setOpen(false);
+      closeMenu();
     }
   };
 
   const focusMenuItem = (target: "first" | "last") => {
-    requestAnimationFrame(() => {
+    cancelPendingFocus();
+    focusRafRef.current = window.requestAnimationFrame(() => {
+      focusRafRef.current = null;
       const items = menuRef.current?.querySelectorAll<HTMLElement>(
         '[role="menuitem"]',
       );
@@ -270,6 +311,14 @@ export function DocsPageActions({
       event.preventDefault();
       setOpen(true);
       focusMenuItem(event.key === "ArrowDown" ? "first" : "last");
+    } else if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      if (open) {
+        closeMenu();
+      } else {
+        setOpen(true);
+        focusMenuItem("first");
+      }
     }
   };
 
@@ -363,7 +412,7 @@ export function DocsPageActions({
             description={m.docs_actions_view_markdown_description()}
             external
             href={markdownPath}
-            onSelect={() => setOpen(false)}
+            onSelect={() => closeMenu({ restoreFocus: true })}
           />
           <MenuItem
             icon={<ListBulletIcon />}
@@ -371,7 +420,7 @@ export function DocsPageActions({
             description={m.docs_actions_llms_txt_description()}
             external
             href="/llms.txt"
-            onSelect={() => setOpen(false)}
+            onSelect={() => closeMenu({ restoreFocus: true })}
           />
           <MenuItem
             icon={<BookOpenIcon />}
@@ -379,7 +428,7 @@ export function DocsPageActions({
             description={m.docs_actions_llms_full_description()}
             external
             href="/llms-full.txt"
-            onSelect={() => setOpen(false)}
+            onSelect={() => closeMenu({ restoreFocus: true })}
           />
           <MenuItem
             icon={<ClaudeIcon />}

@@ -65,13 +65,72 @@ describe("DocsPageActions", () => {
     );
   });
 
+  it("uses ClipboardItem and starts clipboard.write before the fetch resolves", async () => {
+    let resolveFetch!: (response: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    let capturedBlobPromise: Promise<Blob> | undefined;
+    class MockClipboardItem {
+      items: Record<string, Promise<Blob> | Blob>;
+      constructor(items: Record<string, Promise<Blob> | Blob>) {
+        this.items = items;
+      }
+    }
+    const write = vi.fn(async (items: MockClipboardItem[]) => {
+      capturedBlobPromise = items[0]!.items["text/plain"] as Promise<Blob>;
+      await capturedBlobPromise;
+    });
+
+    vi.stubGlobal("ClipboardItem", MockClipboardItem);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { write, writeText },
+    });
+
+    render(<DocsPageActions pagePath="/basics" rawMarkdown="# Raw Basics" />);
+    fireEvent.click(screen.getByRole("button", { name: "Copy page" }));
+
+    // Safari requires clipboard.write to start synchronously before awaiting fetch.
+    expect(write).toHaveBeenCalledTimes(1);
+    expect(writeText).not.toHaveBeenCalled();
+    expect(capturedBlobPromise).toBeDefined();
+
+    resolveFetch(
+      new Response("Source: https://paraglidejs.com/basics\n\n# Basics\n", {
+        status: 200,
+        headers: { "content-type": "text/markdown; charset=utf-8" },
+      }),
+    );
+
+    const blob = await capturedBlobPromise!;
+    const blobText = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result));
+      reader.onerror = () => reject(reader.error);
+      reader.readAsText(blob);
+    });
+    expect(blobText).toBe(
+      "Source: https://paraglidejs.com/basics\n\n# Basics\n",
+    );
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
+    });
+  });
+
   it("falls back to formatted rawMarkdown if fetching the .md endpoint fails", async () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
 
     render(
       <DocsPageActions
         pagePath="/basics"
-        rawMarkdown={"---\ntitle: Basics\n---\n\n# Raw Basics\n\nSee [errors](./errors)."}
+        rawMarkdown={
+          "---\ntitle: Basics\n---\n\n# Raw Basics\n\nSee [errors](./errors)."
+        }
       />,
     );
     fireEvent.click(screen.getByRole("button", { name: "Copy page" }));
@@ -84,12 +143,21 @@ describe("DocsPageActions", () => {
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
 
-  it("copies localized markdown on non-English locales instead of fetching English .md", async () => {
+  it("copies localized markdown with localized internal links on non-English locales", async () => {
     render(
       <DocsPageActions
         pagePath="/basics"
         locale="es"
-        rawMarkdown={"---\ntitle: Fundamentos\n---\n\n# Fundamentos\n\nVer [errores](./errors)."}
+        rawMarkdown={[
+          "---",
+          "title: Fundamentos",
+          "---",
+          "",
+          "# Fundamentos",
+          "",
+          "Ver [errores](./errors#switching-locales), [variantes](/variants), [indice](/llms.txt), [ejemplo](../examples/react/src/main.tsx) y [MDN](https://developer.mozilla.org).",
+          "![Diagrama](./assets/diagram.png)",
+        ].join("\n")}
       />,
     );
 
@@ -97,7 +165,15 @@ describe("DocsPageActions", () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        `Source: ${window.location.origin}/es/basics\n\n# Fundamentos\n\nVer [errores](${window.location.origin}/errors).\n`,
+        [
+          `Source: ${window.location.origin}/es/basics`,
+          "",
+          "# Fundamentos",
+          "",
+          `Ver [errores](${window.location.origin}/es/errors#switching-locales), [variantes](${window.location.origin}/es/variants), [indice](${window.location.origin}/llms.txt), [ejemplo](https://github.com/opral/paraglide-js/blob/main/examples/react/src/main.tsx) y [MDN](https://developer.mozilla.org).`,
+          "![Diagrama](https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/diagram.png)",
+          "",
+        ].join("\n"),
       );
     });
     expect(fetchMock).not.toHaveBeenCalled();
@@ -145,6 +221,92 @@ describe("DocsPageActions", () => {
       "noopener,noreferrer",
     );
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+
+  it("moves focus to the first menu item on Enter/Space and restores trigger focus after menu actions", async () => {
+    render(<DocsPageActions pagePath="/basics" rawMarkdown="# Basics" />);
+
+    const toggle = screen.getByRole("button", {
+      name: "More ways to use this page",
+    });
+    toggle.focus();
+
+    // Opening with Enter focuses the first menu item automatically.
+    fireEvent.keyDown(toggle, { key: "Enter" });
+    await waitFor(() => {
+      const items = screen.getAllByRole("menuitem");
+      expect(document.activeElement).toBe(items[0]);
+    });
+
+    // Activating the focused Copy page item closes the menu and restores trigger focus.
+    fireEvent.click(screen.getByRole("menuitem", { name: /Copy page/i }));
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+      expect(document.activeElement).toBe(toggle);
+    });
+
+    // Opening with Space focuses the first item; activating Claude restores trigger focus.
+    fireEvent.keyDown(toggle, { key: " " });
+    await waitFor(() => {
+      const items = screen.getAllByRole("menuitem");
+      expect(document.activeElement).toBe(items[0]);
+    });
+    const claudeItem = screen.getByRole("menuitem", {
+      name: /Open in Claude/i,
+    });
+    claudeItem.focus();
+    fireEvent.click(claudeItem);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+
+    // Activating a link menuitem also restores trigger focus.
+    fireEvent.keyDown(toggle, { key: "Enter" });
+    await waitFor(() => {
+      expect(screen.getByRole("menu")).toBeTruthy();
+    });
+    const viewItem = screen.getByRole("menuitem", {
+      name: /View as Markdown/i,
+    });
+    viewItem.focus();
+    fireEvent.click(viewItem);
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it("ignores stale copy completion after navigating to another page", async () => {
+    let resolveFetch!: (response: Response) => void;
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveFetch = resolve;
+        }),
+    );
+
+    const { rerender } = render(
+      <DocsPageActions pagePath="/basics" rawMarkdown="# Basics" />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Copy page" }));
+
+    // Navigate to another page before the previous fetch completes and open its menu.
+    rerender(<DocsPageActions pagePath="/variants" rawMarkdown="# Variants" />);
+    const toggle = screen.getByRole("button", {
+      name: "More ways to use this page",
+    });
+    fireEvent.click(toggle);
+    expect(screen.getByRole("menu")).toBeTruthy();
+
+    resolveFetch(
+      new Response("Source: https://paraglidejs.com/basics\n\n# Basics\n", {
+        status: 200,
+        headers: { "content-type": "text/markdown; charset=utf-8" },
+      }),
+    );
+
+    await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(screen.getByRole("menu")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Copy page" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();
   });
 
   it("supports Escape, outside click, focus blur, arrow-key navigation, and page-change reset", () => {
