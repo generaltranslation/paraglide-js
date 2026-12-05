@@ -256,6 +256,8 @@ export function formatNavTitle(slug: string, locale?: string) {
       m.docs_nav_migrating_from_svelte_i18n({}, opts),
     "migrating-from-ngx-translate": () =>
       m.docs_nav_migrating_from_ngx_translate({}, opts),
+    "paraglide-vs-transloco": () =>
+      m.docs_nav_paraglide_vs_transloco({}, opts),
   };
 
   if (localizedMap[normalized]) {

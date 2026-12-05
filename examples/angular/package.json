@@ -1,0 +1,37 @@
+{
+  "name": "@inlang/paraglide-js-example-angular",
+  "version": "0.0.0",
+  "scripts": {
+    "ng": "ng",
+    "i18n:compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale",
+    "i18n:watch": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale --watch",
+    "start": "npm run i18n:compile && ng serve",
+    "build": "npm run i18n:compile && ng build",
+    "serve:ssr": "node dist/paraglide-angular-example/server/server.mjs",
+    "pretest": "npm run build",
+    "test": "tsc --noEmit -p tsconfig.app.json && node ./scripts/ssr-smoke-test.mjs"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/platform-server": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/ssr": "^22.3.0",
+    "express": "^5.1.0",
+    "rxjs": "~7.8.0",
+    "tslib": "^2.3.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@inlang/paraglide-js": "workspace:*",
+    "@types/express": "^5.0.1",
+    "@types/node": "^22.12.0",
+    "typescript": "~6.0.2"
+  }
+}
