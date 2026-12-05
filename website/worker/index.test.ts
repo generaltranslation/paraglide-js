@@ -3,20 +3,28 @@ import worker from "./index.ts";
 
 const GPTBOT =
   "Mozilla/5.0 (compatible; GPTBot/1.2; +https://openai.com/gptbot)";
+const BROWSER =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15";
 
-async function visit(url: string, userAgent = GPTBOT) {
+async function visit(
+  url: string,
+  userAgent = GPTBOT,
+  extraHeaders: Record<string, string> = {},
+  assetsFetch: (request: Request) => Promise<Response> = async () =>
+    new Response("page"),
+) {
   const posthog = vi.fn(
-    async (_url: string, _init: RequestInit) => new Response("{}")
+    async (_url: string, _init: RequestInit) => new Response("{}"),
   );
   vi.stubGlobal("fetch", posthog);
   const pending: Promise<unknown>[] = [];
   const response = await worker.fetch(
-    new Request(url, { headers: { "user-agent": userAgent } }),
+    new Request(url, { headers: { "user-agent": userAgent, ...extraHeaders } }),
     {
-      ASSETS: { fetch: async () => new Response("page") },
+      ASSETS: { fetch: assetsFetch },
       POSTHOG_KEY: "phc_test",
     },
-    { waitUntil: (promise) => pending.push(promise) }
+    { waitUntil: (promise) => pending.push(promise) },
   );
   await Promise.all(pending);
   return { response, posthog };
@@ -26,8 +34,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("serves a bot's page request and logs it to PostHog", async () => {
-  const { response, posthog } = await visit("https://paraglidejs.com/basics");
+it("serves a localized bot page request and logs it to PostHog", async () => {
+  const { response, posthog } = await visit("https://paraglidejs.com/en/basics");
 
   expect(await response.text()).toBe("page");
   expect(posthog).toHaveBeenCalledOnce();
@@ -38,7 +46,7 @@ it("serves a bot's page request and logs it to PostHog", async () => {
     event: "$http_log",
     properties: {
       $host: "paraglidejs.com",
-      $pathname: "/basics",
+      $pathname: "/en/basics",
       $raw_user_agent: GPTBOT,
       status_code: 200,
       is_tracking_test: false,
@@ -46,22 +54,116 @@ it("serves a bot's page request and logs it to PostHog", async () => {
   });
 });
 
-it("doesn't log people", async () => {
-  const { posthog } = await visit(
-    "https://paraglidejs.com/basics",
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15"
+it("redirects unprefixed pages to the preferred locale with Vary and no-store", async () => {
+  const { response: defaultRes } = await visit(
+    "https://paraglidejs.com/basics?tab=1",
+    BROWSER,
   );
+  expect(defaultRes.status).toBe(307);
+  expect(defaultRes.headers.get("location")).toBe(
+    "https://paraglidejs.com/en/basics?tab=1",
+  );
+  expect(defaultRes.headers.get("cache-control")).toBe("private, no-store");
+  expect(defaultRes.headers.get("vary")).toBe("Accept-Language, Cookie");
+
+  const { response: zhRes } = await visit(
+    "https://paraglidejs.com/",
+    BROWSER,
+    { "accept-language": "zh-CN,zh;q=0.9,en;q=0.8" },
+  );
+  expect(zhRes.status).toBe(307);
+  expect(zhRes.headers.get("location")).toBe("https://paraglidejs.com/zh");
+
+  const { response: cookieRes } = await visit(
+    "https://paraglidejs.com/basics",
+    BROWSER,
+    { cookie: "PARAGLIDE_LOCALE=zh", "accept-language": "en-US" },
+  );
+  expect(cookieRes.status).toBe(307);
+  expect(cookieRes.headers.get("location")).toBe(
+    "https://paraglidejs.com/zh/basics",
+  );
+});
+
+it("ignores malformed PARAGLIDE_LOCALE cookies and falls back cleanly", async () => {
+  const { response } = await visit("https://paraglidejs.com/basics", BROWSER, {
+    cookie: "PARAGLIDE_LOCALE=%",
+    "accept-language": "zh-CN,zh;q=0.9",
+  });
+  expect(response.status).toBe(307);
+  expect(response.headers.get("location")).toBe(
+    "https://paraglidejs.com/zh/basics",
+  );
+});
+
+it("redirects regional and cased locale variants while preserving hyphenated doc slugs", async () => {
+  const { response: zhCn } = await visit(
+    "https://paraglidejs.com/zh-CN/basics",
+    BROWSER,
+  );
+  expect(zhCn.status).toBe(307);
+  expect(zhCn.headers.get("location")).toBe(
+    "https://paraglidejs.com/zh/basics",
+  );
+
+  const { response: upper } = await visit(
+    "https://paraglidejs.com/ZH/basics",
+    BROWSER,
+  );
+  expect(upper.status).toBe(301);
+  expect(upper.headers.get("location")).toBe(
+    "https://paraglidejs.com/zh/basics",
+  );
+
+  const { response: nextJs } = await visit(
+    "https://paraglidejs.com/next-js",
+    BROWSER,
+  );
+  expect(nextJs.status).toBe(307);
+  expect(nextJs.headers.get("location")).toBe(
+    "https://paraglidejs.com/en/next-js",
+  );
+});
+
+it("serves localized 404 HTML with status 404 for unknown prefixed routes", async () => {
+  const { response } = await visit(
+    "https://paraglidejs.com/zh/does-not-exist",
+    BROWSER,
+    {},
+    async (req) => {
+      if (new URL(req.url).pathname === "/zh/not-found") {
+        return new Response("<h1>404 未找到</h1>", {
+          status: 200,
+          headers: { "content-type": "text/html; charset=utf-8" },
+        });
+      }
+      return new Response(null, { status: 404 });
+    },
+  );
+  expect(response.status).toBe(404);
+  expect(await response.text()).toContain("404 未找到");
+});
+
+it("keeps agent Markdown and llms files unprefixed", async () => {
+  const { response } = await visit("https://paraglidejs.com/basics.md", BROWSER);
+  expect(response.status).toBe(200);
+  expect(await response.text()).toBe("page");
+});
+
+it("doesn't log people", async () => {
+  const { posthog } = await visit("https://paraglidejs.com/en/basics", BROWSER);
 
   expect(posthog).not.toHaveBeenCalled();
 });
 
 it.each([
+  ["https://paraglidejs.com/en/basics", true],
   ["https://paraglidejs.com/basics", true],
   ["https://paraglidejs.com/basics.md", true],
   ["https://paraglidejs.com/llms.txt", true],
   ["https://paraglidejs.com/robots.txt", true],
   ["https://paraglidejs.com/favicon.ico", false],
-  ["https://paraglide-js.example.workers.dev/basics", false],
+  ["https://paraglide-js.example.workers.dev/en/basics", false],
 ])("logs %s: %s", async (url, logged) => {
   const { posthog } = await visit(url);
 

@@ -1,19 +1,27 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
-import {
-  buildBlogPostHead,
-  loadBlogPost,
-} from "../../blog/data";
+import { buildBlogPostHead, loadBlogPost } from "../../blog/data";
 import { initMarkdownInteractive } from "../../components/markdown-interactive";
+import { getLocale } from "../../paraglide/runtime";
+import { m } from "../../paraglide/messages";
+import {
+  DEFAULT_LOCALE,
+  INTL_LOCALE_MAP,
+  isSupportedLocale,
+  type SupportedLocale,
+} from "../../i18n/config";
 
 export const Route = createFileRoute("/blog/$slug")({
-  loader: async ({ params }) => loadBlogPost(params.slug),
+  loader: async ({ params }) => loadBlogPost(params.slug, getLocale()),
   head: ({ loaderData }) => buildBlogPostHead(loaderData),
   component: BlogPostPage,
 });
 
 function BlogPostPage() {
   const post = Route.useLoaderData();
+  const activeLocale = isSupportedLocale(post.locale)
+    ? post.locale
+    : DEFAULT_LOCALE;
   const [copied, setCopied] = useState(false);
 
   useEffect(() => {
@@ -43,13 +51,16 @@ function BlogPostPage() {
     <div className="bg-white text-slate-900">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-4xl px-6 py-16">
-          <nav aria-label="Breadcrumb" className="mb-8 flex justify-center">
+          <nav
+            aria-label={m.blog_breadcrumb_aria()}
+            className="mb-8 flex justify-center"
+          >
             <Link
               to="/blog"
               className="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-700"
             >
               <BackIcon />
-              Blog
+              {m.blog_heading()}
             </Link>
           </nav>
 
@@ -68,7 +79,9 @@ function BlogPostPage() {
                       className="h-10 w-10 rounded-full object-cover"
                     />
                   ) : null}
-                  <span className="font-medium text-slate-900">{author.name}</span>
+                  <span className="font-medium text-slate-900">
+                    {author.name}
+                  </span>
                 </div>
               ))}
             </div>
@@ -76,16 +89,22 @@ function BlogPostPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-sm text-slate-500">
             <div className="flex items-center gap-4">
-              <span>{post.readingTime} min read</span>
+              <span>
+                {m.blog_min_read({ minutes: String(post.readingTime) })}
+              </span>
               <button
                 type="button"
                 onClick={copyUrl}
                 className="text-[#3451b2] transition-colors hover:text-[#3a5ccc]"
               >
-                {copied ? "Copied!" : "Copy URL"}
+                {copied ? m.blog_copied() : m.blog_copy_url()}
               </button>
             </div>
-            {post.date ? <time dateTime={post.date}>{formatDate(post.date)}</time> : null}
+            {post.date ? (
+              <time dateTime={post.date}>
+                {formatDate(post.date, activeLocale)}
+              </time>
+            ) : null}
           </div>
         </div>
       </header>
@@ -97,7 +116,10 @@ function BlogPostPage() {
         />
 
         {post.prevPost || post.nextPost ? (
-          <nav aria-label="Blog post navigation" className="mt-12 grid gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2">
+          <nav
+            aria-label={m.blog_post_nav_aria()}
+            className="mt-12 grid gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2"
+          >
             <div>
               {post.prevPost ? (
                 <Link
@@ -106,7 +128,7 @@ function BlogPostPage() {
                   className="block rounded-lg border border-slate-200 p-4 transition-colors hover:border-slate-300 hover:bg-slate-50"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-                    Previous post
+                    {m.blog_previous_post()}
                   </p>
                   <p className="mt-1 font-medium text-slate-900">
                     {post.prevPost.title}
@@ -122,7 +144,7 @@ function BlogPostPage() {
                   className="block rounded-lg border border-slate-200 p-4 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-right"
                 >
                   <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-                    Next post
+                    {m.blog_next_post()}
                   </p>
                   <p className="mt-1 font-medium text-slate-900">
                     {post.nextPost.title}
@@ -154,9 +176,9 @@ function BackIcon() {
   );
 }
 
-function formatDate(dateString: string) {
+function formatDate(dateString: string, locale: SupportedLocale) {
   try {
-    return new Date(dateString).toLocaleDateString("en-US", {
+    return new Date(dateString).toLocaleDateString(INTL_LOCALE_MAP[locale], {
       year: "numeric",
       month: "long",
       day: "numeric",

@@ -12,7 +12,8 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 
 - Fully type-safe with IDE autocomplete
 - SEO-friendly localized URLs with the [i18n routing strategy](https://paraglidejs.com/strategy#url)
-- Works with CSR and SSR
+- Works with SSR and static output
+- Sets `<html lang>` per request and supports `hreflang` alternates for SEO
 
 [Source code](https://github.com/opral/paraglide-js/tree/main/examples/astro)
 
@@ -24,13 +25,23 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 
 ## Setup
 
-### 1. If you have not initialized Paraglide JS yet, run:
+### 1. Run `init` in your Astro project:
 
 ```bash
 npx @inlang/paraglide-js@latest init
 ```
 
-### 2. Add the vite plugin to the `astro.config.mjs` file and set `output` to `server`:
+`init` creates `project.inlang` and `messages/` and compiles messages to `src/paraglide`. In CI or with a coding agent, add `--yes`.
+
+### 2. Add the Vite plugin, server output and an adapter to `astro.config.mjs`:
+
+Astro has no `vite.config`, so the Paraglide Vite plugin goes under `vite.plugins`. The `url` [strategy](/strategy) makes `/de/about` render in German. This example uses the [`@astrojs/node`](https://docs.astro.build/en/guides/integrations-guide/node/) adapter. Install it first:
+
+```bash
+npm install @astrojs/node
+```
+
+Then edit the config:
 
 ```diff
 import { defineConfig } from "astro/config";
@@ -39,15 +50,17 @@ import { defineConfig } from "astro/config";
 
 export default defineConfig({
   // ... other
-+	vite: {
-+		plugins: [
-+			paraglideVitePlugin({
-+				project: "./project.inlang",
-+				outdir: "./src/paraglide",
-+				emitTsDeclarations: true,
-+			}),
-+		],
-  },
++  site: "https://example.com", // your production origin, used for hreflang
++  vite: {
++    plugins: [
++      paraglideVitePlugin({
++        project: "./project.inlang",
++        outdir: "./src/paraglide",
++        emitTsDeclarations: true,
++        strategy: ["url", "cookie", "baseLocale"],
++      }),
++    ],
++  },
 +  output: "server",
 +  adapter: node({ mode: "standalone" }),
 });
@@ -55,12 +68,23 @@ export default defineConfig({
 
 ### 3. Create or add the paraglide js server middleware to the `src/middleware.ts` file:
 
-```diff
+```ts
+import { defineMiddleware } from "astro:middleware";
 import { paraglideMiddleware } from "./paraglide/server.js";
 
-export const onRequest = defineMiddleware((context, next) => {
-+	return paraglideMiddleware(context.request, ({ request }) => next(request));
-});
+export const onRequest = defineMiddleware((context, next) =>
+  paraglideMiddleware(context.request, ({ request }) => next(request))
+);
+```
+
+The middleware detects the locale from the URL (`/de/about` → `de`) and passes a de-localized request on, so `src/pages/about.astro` serves both `/about` and `/de/about`. This applies to every method, so a form can post to `/de/api/contact` and keep its body and locale. Link between pages with `localizeHref()`:
+
+```astro
+---
+import { localizeHref } from "../paraglide/runtime.js";
+---
+
+<a href={localizeHref("/about")}>About</a>
 ```
 
 You can read more about about Astro's middleware [here](https://docs.astro.build/en/guides/middleware).
@@ -71,6 +95,59 @@ You can read more about about Astro's middleware [here](https://docs.astro.build
 > prerendering. For fully static localized pages, follow the Astro SSG setup
 > instead of the server middleware setup above.
 
+### 4. Add a layout with `<html lang>` and `hreflang` alternates
+
+Create a layout that declares each page's locale and text direction, and lists the other language versions of the page so search engines can show the right one. `hreflang` URLs must be absolute, so they use the [`site`](https://docs.astro.build/en/reference/configuration-reference/#site) origin from step 2:
+
+```astro
+---
+// src/layouts/Layout.astro
+import {
+  baseLocale,
+  getLocale,
+  getTextDirection,
+  locales,
+  localizeHref,
+} from "../paraglide/runtime.js";
+
+const alternate = (locale: (typeof locales)[number]) =>
+  new URL(localizeHref(Astro.url.pathname, { locale }), Astro.site).href;
+---
+
+<html lang={getLocale()} dir={getTextDirection()}>
+  <head>
+    <meta charset="utf-8" />
+    {locales.map((locale) => (
+      <link rel="alternate" hreflang={locale} href={alternate(locale)} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+```
+
+Then use it in your pages:
+
+```astro
+---
+// src/pages/index.astro
+import Layout from "../layouts/Layout.astro";
+import { m } from "../paraglide/messages.js";
+---
+
+<Layout>
+  <h1>{m.example_message({ username: "World" })}</h1>
+</Layout>
+```
+
+Build and start the server, then open `/` and `/de/`.
+
+## Static output (prerendering)
+
+For a fully static site, keep `output: "static"`, skip `paraglideMiddleware()`, and set the locale while each page prerenders, for example with a `[locale]` route and `getStaticPaths()`. See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths).
+
 ## Usage
 
 ```js
@@ -78,7 +155,7 @@ import { m } from "./paraglide/messages.js";
 import { getLocale, getTextDirection, setLocale } from "./paraglide/runtime.js";
 
 // Use messages
-m.greeting({ name: "World" }); // "Hello World!"
+m.example_message({ username: "World" }); // "Hello world World" (the starter message init creates)
 
 // Get and set locale
 getLocale();    // "en"
@@ -90,11 +167,13 @@ setLocale("de"); // switches to German
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=astro), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=astro), which maintains Paraglide JS. One command fills every missing translation and signs you in through your browser the first time:
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --provider gt --project ./project.inlang
 ```
+
+Rerun it whenever you add or change messages in your base locale. `init --machine-translation gt` saves it as `npm run machine-translate`.
 
 See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
 

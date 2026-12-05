@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { locales, localizeHref } from "../paraglide/runtime.js";
+import { baseLocale, locales, localizeHref } from "../paraglide/runtime.js";
 
 interface Props {
   title: string;
@@ -9,6 +9,9 @@ interface Props {
 }
 
 const { title, description } = Astro.props;
+
+const alternate = (locale: (typeof locales)[number]) =>
+  new URL(localizeHref(Astro.url.pathname, { locale }), Astro.site).href;
 ---
 
 <!-- Global Metadata -->
@@ -38,15 +41,10 @@ const { title, description } = Astro.props;
 <meta name="title" content={title} />
 <meta name="description" content={description} />
 
-<!-- Alternate Locale Versions -->
+<!-- Alternate Locale Versions: absolute URLs on the `site` origin -->
 {
   locales.map((locale) => (
-    <link
-      rel="alternate"
-      hreflang={locale}
-      href={localizeHref(Astro.url.href, {
-        locale: locale,
-      })}
-    />
+    <link rel="alternate" hreflang={locale} href={alternate(locale)} />
   ))
 }
+<link rel="alternate" hreflang="x-default" href={alternate(baseLocale)} />

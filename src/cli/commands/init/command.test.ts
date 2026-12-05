@@ -17,6 +17,7 @@ import { fileURLToPath } from "node:url";
 import * as defaults from "../../defaults.js";
 import * as utils from "../../utils.js";
 import {
+  asDefaultOutdir,
   createInitCommand,
   machineTranslateNextStep,
   runInit,
@@ -268,5 +269,122 @@ test("the next step names the base locale when init doesn't know its message fil
     })
   ).toBe(
     "Next: add messages for en, then run `npm run machine-translate` to translate them into de, fr."
+  );
+});
+
+const svelteKitViteConfig =
+  "import { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [sveltekit()]\n});\n";
+
+test("SvelteKit 3 gets src/lib output, URL routing and a pointer to the hooks", async () => {
+  await writeFile(join(root, "vite.config.ts"), svelteKitViteConfig);
+  const info = vi.spyOn(Logger.prototype, "info");
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true, compile: false });
+  const config = await readFile(join(root, "vite.config.ts"), "utf8");
+  expect(config).toContain('outdir: "./src/lib/paraglide"');
+  expect(config).toContain('strategy: ["url","cookie","baseLocale"]');
+  expect(info).toHaveBeenCalledWith(
+    expect.stringContaining("https://paraglidejs.com/sveltekit")
+  );
+});
+
+test("init and its reruns compile with the strategy in vite.config", async () => {
+  await writeFile(join(root, "vite.config.ts"), svelteKitViteConfig);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  const runtime = () =>
+    readFile(join(root, "src/lib/paraglide/runtime.js"), "utf8");
+  await runInit({ yes: true });
+  expect(await runtime()).toMatch(
+    /strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/
+  );
+  // A rerun finds the strategy already in vite.config and keeps it.
+  await runInit({ yes: true });
+  expect(await runtime()).toMatch(
+    /strategy = \[\s*"url",\s*"cookie",\s*"baseLocale"/
+  );
+});
+
+test("init compiles with the plugin's strategy over paraglide.config's, like Vite", async () => {
+  await writeFile(
+    join(root, "vite.config.ts"),
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js';\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    sveltekit(),\n    paraglideVitePlugin({\n      project: './project.inlang',\n      outdir: './src/lib/paraglide',\n      strategy: ['url', 'baseLocale']\n    })\n  ]\n});\n"
+  );
+  await mkdir(join(root, "project.inlang"));
+  await writeFile(
+    join(root, "project.inlang/settings.json"),
+    JSON.stringify({ baseLocale: "en", locales: ["en", "de"], modules: [] })
+  );
+  await writeFile(
+    join(root, "project.inlang/paraglide.config.js"),
+    "export default { strategy: ['cookie', 'baseLocale'] };\n"
+  );
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true });
+  expect(
+    await readFile(join(root, "src/lib/paraglide/runtime.js"), "utf8")
+  ).toMatch(/strategy = \[\s*"url",\s*"baseLocale"\s*\]/);
+});
+
+test("an outdir read from vite.config becomes a default the prompt accepts", () => {
+  const root = join(tmpdir(), "app");
+  expect(asDefaultOutdir(root, "src/paraglide")).toBe("./src/paraglide");
+  expect(asDefaultOutdir(root, "./src/lib/paraglide")).toBe(
+    "./src/lib/paraglide"
+  );
+  expect(asDefaultOutdir(root, "src\\lib\\paraglide")).toBe(
+    "./src/lib/paraglide"
+  );
+  expect(asDefaultOutdir(root, join(root, "src/paraglide"))).toBe(
+    "./src/paraglide"
+  );
+  for (const outside of ["", " ", ".", "../shared", join(tmpdir(), "other")])
+    expect(asDefaultOutdir(root, outside)).toBeUndefined();
+});
+
+test("a rerun after `sv add paraglide` keeps sv's setup and adds the strategy", async () => {
+  // What `npx sv add paraglide` writes.
+  const svConfig =
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js';\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [\n    sveltekit(),\n    paraglideVitePlugin({\n      project: './project.inlang',\n      outdir: './src/lib/paraglide'\n    })\n  ]\n});\n";
+  await writeFile(join(root, "vite.config.ts"), svConfig);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true, compile: false });
+  expect(await readFile(join(root, "vite.config.ts"), "utf8")).toBe(
+    svConfig.replace(
+      "paraglideVitePlugin({",
+      'paraglideVitePlugin({ emitTsDeclarations: true, strategy: ["url","cookie","baseLocale"],'
+    )
+  );
+});
+
+test("a strategy in paraglide.config isn't overridden", async () => {
+  await writeFile(join(root, "vite.config.ts"), svelteKitViteConfig);
+  await mkdir(join(root, "project.inlang"));
+  await writeFile(
+    join(root, "project.inlang/settings.json"),
+    JSON.stringify({ baseLocale: "en", locales: ["en", "de"], modules: [] })
+  );
+  await writeFile(
+    join(root, "project.inlang/paraglide.config.js"),
+    "export default { strategy: ['cookie', 'baseLocale'] };\n"
+  );
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true, compile: false });
+  const config = await readFile(join(root, "vite.config.ts"), "utf8");
+  expect(config).toContain('outdir: "./src/lib/paraglide"');
+  expect(config).not.toContain("strategy");
+});
+
+test("a rerun on a SvelteKit app from an earlier init keeps its outdir and adds the strategy", async () => {
+  // What init wrote before it knew SvelteKit.
+  const earlier =
+    "import { paraglideVitePlugin } from '@inlang/paraglide-js'\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\n\nexport default defineConfig({\n  plugins: [paraglideVitePlugin({ project: \"./project.inlang\", outdir: \"./src/paraglide\", emitTsDeclarations: true }),sveltekit()]\n});\n";
+  await writeFile(join(root, "vite.config.ts"), earlier);
+  vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+  await runInit({ yes: true, compile: false });
+  expect(await readFile(join(root, "vite.config.ts"), "utf8")).toBe(
+    earlier.replace(
+      "paraglideVitePlugin({",
+      'paraglideVitePlugin({ strategy: ["url","cookie","baseLocale"],'
+    )
   );
 });

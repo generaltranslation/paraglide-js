@@ -10,6 +10,7 @@ export const addVitePlugin: CliStep<
     outdir: string;
     logger?: Logger;
     configPath: string;
+    strategy?: readonly string[];
   },
   unknown
 > = async (ctx) => {
@@ -22,6 +23,7 @@ export const addVitePlugin: CliStep<
       config: fileContent,
       projectPath: ctx.projectPath,
       outdir: ctx.outdir,
+      strategy: ctx.strategy,
     });
     if (result.reason === "Already present") return ctx;
     if (result.ok) {
@@ -62,6 +64,43 @@ type UpdateResult =
       updated?: undefined;
     };
 
+const PLUGIN_CALL = /\bparaglideVitePlugin\s*\(\s*\{([\s\S]*?)\}\s*\)/;
+
+/** The options of an existing `paraglideVitePlugin({ ... })` call, if readable. */
+function existingPluginOptions(
+  config: string
+): Record<string, unknown> | undefined {
+  if (!config.includes("@inlang/paraglide-js")) return undefined;
+  const call = config.match(PLUGIN_CALL);
+  if (!call) return undefined;
+  try {
+    return JSON5.parse("{" + call[1] + "}");
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * The outdir an existing `paraglideVitePlugin({ outdir })` call sets, so a
+ * rerun of init keeps it. Undefined if there's no call or it can't be read.
+ */
+export function existingPluginOutdir(config: string): string | undefined {
+  const outdir = existingPluginOptions(config)?.outdir;
+  return typeof outdir === "string" ? outdir : undefined;
+}
+
+/**
+ * The strategy an existing `paraglideVitePlugin({ strategy })` call sets, so
+ * init's compile matches what Vite will generate.
+ */
+export function existingPluginStrategy(config: string): string[] | undefined {
+  const strategy = existingPluginOptions(config)?.strategy;
+  return Array.isArray(strategy) &&
+    strategy.every((entry) => typeof entry === "string")
+    ? strategy
+    : undefined;
+}
+
 /**
  * @private Only exported for testings
  */
@@ -69,11 +108,11 @@ export function updateViteConfig(args: {
   config: string;
   projectPath: string;
   outdir: string;
+  /** Written into a new plugin call, or an existing one without a strategy. */
+  strategy?: readonly string[];
 }): UpdateResult {
   if (args.config.includes("@inlang/paraglide-js")) {
-    const call = args.config.match(
-      /\bparaglideVitePlugin\s*\(\s*\{([\s\S]*?)\}\s*\)/
-    );
+    const call = args.config.match(PLUGIN_CALL);
     if (!call)
       return {
         ok: false,
@@ -98,17 +137,23 @@ export function updateViteConfig(args: {
           reason:
             "Existing Vite plugin paths differ from the requested project/outdir",
         };
-      if (options.emitTsDeclarations === undefined) {
-        const insertAt = call.index! + call[0].indexOf("{") + 1;
-        return {
-          ok: true,
-          updated:
-            args.config.slice(0, insertAt) +
-            " emitTsDeclarations: true," +
-            args.config.slice(insertAt),
-        };
-      }
-      return { ok: false, reason: "Already present" };
+      const additions = [
+        options.emitTsDeclarations === undefined && "emitTsDeclarations: true",
+        // e.g. after `npx sv add paraglide`, which sets no strategy.
+        args.strategy &&
+          options.strategy === undefined &&
+          `strategy: ${JSON.stringify(args.strategy)}`,
+      ].filter(Boolean);
+      if (additions.length === 0)
+        return { ok: false, reason: "Already present" };
+      const insertAt = call.index! + call[0].indexOf("{") + 1;
+      return {
+        ok: true,
+        updated:
+          args.config.slice(0, insertAt) +
+          ` ${additions.join(", ")},` +
+          args.config.slice(insertAt),
+      };
     } catch {
       return {
         ok: false,
@@ -141,7 +186,7 @@ export function updateViteConfig(args: {
   const updatedConfig =
     "import { paraglideVitePlugin } from '@inlang/paraglide-js'\n" +
     before +
-    `paraglideVitePlugin({ project: ${JSON.stringify(args.projectPath)}, outdir: ${JSON.stringify(args.outdir)}, emitTsDeclarations: true }),` +
+    `paraglideVitePlugin({ project: ${JSON.stringify(args.projectPath)}, outdir: ${JSON.stringify(args.outdir)}, emitTsDeclarations: true${args.strategy ? `, strategy: ${JSON.stringify(args.strategy)}` : ""} }),` +
     after;
 
   return {

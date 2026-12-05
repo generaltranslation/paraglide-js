@@ -15,3 +15,20 @@ code {
     ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes docs-pop {
+    from {
+      transform: scale(0.5);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  .docs-pop {
+    animation: docs-pop 160ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+}

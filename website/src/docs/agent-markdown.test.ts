@@ -89,6 +89,38 @@ describe("agent Markdown export", () => {
     expect(markdown).toContain("[a heading](#a-heading)");
   });
 
+  it("prefixes internal page links with the active locale when requested while keeping files and external links unchanged", () => {
+    const markdown = toAgentMarkdown(
+      [
+        "# Fundamentos",
+        "",
+        "Ver [errores](./errors#switching-locales), [variantes](/variants?tab=1), [inicio](/), [llms](/llms.txt), [markdown](/basics.md), [ya localizado](/es/strategy) y [sitio](https://paraglidejs.com/benchmark).",
+        "Ver [ejemplo](../examples/react/src/main.tsx) o [MDN](https://developer.mozilla.org).",
+        "![Diagrama](./assets/diagram.png)",
+        '<img src="/og.png" />',
+      ].join("\n"),
+      localPage("docs/basics.md", "/basics"),
+      SITE,
+      { locale: "es" }
+    );
+
+    expect(markdown).toContain(`[errores](${SITE}/es/errors#switching-locales)`);
+    expect(markdown).toContain(`[variantes](${SITE}/es/variants?tab=1)`);
+    expect(markdown).toContain(`[inicio](${SITE}/es)`);
+    expect(markdown).toContain(`[llms](${SITE}/llms.txt)`);
+    expect(markdown).toContain(`[markdown](${SITE}/basics.md)`);
+    expect(markdown).toContain(`[ya localizado](${SITE}/es/strategy)`);
+    expect(markdown).toContain(`[sitio](${SITE}/es/benchmark)`);
+    expect(markdown).toContain(
+      "[ejemplo](https://github.com/opral/paraglide-js/blob/main/examples/react/src/main.tsx)"
+    );
+    expect(markdown).toContain("[MDN](https://developer.mozilla.org)");
+    expect(markdown).toContain(
+      "![Diagrama](https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/diagram.png)"
+    );
+    expect(markdown).toContain(`src="${SITE}/og.png"`);
+  });
+
   it("leaves code blocks untouched", () => {
     const code = ["```tsx", '<img src="./logo.svg" />', "[x](./basics.md)", "```"].join(
       "\n"
@@ -152,10 +184,11 @@ describe("agent Markdown export", () => {
     let previous = -1;
     for (const page of pages) {
       const sourceUrl = `${SITE}${page.route === "/" ? "" : page.route}`;
+      const canonicalUrl = `${SITE}/en${page.route === "/" ? "" : page.route}`;
       const path = markdownPathForRoute(page.route);
       expect(files.get(path.slice(1))?.startsWith(`Source: ${sourceUrl}\n\n`), page.route).toBe(true);
       expect(headers).toContain(
-        `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${sourceUrl}>; rel="canonical"\n`
+        `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrl}>; rel="canonical"\n`
       );
       const index = full.indexOf(
         `Source: ${SITE}${page.route === "/" ? "/" : page.route}\n`
@@ -183,9 +216,9 @@ describe("agent Markdown export", () => {
       await server.listen();
       const baseUrl = server.resolvedUrls!.local[0]!;
       for (const [path, canonical] of [
-        ["/index.md", SITE],
-        ["/basics.md", `${SITE}/basics`],
-        ["/tanstack-start.md", `${SITE}/tanstack-start`],
+        ["/index.md", `${SITE}/en`],
+        ["/basics.md", `${SITE}/en/basics`],
+        ["/tanstack-start.md", `${SITE}/en/tanstack-start`],
       ]) {
         const response = await globalThis.fetch(new URL(path!, baseUrl));
         expect(response.status).toBe(200);

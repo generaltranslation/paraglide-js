@@ -69,7 +69,12 @@
       "Fink web editor": "/m/tdozzpar/app-inlang-finkLocalizationEditor"
     },
     "Appendix": {
-      "/paraglide-vs-react-i18next": "./docs/paraglide-vs-react-i18next.md"
+      "/paraglide-vs-react-i18next": "./docs/paraglide-vs-react-i18next.md",
+      "/paraglide-vs-typesafe-i18n": "./docs/paraglide-vs-typesafe-i18n.md",
+      "/migrating-from-typesafe-i18n": "./docs/migrating-from-typesafe-i18n.md",
+      "/paraglide-vs-svelte-i18n": "./docs/paraglide-vs-svelte-i18n.md",
+      "/migrating-from-svelte-i18n": "./docs/migrating-from-svelte-i18n.md",
+      "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md"
     }
   },
   "repository": "https://github.com/opral/paraglide-js",

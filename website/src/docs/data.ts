@@ -8,29 +8,30 @@ import {
   SITE_URL,
 } from "../site";
 import { buildMirrorMarkdown, mirrorPages, type MirrorSpec } from "./mirrors";
+import {
+  DEFAULT_LOCALE,
+  isSupportedLocale,
+  withLocalePrefix,
+  type SupportedLocale,
+} from "../i18n/config";
+import {
+  getLocalizedDocMarkdown,
+  localizeInternalHtmlLinks,
+} from "../i18n/contentLoader";
+import { m } from "../paraglide/messages";
 
 export { buildMirrorMarkdown };
-
-const localMarkdownFiles = import.meta.glob<string>(
-  [
-    "../../../README.md",
-    "../../../CHANGELOG.md",
-    "../../../docs/**/*.md",
-    "../../../docs-api/**/*.md",
-    "../../../benchmark/README.md",
-    "../../../examples/*/README.md",
-  ],
-  {
-    query: "?raw",
-    import: "default",
-  }
-);
 
 export type Manifest = typeof manifestJson;
 
 export type DocsHeading = {
   id: string;
   text: string;
+  level: number;
+};
+
+export type HeadingIdEntry = {
+  id: string;
   level: number;
 };
 
@@ -52,6 +53,7 @@ export type DocsPageData = {
   rawMarkdown: string;
   frontmatter?: Record<string, {}>;
   pagePath: string;
+  locale: SupportedLocale;
   source: string;
   editUrl?: string;
   imports?: string[];
@@ -61,16 +63,21 @@ export type DocsPageData = {
   nextPagePath?: string;
 };
 
-export async function loadDocsPage(route: string): Promise<DocsPageData> {
+function resolveLocale(locale?: string): SupportedLocale {
+  return locale && isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
+}
+
+export async function loadDocsPage(
+  route: string,
+  locale?: string,
+): Promise<DocsPageData> {
+  const activeLocale = resolveLocale(locale);
   const pagePath = normalizeRoute(route);
-  const sections = getDocsSections();
+  const sections = getDocsSections(activeLocale);
   const flatPages = flattenManifestPages();
   const source = flatPages[pagePath];
 
   if (!source) {
-    if (pagePath !== "/") {
-      throw notFound();
-    }
     throw notFound();
   }
 
@@ -78,18 +85,32 @@ export async function loadDocsPage(route: string): Promise<DocsPageData> {
   const mirrorSpec = mirrorPages[pagePath];
   const content = mirrorSpec
     ? await loadMirrorMarkdown(mirrorSpec)
-    : await loadMarkdownSource(source);
+    : await loadMarkdownSource(source, activeLocale);
   const sourceUrl = mirrorSpec ? mirrorSpec.rawUrl : sourceToRawUrl(source);
   const parsed = await parse(content);
   const frontmatter = resolveFrontmatterLinks(
     parsed.frontmatter as Record<string, {}> | undefined,
-    sourceUrl
+    sourceUrl,
   );
   const imports = frontmatter?.imports as string[] | undefined;
-  const html = normalizeMarkdownAlerts(
-    resolveHtmlLinks(parsed.html, sourceUrl, pageLinkMap)
+  const html = localizeInternalHtmlLinks(
+    normalizeMarkdownAlerts(resolveHtmlLinks(parsed.html, sourceUrl, pageLinkMap)),
+    activeLocale,
   );
-  const { html: markdown, headings } = extractHeadingsAndInjectIds(html);
+  let preferredHeadings: HeadingIdEntry[] | undefined;
+  if (activeLocale !== DEFAULT_LOCALE && !mirrorSpec) {
+    const englishContent = await loadMarkdownSource(source, DEFAULT_LOCALE);
+    if (englishContent !== content) {
+      const englishParsed = await parse(englishContent);
+      preferredHeadings = extractHeadingsAndInjectIds(
+        englishParsed.html,
+      ).allHeadings;
+    }
+  }
+  const { html: markdown, headings } = extractHeadingsAndInjectIds(
+    html,
+    preferredHeadings,
+  );
   const { prevRoute, nextRoute } = getPageNeighbors(flatPages, pagePath);
 
   return {
@@ -97,6 +118,7 @@ export async function loadDocsPage(route: string): Promise<DocsPageData> {
     rawMarkdown: content,
     frontmatter,
     pagePath,
+    locale: activeLocale,
     source,
     editUrl: getEditUrl(source, mirrorSpec),
     imports,
@@ -107,26 +129,54 @@ export async function loadDocsPage(route: string): Promise<DocsPageData> {
   };
 }
 
-export function getDocsSections(): DocsSection[] {
+function translateSectionTitle(
+  sectionName: string,
+  locale: SupportedLocale,
+): string {
+  const opts = { locale };
+  switch (sectionName) {
+    case "":
+    case "Overview":
+      return m.docs_section_overview({}, opts);
+    case "Getting Started":
+      return m.docs_section_getting_started({}, opts);
+    case "Usage":
+      return m.docs_section_usage({}, opts);
+    case "Reference":
+      return m.docs_section_reference({}, opts);
+    case "Ecosystem":
+      return m.docs_section_ecosystem({}, opts);
+    case "Appendix":
+      return m.docs_section_appendix({}, opts);
+    default:
+      return sectionName;
+  }
+}
+
+export function getDocsSections(locale?: string): DocsSection[] {
+  const activeLocale = resolveLocale(locale);
   const sections: DocsSection[] = [];
   const flatPages: DocsNavPage[] = [];
 
   for (const [sectionName, value] of Object.entries(manifestJson.pages)) {
     if (typeof value === "string") {
       const route = normalizeRoute(sectionName);
-      flatPages.push(toNavPage(route, value));
+      flatPages.push(toNavPage(route, value, activeLocale));
     } else {
       sections.push({
-        title: sectionName || "Overview",
+        title: translateSectionTitle(sectionName, activeLocale),
         pages: Object.entries(value).map(([route, source]) =>
-          toNavPage(normalizeRoute(route), source)
+          toNavPage(normalizeRoute(route), source, activeLocale),
         ),
       });
     }
   }
 
   if (flatPages.length > 0) {
-    sections.unshift({ title: "Overview", pages: flatPages });
+    sections.unshift({
+      title: translateSectionTitle("Overview", activeLocale),
+      pages: flatPages,
+    });
   }
 
   return sections;
@@ -154,8 +204,64 @@ export function normalizeRoute(route: string) {
   return withLeadingSlash.replace(/\/+$/, "") || "/";
 }
 
-export function formatNavTitle(slug: string) {
+export function formatNavTitle(slug: string, locale?: string) {
+  const activeLocale = resolveLocale(locale);
+  const opts = { locale: activeLocale };
   const normalized = slug.toLowerCase();
+
+  const localizedMap: Record<string, () => string> = {
+    introduction: () => m.docs_nav_introduction({}, opts),
+    comparison: () => m.docs_nav_comparison({}, opts),
+    "react-i18next-alternatives": () =>
+      m.docs_nav_react_i18next_alternatives({}, opts),
+    benchmark: () => m.docs_nav_benchmark({}, opts),
+    changelog: () => m.docs_nav_changelog({}, opts),
+    basics: () => m.docs_nav_basics({}, opts),
+    "compiling-messages": () => m.docs_nav_compiling_messages({}, opts),
+    "build-workflow": () => m.docs_nav_build_workflow({}, opts),
+    "message-keys": () => m.docs_nav_message_keys({}, opts),
+    markup: () => m.docs_nav_markup({}, opts),
+    strategy: () => m.docs_nav_strategy({}, opts),
+    "i18n-routing": () => m.docs_nav_i18n_routing({}, opts),
+    middleware: () => m.docs_nav_middleware({}, opts),
+    variants: () => m.docs_nav_variants({}, opts),
+    formatting: () => m.docs_nav_formatting({}, opts),
+    "objects-and-arrays": () => m.docs_nav_objects_and_arrays({}, opts),
+    "file-formats": () => m.docs_nav_file_formats({}, opts),
+    "translating-messages": () => m.docs_nav_translating_messages({}, opts),
+    "checking-translations": () => m.docs_nav_checking_translations({}, opts),
+    monorepo: () => m.docs_nav_monorepo({}, opts),
+    "multi-tenancy": () => m.docs_nav_multi_tenancy({}, opts),
+    "server-side-rendering": () => m.docs_nav_server_side_rendering({}, opts),
+    "static-site-generation": () => m.docs_nav_static_site_generation({}, opts),
+    "incremental-migration": () => m.docs_nav_incremental_migration({}, opts),
+    architecture: () => m.docs_nav_architecture({}, opts),
+    "compiler-options": () => m.docs_nav_compiler_options({}, opts),
+    runtime: () => m.docs_nav_runtime({}, opts),
+    server: () => m.docs_nav_server({}, opts),
+    errors: () => m.docs_nav_errors({}, opts),
+    "standalone-servers": () => m.docs_nav_standalone_servers({}, opts),
+    "sherlock vscode extension": () => m.docs_nav_sherlock({}, opts),
+    "cli for automation": () => m.docs_nav_cli({}, opts),
+    "fink web editor": () => m.docs_nav_fink({}, opts),
+    "paraglide-vs-react-i18next": () =>
+      m.docs_nav_paraglide_vs_react_i18next({}, opts),
+    "paraglide-vs-typesafe-i18n": () =>
+      m.docs_nav_paraglide_vs_typesafe_i18n({}, opts),
+    "migrating-from-typesafe-i18n": () =>
+      m.docs_nav_migrating_from_typesafe_i18n({}, opts),
+    "paraglide-vs-svelte-i18n": () =>
+      m.docs_nav_paraglide_vs_svelte_i18n({}, opts),
+    "migrating-from-svelte-i18n": () =>
+      m.docs_nav_migrating_from_svelte_i18n({}, opts),
+    "migrating-from-ngx-translate": () =>
+      m.docs_nav_migrating_from_ngx_translate({}, opts),
+  };
+
+  if (localizedMap[normalized]) {
+    return localizedMap[normalized]!();
+  }
+
   const directMap: Record<string, string> = {
     sveltekit: "SvelteKit",
     react: "React + Vite",
@@ -164,9 +270,6 @@ export function formatNavTitle(slug: string) {
     "tanstack-router": "TanStack Router",
     "tanstack-start": "TanStack Start",
     "vanilla-js-ts": "Vanilla JS/TS",
-    "i18n-routing": "i18n Routing",
-    "react-i18next-alternatives": "Choosing a React i18n Library",
-    "paraglide-vs-react-i18next": "Paraglide vs react-i18next",
   };
 
   if (directMap[normalized]) {
@@ -180,16 +283,20 @@ export function formatNavTitle(slug: string) {
     .join(" ");
 }
 
-function toNavPage(route: string, source: string): DocsNavPage {
+function toNavPage(
+  route: string,
+  source: string,
+  locale: SupportedLocale,
+): DocsNavPage {
   const isExternal = isExternalPage(source, route);
   const slug = route.split("/").filter(Boolean).at(-1) || "introduction";
 
   return {
     route,
     source,
-    title: formatNavTitle(slug),
+    title: formatNavTitle(slug, locale),
     isExternal,
-    href: isExternal ? externalHref(source) : route,
+    href: isExternal ? externalHref(source) : withLocalePrefix(route, locale),
   };
 }
 
@@ -204,18 +311,14 @@ function externalHref(source: string) {
   return source;
 }
 
-async function loadMarkdownSource(source: string) {
+async function loadMarkdownSource(source: string, locale: SupportedLocale) {
   if (source.startsWith("http")) {
     const response = await fetch(source);
     if (!response.ok) throw redirect({ to: "/" });
     return response.text();
   }
 
-  const loader = localMarkdownFiles[toLocalGlobKey(source)];
-  if (!loader) {
-    throw new Error(`Missing Paraglide docs source: ${source}`);
-  }
-  return loader();
+  return getLocalizedDocMarkdown(source, locale);
 }
 
 async function loadMirrorMarkdown(spec: MirrorSpec) {
@@ -223,11 +326,6 @@ async function loadMirrorMarkdown(spec: MirrorSpec) {
   if (!response.ok) throw redirect({ to: "/" });
   const exampleMarkdown = await response.text();
   return buildMirrorMarkdown(spec, exampleMarkdown);
-}
-
-function toLocalGlobKey(source: string) {
-  const normalized = source.replace(/^[./]+/, "");
-  return `../../../${normalized}`;
 }
 
 function sourceToRawUrl(source: string) {
@@ -279,7 +377,7 @@ function addPageLinkMapEntry(map: PageLinkMap, value: string, target: string) {
 export function resolveHtmlLinks(
   html: string,
   baseUrl: string,
-  pageLinkMap: PageLinkMap = new Map()
+  pageLinkMap: PageLinkMap = new Map(),
 ) {
   const resolvedHtml = html.replace(
     /(src|href)=(["'])([^"']+)\2/gi,
@@ -305,7 +403,7 @@ export function resolveHtmlLinks(
       }
 
       return `${attr}=${quote}${resolved}${quote}`;
-    }
+    },
   );
 
   return rewriteOldMarketplaceAnchorText(resolvedHtml);
@@ -317,7 +415,7 @@ function rewriteOldMarketplaceAnchorText(html: string) {
     (match, value) => {
       const rewritten = rewriteOldMarketplaceUrl(String(value));
       return rewritten === value ? match : `>${rewritten}<`;
-    }
+    },
   );
 }
 
@@ -335,10 +433,13 @@ export function normalizeMarkdownAlerts(html: string) {
     (match, attrs, type, content) => {
       const alertType = String(type).toLowerCase();
       if (!alertTypes.has(alertType)) return match;
-      const cleanAttrs = String(attrs).replace(/\sdata-mwc-alert=(["']).*?\1/i, "");
+      const cleanAttrs = String(attrs).replace(
+        /\sdata-mwc-alert=(["']).*?\1/i,
+        "",
+      );
       const cleanedContent = String(content).trimStart();
       return `<blockquote${cleanAttrs} data-mwc-alert="${alertType}"><p><span data-mwc-alert-marker>[!${String(type).toUpperCase()}]</span>${cleanedContent}</p></blockquote>`;
-    }
+    },
   );
 }
 
@@ -357,7 +458,7 @@ export function rewriteOldMarketplaceUrl(value: string) {
 
 function resolveFrontmatterLinks(
   frontmatter: Record<string, {}> | undefined,
-  baseUrl: string
+  baseUrl: string,
 ) {
   if (!frontmatter) return frontmatter;
   const resolved = { ...frontmatter };
@@ -376,7 +477,7 @@ function resolveFrontmatterLinks(
     resolved.imports = resolved.imports.map((value) =>
       typeof value === "string"
         ? resolveRelativeUrl(value, baseUrl, { appendMarkdownExtension: false })
-        : value
+        : value,
     );
   }
 
@@ -386,7 +487,7 @@ function resolveFrontmatterLinks(
 export function resolveRelativeUrl(
   value: string,
   baseUrl: string,
-  options: { appendMarkdownExtension?: boolean } = {}
+  options: { appendMarkdownExtension?: boolean } = {},
 ) {
   if (!isRelativeUrl(value)) return value;
   const normalizedValue =
@@ -476,34 +577,53 @@ function extractSearchAndHash(value: string) {
   }
 }
 
-export function extractHeadingsAndInjectIds(html: string): {
+export function extractHeadingsAndInjectIds(
+  html: string,
+  preferredHeadings?: HeadingIdEntry[],
+): {
   html: string;
   headings: DocsHeading[];
+  allHeadings: HeadingIdEntry[];
 } {
   const headings: DocsHeading[] = [];
-  const headingRegex = /<h([1-3])([^>]*)>(.*?)<\/h\1>/gis;
+  const allHeadings: HeadingIdEntry[] = [];
+  const headingRegex = /<h([1-6])([^>]*)>(.*?)<\/h\1>/gis;
   const usedIds = new Set<string>();
+  const preferredByLevel = new Map<number, string[]>();
+
+  if (preferredHeadings) {
+    for (const entry of preferredHeadings) {
+      const queue = preferredByLevel.get(entry.level) ?? [];
+      queue.push(entry.id);
+      preferredByLevel.set(entry.level, queue);
+    }
+  }
 
   const updatedHtml = html.replace(
     headingRegex,
     (_match, level, attrs, inner) => {
+      const numericLevel = Number(level);
       const text = decodeHtmlEntities(stripHtml(String(inner))).trim();
       if (!text) return _match;
-      const baseId = slugifyHeading(text);
+      const preferredId = preferredByLevel.get(numericLevel)?.shift();
+      const baseId = preferredId || slugifyHeading(text);
       const id = uniqueHeadingId(baseId, usedIds);
-      headings.push({ id, text, level: Number(level) });
+      allHeadings.push({ id, level: numericLevel });
+      if (numericLevel <= 3) {
+        headings.push({ id, text, level: numericLevel });
+      }
       const cleanAttrs = String(attrs).replace(/\s+id=(["']).*?\1/i, "");
       const updatedInner = updateHeadingAnchorHref(String(inner), id);
       return `<h${level}${cleanAttrs} id="${id}">${updatedInner}</h${level}>`;
-    }
+    },
   );
-  return { html: updatedHtml, headings };
+  return { html: updatedHtml, headings, allHeadings };
 }
 
 function updateHeadingAnchorHref(inner: string, id: string) {
   return inner.replace(
     /(<a\b[^>]*\shref=)(["'])#[^"']*\2/i,
-    (_match, prefix, quote) => `${prefix}${quote}#${id}${quote}`
+    (_match, prefix, quote) => `${prefix}${quote}#${id}${quote}`,
   );
 }
 
@@ -531,10 +651,10 @@ function decodeHtmlEntities(value: string) {
     .replace(/&#39;/g, "'")
     .replace(/&nbsp;/g, " ")
     .replace(/&#(\d+);/g, (_match, value) =>
-      String.fromCodePoint(Number(value))
+      String.fromCodePoint(Number(value)),
     )
     .replace(/&#x([0-9a-f]+);/gi, (_match, value) =>
-      String.fromCodePoint(Number.parseInt(value, 16))
+      String.fromCodePoint(Number.parseInt(value, 16)),
     );
 }
 
@@ -554,7 +674,7 @@ function slugifyHeading(value: string) {
     .replaceAll("&", "")
     .replaceAll(
       /([\uE000-\uF8FF]|\uD83C[\uDF00-\uDFFF]|\uD83D[\uDC00-\uDDFF])/g,
-      ""
+      "",
     )
     .replaceAll("✂", "")
     .replaceAll(":", "")
@@ -576,7 +696,10 @@ function getPageNeighbors(pages: Record<string, string>, currentRoute: string) {
   };
 }
 
-export function canonicalUrlForPath(path: string) {
+export function canonicalUrlForPath(
+  path: string,
+  locale: SupportedLocale = DEFAULT_LOCALE,
+) {
   const normalized = normalizeRoute(path);
-  return `${SITE_URL}${normalized === "/" ? "" : normalized}`;
+  return `${SITE_URL.replace(/\/+$/, "")}${withLocalePrefix(normalized, locale)}`;
 }

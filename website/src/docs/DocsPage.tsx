@@ -1,6 +1,8 @@
 import { useEffect, useState, type ReactNode } from "react";
 import type { DocsHeading, DocsPageData, DocsSection } from "./data";
+import { DocsPageActions } from "./DocsPageActions";
 import { initMarkdownInteractive } from "../components/markdown-interactive";
+import { m } from "../paraglide/messages";
 
 const loadedImports = new Set<string>();
 
@@ -15,17 +17,6 @@ export function DocsPage({
   const [activeId, setActiveId] = useState<string>("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileOnThisPageOpen, setMobileOnThisPageOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  const copyMarkdown = async () => {
-    try {
-      await navigator.clipboard.writeText(data.rawMarkdown);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 2000);
-    } catch (error) {
-      console.error("Failed to copy markdown:", error);
-    }
-  };
 
   useEffect(() => {
     if (!data.imports || data.imports.length === 0) return;
@@ -85,21 +76,14 @@ export function DocsPage({
     return () => window.removeEventListener("scroll", onScroll);
   }, [headings]);
 
-  const copyButton = (
-    <button
-      type="button"
-      onClick={copyMarkdown}
-      className="inline-flex h-10 shrink-0 items-center gap-2 rounded-md border border-slate-200 bg-white px-4 text-sm font-medium text-slate-600 transition-colors hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-    >
-      {copied ? <CheckIcon /> : <CopyIcon />}
-      {copied ? "Copied!" : "Copy markdown"}
-    </button>
-  );
-
   const hasH1 = /^<h1[\s>]/i.test(data.markdown.trim());
-  const h1Match = hasH1 ? data.markdown.match(/^(<h1[^>]*>.*?<\/h1>)/is) : null;
+  const h1Match = hasH1
+    ? data.markdown.match(/^(<h1[^>]*>.*?<\/h1>)/is)
+    : null;
   const h1Html = h1Match ? (h1Match[1] ?? "") : "";
-  const restHtml = h1Match ? data.markdown.slice(h1Match[0]!.length) : data.markdown;
+  const restHtml = h1Match
+    ? data.markdown.slice(h1Match[0]!.length)
+    : data.markdown;
 
   return (
     <>
@@ -115,7 +99,7 @@ export function DocsPage({
           aria-expanded={mobileMenuOpen}
         >
           <MenuIcon />
-          Menu
+          {m.docs_menu()}
         </button>
         <button
           type="button"
@@ -127,13 +111,13 @@ export function DocsPage({
           aria-controls="docs-mobile-toc"
           aria-expanded={mobileOnThisPageOpen}
         >
-          On this page
+          {m.docs_on_this_page()}
           <ChevronIcon isOpen={mobileOnThisPageOpen} />
         </button>
       </div>
 
       {mobileMenuOpen ? (
-        <MobileDrawer id="docs-mobile-menu" label="Documentation menu">
+        <MobileDrawer id="docs-mobile-menu" label={m.docs_mobile_menu_aria()}>
           <DocNav
             sections={data.sections}
             currentRoute={data.pagePath}
@@ -143,7 +127,7 @@ export function DocsPage({
       ) : null}
 
       {mobileOnThisPageOpen ? (
-        <MobileDrawer id="docs-mobile-toc" label="On this page">
+        <MobileDrawer id="docs-mobile-toc" label={m.docs_on_this_page()}>
           <OnThisPage
             headings={headings}
             activeId={activeId}
@@ -164,18 +148,31 @@ export function DocsPage({
             <section className="min-h-[calc(100vh-4rem)] min-w-0 flex-1 pb-16">
               {hasH1 ? (
                 <>
-                  <div className="flex items-start justify-between gap-4 pt-5">
+                  <div className="mb-4 flex flex-col items-start gap-3 pt-5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                     <div
-                      className="marketplace-markdown min-w-0 flex-1 [&>h1]:!mt-0 [&>h1]:!pt-0"
+                      className="marketplace-markdown w-full min-w-0 flex-1 break-words [&>h1]:!m-0 [&>h1]:!pt-0"
                       dangerouslySetInnerHTML={{ __html: h1Html }}
                     />
-                    {copyButton}
+                    <DocsPageActions
+                      pagePath={data.pagePath}
+                      rawMarkdown={data.rawMarkdown}
+                      locale={data.locale}
+                      align="responsive"
+                      className="sm:mt-1"
+                    />
                   </div>
                   {renderMarkdown(restHtml)}
                 </>
               ) : (
                 <>
-                  <div className="flex justify-end pb-2 pt-5">{copyButton}</div>
+                  <div className="flex justify-end pb-2 pt-5">
+                    <DocsPageActions
+                      pagePath={data.pagePath}
+                      rawMarkdown={data.rawMarkdown}
+                      locale={data.locale}
+                      align="end"
+                    />
+                  </div>
                   {renderMarkdown(data.markdown)}
                 </>
               )}
@@ -189,7 +186,7 @@ export function DocsPage({
                     className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-700"
                   >
                     <EditIcon />
-                    Edit this page on GitHub
+                    {m.docs_edit_on_github()}
                   </a>
                 </div>
               ) : null}
@@ -234,7 +231,10 @@ function DocNav({
   onNavigate?: () => void;
 }) {
   return (
-    <nav aria-label="Documentation" className="flex flex-col gap-1 text-sm text-slate-700">
+    <nav
+      aria-label={m.docs_nav_aria()}
+      className="flex flex-col gap-1 text-sm text-slate-700"
+    >
       {sections.map((section, index) => (
         <div key={section.title} className={index === 0 ? "" : "pt-4"}>
           <p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
@@ -289,9 +289,9 @@ function OnThisPage({
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="On this page" className="text-sm text-slate-700">
+    <nav aria-label={m.docs_on_this_page()} className="text-sm text-slate-700">
       <p className="pb-2 text-xs font-semibold uppercase tracking-wide text-slate-600">
-        On this page
+        {m.docs_on_this_page()}
       </p>
       <div className="flex flex-col">
         {headings.map((heading) => {
@@ -328,8 +328,12 @@ function OnThisPage({
 }
 
 function PageNavigation({ data }: { data: DocsPageData }) {
-  const previous = data.prevPagePath ? findNavPage(data, data.prevPagePath) : undefined;
-  const next = data.nextPagePath ? findNavPage(data, data.nextPagePath) : undefined;
+  const previous = data.prevPagePath
+    ? findNavPage(data, data.prevPagePath)
+    : undefined;
+  const next = data.nextPagePath
+    ? findNavPage(data, data.nextPagePath)
+    : undefined;
 
   if (!previous && !next) return null;
 
@@ -337,11 +341,11 @@ function PageNavigation({ data }: { data: DocsPageData }) {
     <div className="mt-12 grid gap-4 border-t border-slate-200 pt-8 sm:grid-cols-2">
       {previous ? (
         <a
-          href={previous.route}
+          href={previous.href}
           className="rounded-lg border border-slate-200 p-4 text-left transition-colors hover:border-slate-300 hover:bg-slate-50"
         >
           <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-            Previous
+            {m.docs_previous()}
           </p>
           <p className="mt-1 font-medium text-slate-900">{previous.title}</p>
         </a>
@@ -350,11 +354,11 @@ function PageNavigation({ data }: { data: DocsPageData }) {
       )}
       {next ? (
         <a
-          href={next.route}
+          href={next.href}
           className="rounded-lg border border-slate-200 p-4 text-left transition-colors hover:border-slate-300 hover:bg-slate-50 sm:text-right"
         >
           <p className="text-xs font-medium uppercase tracking-wide text-slate-600">
-            Next
+            {m.docs_next()}
           </p>
           <p className="mt-1 font-medium text-slate-900">{next.title}</p>
         </a>
@@ -400,22 +404,6 @@ function scrollToAnchor(anchor: string) {
       behavior: "smooth",
     });
   }
-}
-
-function CopyIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 16H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2m-6 12h8a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-8a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2Z" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg aria-hidden="true" className="h-4 w-4 text-green-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-      <path strokeLinecap="round" strokeLinejoin="round" d="m5 13 4 4L19 7" />
-    </svg>
-  );
 }
 
 function MenuIcon() {

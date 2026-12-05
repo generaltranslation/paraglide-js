@@ -197,6 +197,25 @@ describe("Paraglide docs data helpers", () => {
     expect(html).toContain('href="#patch-changes-2"');
   });
 
+  it("preserves English source heading IDs on translated headings while keeping TOC labels localized", () => {
+    const english = extractHeadingsAndInjectIds(
+      '<h1>Paraglide JS</h1><h2>Redirects</h2><h2>Methodology</h2><h4>ESLint and Oxlint</h4>'
+    );
+    const translated = extractHeadingsAndInjectIds(
+      '<h1 id="paraglide-js">Paraglide JS</h1><h2 id="重定向"><a href="#重定向">重定向</a></h2><h2 id="方法论"><a href="#方法论">方法论</a></h2><h4 id="eslint">ESLint 与 Oxlint</h4>',
+      english.allHeadings
+    );
+
+    expect(translated.headings).toEqual([
+      { id: "paraglide-js", text: "Paraglide JS", level: 1 },
+      { id: "redirects", text: "重定向", level: 2 },
+      { id: "methodology", text: "方法论", level: 2 },
+    ]);
+    expect(translated.html).toContain('<h2 id="redirects"><a href="#redirects">重定向</a></h2>');
+    expect(translated.html).toContain('<h2 id="methodology"><a href="#methodology">方法论</a></h2>');
+    expect(translated.html).toContain('<h4 id="eslint-and-oxlint">ESLint 与 Oxlint</h4>');
+  });
+
   it("decodes numeric HTML entities in heading text before slugging", () => {
     const { headings } = extractHeadingsAndInjectIds(
       '<h2 id="x"><a href="#x">resolve args &#x3C;Promise&#x26;Response&#x3E;</a></h2>'
@@ -221,13 +240,19 @@ describe("Paraglide docs data helpers", () => {
   it("formats important route titles", () => {
     expect(formatNavTitle("sveltekit")).toBe("SvelteKit");
     expect(formatNavTitle("i18n-routing")).toBe("i18n Routing");
-    expect(formatNavTitle("server-side-rendering")).toBe("Server Side Rendering");
+    expect(formatNavTitle("server-side-rendering")).toBe(
+      "Server-Side Rendering",
+    );
   });
 
-  it("builds canonical URLs on the new domain", () => {
-    expect(canonicalUrlForPath("/")).toBe("https://paraglidejs.com");
+  it("builds localized canonical URLs on the new domain", () => {
+    expect(canonicalUrlForPath("/")).toBe("https://paraglidejs.com/en");
+    expect(canonicalUrlForPath("/", "zh")).toBe("https://paraglidejs.com/zh");
     expect(canonicalUrlForPath("/react-router")).toBe(
-      "https://paraglidejs.com/react-router"
+      "https://paraglidejs.com/en/react-router",
+    );
+    expect(canonicalUrlForPath("/react-router", "zh")).toBe(
+      "https://paraglidejs.com/zh/react-router",
     );
   });
 });
