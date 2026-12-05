@@ -221,12 +221,10 @@ test("inlines static text and retains only fallback helpers under strict checkJs
       tsProject.createSourceFile(fileName, code);
     }
   }
+  // No filter for async_hooks: the output must type-check without @types/node.
   const diagnostics = ts
     .getPreEmitDiagnostics(tsProject.createProgram())
-    .filter(
-      (d) =>
-        !d.messageText.toString().includes("Cannot find module 'async_hooks'")
-    );
+    .map((d) => ts.flattenDiagnosticMessageText(d.messageText, "\n"));
   expect(diagnostics).toEqual([]);
 
   const { m } = await importCode(
@@ -552,9 +550,7 @@ test("omits async_hooks import when disableAsyncLocalStorage is true", async () 
     compilerOptions: { disableAsyncLocalStorage: true },
   });
 
-  expect(output["server.js"]).not.toContain(
-    'const { AsyncLocalStorage } = await import("async_hooks");'
-  );
+  expect(output["server.js"]).not.toContain('"async_hooks"');
 });
 
 // https://github.com/opral/paraglide-js/issues/544

@@ -39,7 +39,11 @@ ${injectCode("./middleware.js")}
     : [
         `${indent}requestAsyncLocalStorage = runtime.getServerAsyncLocalStorage();`,
         `${indent}if (!runtime.disableAsyncLocalStorage && !requestAsyncLocalStorage) {`,
-        `${innerIndent}const { AsyncLocalStorage } = await import("async_hooks");`,
+        // The cast stops TypeScript from resolving the module, so projects
+        // without @types/node (e.g. a new SvelteKit app) type-check. The
+        // parentheses hide the specifier from Vite's import analysis, so
+        // @vite-ignore stops a dev warning; Rollup still sees "async_hooks".
+        `${innerIndent}const { AsyncLocalStorage } = await import(/* @vite-ignore */ /** @type {string} */ ("async_hooks"));`,
         `${innerIndent}requestAsyncLocalStorage = runtime.getServerAsyncLocalStorage();`,
         `${innerIndent}if (!requestAsyncLocalStorage) {`,
         `${innerIndent}  requestAsyncLocalStorage = new AsyncLocalStorage();`,

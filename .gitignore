@@ -19,3 +19,6 @@ tsconfig.tsbuildinfo
 artifact/
 
 website/.lighthouse*/
+
+# inlang plugin cache, written when the project loads
+**/project.inlang/cache/
