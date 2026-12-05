@@ -115,6 +115,71 @@ test("init enables declarations in an existing plugin when the option is absent"
   );
 });
 
+test.each(["// plugins: []", "/* plugins: [] */"])(
+  "adds the plugin to the active array after %s",
+  async (comment) => {
+    const config = `export default {
+  ${comment}
+  plugins: [],
+};
+`;
+    const fs = memfs({
+      "/vite.config.ts": config,
+    }).fs as unknown as typeof import("node:fs");
+
+    await addVitePlugin({
+      fs: fs.promises,
+      outdir: "./src/paraglide",
+      projectPath: "./project.inlang",
+      configPath: "/vite.config.ts",
+    });
+
+    const updatedConfig = await fs.promises.readFile("/vite.config.ts", {
+      encoding: "utf-8",
+    });
+    expect(updatedConfig).toContain(
+      `${comment}
+  plugins: [paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/paraglide", emitTsDeclarations: true }),],`
+    );
+  }
+);
+
+test.each([
+  `export default {
+  assetsInclude: /'/,
+  plugins: [],
+  base: '/demo/',
+};`,
+  `export default { assetsInclude: /* custom */ /'/, plugins: [], base: '/demo/' };`,
+  `export default { assetsInclude: // custom
+    /'/, plugins: [], base: '/demo/' };`,
+  `export default { assetsInclude: (/'/), plugins: [], base: '/demo/' };`,
+  `export default { assetsInclude: [/'/], plugins: [], base: '/demo/' };`,
+  `export default { assetsInclude: ['**/*.svg', /'/], plugins: [], base: '/demo/' };`,
+  `const pattern = /'/;
+export default {
+  plugins: [],
+  base: '/demo/',
+  assetsInclude: pattern,
+};`,
+])("adds the plugin after a regex literal containing a quote in %s", (config) => {
+  expect(
+    updateViteConfig({
+      config,
+      projectPath: "./project.inlang",
+      outdir: "./src/paraglide",
+    })
+  ).toEqual({
+    ok: true,
+    updated:
+      "import { paraglideVitePlugin } from '@inlang/paraglide-js'\n" +
+      config.replace(
+        "plugins: []",
+        'plugins: [paraglideVitePlugin({ project: "./project.inlang", outdir: "./src/paraglide", emitTsDeclarations: true }),]'
+      ),
+  });
+});
+
 test("a new plugin call gets the strategy init passes", () => {
   const result = updateViteConfig({
     config: "export default defineConfig({\n  plugins: []\n})\n",
