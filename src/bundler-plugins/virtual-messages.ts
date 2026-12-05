@@ -220,6 +220,7 @@ export function createVirtualMessagesPlugins(
   devErrorResponse?: boolean
 ): Plugin[] {
   let transport: ReturnType<typeof virtualMessages> | undefined;
+  let hasPublished = false;
   let directory: string | undefined;
   let server: ViteDevServer | undefined;
   let messages: ReadonlyMap<string, string> = new Map();
@@ -330,10 +331,17 @@ export function createVirtualMessagesPlugins(
       },
       getOutputTransform(options) {
         if (options.outputStructure !== "virtual-modules") {
-          if (!transport) return undefined;
+          if (!transport) {
+            // Physical output may already be loaded by Vite, so a later switch
+            // to virtual output must reload. Returning no transform keeps the
+            // persistent compilation cache usable.
+            hasPublished = true;
+            return undefined;
+          }
           return (output) => ({
             output,
             onPublished() {
+              hasPublished = true;
               transport = undefined;
               directory = undefined;
               messages = new Map();
@@ -360,17 +368,18 @@ export function createVirtualMessagesPlugins(
           return {
             output: packed.disk,
             onPublished() {
+              const isFirstPublication = !hasPublished;
+              hasPublished = true;
               messages = nextMessages;
               if (!transport || directory !== nextDirectory) {
                 // Vite listens only after buildStart, so the first publication
                 // has no loaded modules to reload; a full-reload sent now would be
                 // buffered and replayed to the first browser that connects.
-                const replaced = transport !== undefined;
                 directory = nextDirectory;
                 transport = virtualMessages(directory, packed.implementations);
                 if (server) {
                   transport.configureServer(server);
-                  if (replaced) reloadEnvironments(server);
+                  if (!isFirstPublication) reloadEnvironments(server);
                 }
               } else transport.api.update(packed.implementations);
             },
