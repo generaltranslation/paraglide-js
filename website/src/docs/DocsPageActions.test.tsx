@@ -304,6 +304,7 @@ describe("DocsPageActions", () => {
     );
 
     await new Promise((resolve) => window.setTimeout(resolve, 0));
+    expect(writeText).not.toHaveBeenCalled();
     expect(screen.getByRole("menu")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Copy page" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Copied" })).toBeNull();

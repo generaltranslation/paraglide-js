@@ -4,12 +4,12 @@
 // because the build plugin in `src/ssg/agent-markdown-plugin.ts` runs it in Node.
 import manifest from "../../../marketplace-manifest.json";
 import {
+  DEFAULT_SITE_URL,
   extractLocaleFromPathname,
   isNonLocalizedPath,
   withLocalePrefix,
   type SupportedLocale,
 } from "../i18n/config";
-import { SITE_URL } from "../site";
 import { buildMirrorMarkdown, mirrorPages } from "./mirrors";
 
 export const LLMS_FULL_FILE = "llms-full.txt";
@@ -79,7 +79,7 @@ export function toAgentMarkdown(
 ) {
   const normalizedSiteUrl = siteUrl.replace(/\/+$/, "");
   const locale = options?.locale;
-  const siteHosts = new Set<string>([new URL(SITE_URL).host]);
+  const siteHosts = new Set<string>([new URL(DEFAULT_SITE_URL).host]);
   try {
     siteHosts.add(new URL(normalizedSiteUrl).host);
   } catch {

@@ -247,6 +247,7 @@ export function DocsPageActions({
         ]);
       } else {
         const text = await loadDefaultLocaleMarkdown();
+        if (copyGenerationRef.current !== generation) return;
         await navigator.clipboard.writeText(text);
       }
       if (copyGenerationRef.current === generation) {
@@ -271,6 +272,9 @@ export function DocsPageActions({
     pending.then(
       () => {
         if (copyGenerationRef.current !== generation) return;
+        if (copyTimeoutRef.current !== null) {
+          window.clearTimeout(copyTimeoutRef.current);
+        }
         setCopied(true);
         copyTimeoutRef.current = window.setTimeout(() => {
           if (copyGenerationRef.current !== generation) return;
