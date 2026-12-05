@@ -11,7 +11,7 @@ og:image: https://raw.githubusercontent.com/opral/paraglide-js/main/examples/vit
 
 Paraglide JS is a build-time internationalization library for Vite. It compiles translation files into typed JavaScript message functions. Vite can remove unused messages through tree-shaking, and the same generated API works with React, Vue, Svelte, Solid, or vanilla JavaScript.
 
-**Using React? Follow the complete [React + Vite guide](https://paraglidejs.com/react)** for JSON files, a language picker, TypeScript, and document language. This page covers the framework-independent Vite integration. For SSR, use your framework's integration below.
+**Using React or Solid? Follow the complete [React + Vite](https://paraglidejs.com/react) or [Solid + Vite](https://paraglidejs.com/solid) guide** for JSON files, a language picker, TypeScript, and document language. This page covers the framework-independent Vite integration. For SSR, use your framework's integration below.
 
 - **One plugin setup** — no complex configuration, just add `paraglideVitePlugin` and you're done
 - **Works with any framework** — React, Vue, Svelte, Solid, Preact, Lit, or vanilla JS

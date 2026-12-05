@@ -1,0 +1,25 @@
+{
+  "name": "@inlang/paraglide-js-example-hono",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "compile": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --strategy cookie preferredLanguage baseLocale",
+    "build": "pnpm run compile && tsc",
+    "dev": "pnpm run build && node ./dist/node.js",
+    "dev:worker": "pnpm run compile && wrangler dev",
+    "pretest": "pnpm run build",
+    "test": "node ./scripts/smoke.js"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "hono": "^4.10.7"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "workspace:*",
+    "@inlang/plugin-message-format": "4.6.0",
+    "@types/node": "^22.10.0",
+    "typescript": "5.8.3",
+    "wrangler": "^4.171.0"
+  }
+}

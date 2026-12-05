@@ -1,0 +1,6 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "greeting": "Hello {name}!",
+  "language_label": "Language",
+  "terms": "By continuing you accept our {#link to=|/terms|}terms of service{/link}."
+}

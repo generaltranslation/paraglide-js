@@ -269,7 +269,9 @@ export function formatNavTitle(slug: string, locale?: string) {
     "next-js": "Next.js",
     "tanstack-router": "TanStack Router",
     "tanstack-start": "TanStack Start",
-    "vanilla-js-ts": "Vanilla JS/TS",
+    "vanilla-js-ts": "Vanilla JS & Web Components",
+    solid: "Solid + Vite",
+    hono: "Hono, Workers & Node",
   };
 
   if (directMap[normalized]) {

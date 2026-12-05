@@ -1,0 +1,27 @@
+{
+  "name": "@inlang/paraglide-js-example-solid",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "pretest": "vite build",
+    "test": "tsc --noEmit && vitest run && node ./scripts/smoke.js",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@inlang/paraglide-js-solid": "workspace:*",
+    "@solidjs/web": "^2.0.4",
+    "solid-js": "^2.0.4"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "workspace:*",
+    "@inlang/plugin-message-format": "4.6.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "jsdom": "^26.1.0",
+    "typescript": "5.8.3",
+    "vite": "^8.4.0",
+    "vitest": "^4.1.12"
+  }
+}
