@@ -8,6 +8,8 @@
   <strong>Compiler-first i18n for React, TanStack Start, SvelteKit, and any Vite app.</strong>
   <br/>
   Type-safe message functions, tree-shakable translations, and first-class SSR.
+  <br/>
+  <sub>Maintained by <a href="https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=hero">General Translation</a>. Created by <a href="https://inlang.com">inlang</a>.</sub>
 </p>
 
 <p align="center">

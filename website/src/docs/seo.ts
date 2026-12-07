@@ -19,7 +19,13 @@ const GENERAL_TRANSLATION_ORGANIZATION = {
   "@type": "Organization",
   name: "General Translation",
   url: "https://generaltranslation.com",
-  sameAs: ["https://github.com/generaltranslation"],
+  logo: "https://generaltranslation.com/brand/gt-logo-light.png",
+  sameAs: [
+    "https://github.com/generaltranslation",
+    "https://www.linkedin.com/company/generaltranslation",
+    "https://x.com/generaltxn",
+    "https://www.youtube.com/@generaltranslationhq",
+  ],
 };
 const INLANG_ORGANIZATION = {
   "@type": "Organization",
