@@ -29,7 +29,7 @@ export const Route = createRootRoute({
       {
         rel: "icon",
         type: "image/png",
-        href: "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/paraglideNoBg.png",
+        href: "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/assets/paraglideNoBg.png",
       },
     ],
   }),

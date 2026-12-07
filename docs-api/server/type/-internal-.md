@@ -2,7 +2,7 @@
 
 > **paraglideMiddleware**\<`T`\>(`request`, `resolve`, `options?`): `Promise`\<`Response`\>
 
-Defined in: [server/middleware.js:99](https://github.com/opral/paraglide-js/tree/main/src/compiler/server/middleware.js)
+Defined in: [server/middleware.js:99](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/server/middleware.js)
 
 Server middleware that handles locale-based routing and request processing.
 

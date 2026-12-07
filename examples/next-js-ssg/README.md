@@ -7,7 +7,7 @@ description: Generate localized static pages with Next.js 16 and Paraglide JS us
 
 This example uses Next.js 16.4 and Paraglide JS 2.27 to generate English and German pages at build time. Both locales have a URL prefix: `/en` and `/de`. No proxy is needed.
 
-[Source code](https://github.com/opral/paraglide-js/tree/main/examples/next-js-ssg)
+[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/next-js-ssg)
 
 ## Run the example
 

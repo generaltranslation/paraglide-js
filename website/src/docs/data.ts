@@ -19,6 +19,7 @@ import {
   localizeInternalHtmlLinks,
 } from "../i18n/contentLoader";
 import { m } from "../paraglide/messages";
+import { attributeGtReadmeLink } from "../gt-referrals";
 
 export { buildMirrorMarkdown };
 
@@ -346,7 +347,7 @@ function getEditUrl(source: string, mirrorSpec?: MirrorSpec) {
   }
   if (source.startsWith("http")) return undefined;
   const normalized = source.replace(/^[./]+/, "");
-  return `https://github.com/opral/paraglide-js/blob/main/${normalized}`;
+  return `https://github.com/generaltranslation/paraglide-js/blob/main/${normalized}`;
 }
 
 type PageLinkMap = Map<string, string>;
@@ -385,6 +386,17 @@ export function resolveHtmlLinks(
     /(src|href)=(["'])([^"']+)\2/gi,
     (_match, attr, quote, value) => {
       const attribute = String(attr).toLowerCase();
+      if (attribute === "href") {
+        const decoded = decodeHtmlEntities(String(value));
+        const attributed = attributeGtReadmeLink(decoded, "website");
+        if (attributed !== decoded) {
+          const escaped = attributed
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+          return `${attr}=${quote}${escaped}${quote}`;
+        }
+      }
       const url = rewriteOldMarketplaceUrl(String(value));
       if (url !== value) return `${attr}=${quote}${url}${quote}`;
       if (url.startsWith("#")) return `${attr}=${quote}${url}${quote}`;

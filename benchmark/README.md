@@ -89,7 +89,7 @@ Total bytes across the journey below, including one document reload when changin
 
 ### Same working application
 
-All five configurations render identical text, interpolation, plurals, dates, and five lazy routes with 20 shared messages. Distinct [Cal.diy translations, source hashes, and MIT license](https://github.com/opral/paraglide-js/tree/main/benchmark/corpus) are retained. Fixed-hash selection is independent of results; naturally identical labels remain.
+All five configurations render identical text, interpolation, plurals, dates, and five lazy routes with 20 shared messages. Distinct [Cal.diy translations, source hashes, and MIT license](https://github.com/generaltranslation/paraglide-js/tree/main/benchmark/corpus) are retained. Fixed-hash selection is independent of results; naturally identical labels remain.
 
 The matrix covers 2/5/10 locales, 200/1,000/4,000 catalog messages, and 50/200 used messages per route. Combinations unable to supply five routes are excluded. Common/route namespaces partition the catalog; these are controlled boundaries, not Cal.diy's routes.
 
@@ -129,7 +129,7 @@ Measured November 2, 2026. Pinned packages: Paraglide **v3 main (unreleased), 2a
 
 - [Summary CSV](/benchmark-data/summary.csv)
 - [Scenario results JSON](/benchmark-data/results.json)
-- [Benchmark source](https://github.com/opral/paraglide-js/tree/main/benchmark)
+- [Benchmark source](https://github.com/generaltranslation/paraglide-js/tree/main/benchmark)
 
 ## Reproduce and contribute
 

@@ -10,7 +10,7 @@ Paraglide JS is a compiler-first internationalization library for React and Vite
 
 This guide builds a client-rendered React app with JSON translation files and a language switcher. For server rendering and localized routes, use the [TanStack Start guide](https://paraglidejs.com/tanstack-start) or [React Router guide](https://paraglidejs.com/react-router).
 
-**[Runnable React example](https://github.com/opral/paraglide-js/tree/main/examples/react)** · **[Compare with react-i18next](https://paraglidejs.com/paraglide-vs-react-i18next)** · **[Bundle benchmark and methodology](https://paraglidejs.com/benchmark)**
+**[Runnable React example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react)** · **[Compare with react-i18next](https://paraglidejs.com/paraglide-vs-react-i18next)** · **[Bundle benchmark and methodology](https://paraglidejs.com/benchmark)**
 
 ## 1. Create or open a React + Vite app
 

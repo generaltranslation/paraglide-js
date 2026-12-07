@@ -11,12 +11,13 @@ import {
   type SupportedLocale,
 } from "../i18n/config";
 import { buildMirrorMarkdown, mirrorPages } from "./mirrors";
+import { attributeGtReadmeLink } from "../gt-referrals";
 
 export const LLMS_FULL_FILE = "llms-full.txt";
 
-const REPOSITORY_BLOB_BASE = "https://github.com/opral/paraglide-js/blob/main/";
+const REPOSITORY_BLOB_BASE = "https://github.com/generaltranslation/paraglide-js/blob/main/";
 const REPOSITORY_RAW_BASE =
-  "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/";
+  "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/";
 // Docs that link to these files land on the page that renders them.
 const SOURCE_ALIASES: Record<string, string> = {
   "docs/compiler-options.md": "/compiler-options",
@@ -105,6 +106,9 @@ export function toAgentMarkdown(
       };
 
   const rewrite = (url: string, kind: "link" | "image") => {
+    if (kind === "link") {
+      url = attributeGtReadmeLink(url, "agent-markdown");
+    }
     if (!url || url.startsWith("#")) {
       return url;
     }

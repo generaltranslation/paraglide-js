@@ -279,4 +279,4 @@ For a locale picker, use `setLocale()` and let it navigate to the locale's docum
 
 - [Variants](./variants)
 - [Translation File Formats](./file-formats)
-- [Formatting example](https://github.com/opral/paraglide-js/tree/main/examples/formatting)
+- [Formatting example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/formatting)

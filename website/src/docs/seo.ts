@@ -12,14 +12,21 @@ import {
 import { m } from "../paraglide/messages";
 
 const DEFAULT_OG_IMAGE =
-  "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/og.png";
+  "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/assets/og.png";
 
 // inlang created Paraglide JS. General Translation maintains it.
 const GENERAL_TRANSLATION_ORGANIZATION = {
   "@type": "Organization",
+  "@id": "https://generaltranslation.com/#organization",
   name: "General Translation",
   url: "https://generaltranslation.com",
-  sameAs: ["https://github.com/generaltranslation"],
+  logo: "https://generaltranslation.com/brand/gt-logo-light.png",
+  sameAs: [
+    "https://github.com/generaltranslation",
+    "https://www.linkedin.com/company/generaltranslation",
+    "https://x.com/generaltxn",
+    "https://www.youtube.com/@generaltranslationhq",
+  ],
 };
 const INLANG_ORGANIZATION = {
   "@type": "Organization",
@@ -137,7 +144,7 @@ export function buildTitle(input: HeadInput) {
       ? subpageTitle
       : `${SITE_NAME} - ${subpageTitle}`;
   }
-  return SITE_NAME;
+  return m.seo_home_title({}, { locale: input.locale ?? DEFAULT_LOCALE });
 }
 
 export function getSubpageTitle(input: HeadInput) {

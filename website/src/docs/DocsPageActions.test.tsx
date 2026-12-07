@@ -170,8 +170,8 @@ describe("DocsPageActions", () => {
           "",
           "# Fundamentos",
           "",
-          `Ver [errores](${window.location.origin}/es/errors#switching-locales), [variantes](${window.location.origin}/es/variants), [indice](${window.location.origin}/llms.txt), [ejemplo](https://github.com/opral/paraglide-js/blob/main/examples/react/src/main.tsx) y [MDN](https://developer.mozilla.org).`,
-          "![Diagrama](https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/diagram.png)",
+          `Ver [errores](${window.location.origin}/es/errors#switching-locales), [variantes](${window.location.origin}/es/variants), [indice](${window.location.origin}/llms.txt), [ejemplo](https://github.com/generaltranslation/paraglide-js/blob/main/examples/react/src/main.tsx) y [MDN](https://developer.mozilla.org).`,
+          "![Diagrama](https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/assets/diagram.png)",
           "",
         ].join("\n"),
       );

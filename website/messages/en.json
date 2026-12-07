@@ -79,6 +79,7 @@
   "docs_nav_paraglide_vs_svelte_i18n": "Paraglide vs svelte-i18n",
   "docs_nav_migrating_from_svelte_i18n": "Migrating from svelte-i18n",
   "docs_nav_migrating_from_ngx_translate": "Migrating from ngx-translate",
+  "seo_home_title": "Paraglide JS — Type-safe i18n library for React, Svelte & Vite",
   "seo_product_description": "Compiler-first i18n for TanStack Start, SvelteKit, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.",
   "seo_twitter_image_alt": "Paraglide JS compiler-first i18n documentation.",
   "seo_route_compiler_options": "Reference for configuring the Paraglide JS compiler and generated message output.",

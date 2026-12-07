@@ -7,7 +7,7 @@ description: Use Paraglide JS with Next.js 16 App Router, client navigation, str
 
 This example uses Next.js 16.4 and Paraglide JS 2.27 with Cache Components and Partial Prefetching enabled. Translations are compiled ahead of time; message functions remain synchronous. The locale is part of Next.js's route state, so locale changes through `<Link>` update server content, client content, and `<html lang>` together.
 
-[Source code](https://github.com/opral/paraglide-js/tree/main/examples/next-js-ssr)
+[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/next-js-ssr)
 
 ## Run the example
 

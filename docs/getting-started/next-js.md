@@ -5,7 +5,7 @@ imports:
   - https://cdn.jsdelivr.net/npm/@opral/markdown-wc/dist/markdown-wc-embed.js
 ---
 
-<img src="https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/docs/getting-started/next-js-banner.png" alt="i18n library for next js" width="10000000px" />
+<img src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/docs/getting-started/next-js-banner.png" alt="i18n library for next js" width="10000000px" />
 
 Paraglide JS works with the Next.js App Router. The examples below use Next.js **16.4.0** and Paraglide JS **2.27.0**.
 
@@ -18,9 +18,9 @@ Choose the setup that matches your application:
 
 Both setups use a `[locale]` root layout, await route parameters, and pass the locale explicitly to message functions and client components. This keeps server rendering, hydration, and client locale navigation consistent. The Webpack plugin requires `--webpack` for development and builds.
 
-<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/next-js-ssr/README.md"></markdown-wc-embed>
+<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/next-js-ssr/README.md"></markdown-wc-embed>
 
-<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/next-js-ssg/README.md"></markdown-wc-embed>
+<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/next-js-ssg/README.md"></markdown-wc-embed>
 
 ## Usage
 

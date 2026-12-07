@@ -10,9 +10,9 @@ import {
 } from "./seo";
 
 describe("Paraglide docs SEO helpers", () => {
-  it("uses the product name for the root title", () => {
+  it("uses a descriptive search title for the homepage", () => {
     expect(buildTitle({ pagePath: "/", rawMarkdown: "# Paraglide JS" })).toBe(
-      "Paraglide JS"
+      "Paraglide JS — Type-safe i18n library for React, Svelte & Vite"
     );
   });
 
@@ -88,9 +88,16 @@ Second line.
     const jsonLd = buildSoftwareJsonLd();
     const generalTranslation = {
       "@type": "Organization",
+      "@id": "https://generaltranslation.com/#organization",
       name: "General Translation",
       url: "https://generaltranslation.com",
-      sameAs: ["https://github.com/generaltranslation"],
+      logo: "https://generaltranslation.com/brand/gt-logo-light.png",
+      sameAs: [
+        "https://github.com/generaltranslation",
+        "https://www.linkedin.com/company/generaltranslation",
+        "https://x.com/generaltxn",
+        "https://www.youtube.com/@generaltranslationhq",
+      ],
     };
 
     expect(jsonLd["@type"]).toBe("SoftwareSourceCode");

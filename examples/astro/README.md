@@ -1,10 +1,10 @@
 ---
 title: Astro i18n - Lightweight Internationalization for Content Sites
 description: Add multi-language support to your Astro site with Paraglide JS. Type-safe translations, localized routing, and up to 70% smaller i18n bundle sizes than traditional i18n libraries.
-image: https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/astro/assets/banner.png
+image: https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/astro/assets/banner.png
 ---
 
-<img src="https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/astro/assets/banner.png" alt="i18n library for astro" width="10000000px" />
+<img src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/astro/assets/banner.png" alt="i18n library for astro" width="10000000px" />
 
 Paraglide JS is the ideal i18n library for Astro's content-focused sites.
 
@@ -15,7 +15,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 - Works with SSR and static output
 - Sets `<html lang>` per request and supports `hreflang` alternates for SEO
 
-[Source code](https://github.com/opral/paraglide-js/tree/main/examples/astro)
+[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/astro)
 
 > [!NOTE]
 > This example uses Astro's server output and Paraglide's server middleware.
