@@ -11,6 +11,7 @@ import {
   type SupportedLocale,
 } from "../i18n/config";
 import { buildMirrorMarkdown, mirrorPages } from "./mirrors";
+import { attributeGtReadmeLink } from "../gt-referrals";
 
 export const LLMS_FULL_FILE = "llms-full.txt";
 
@@ -105,6 +106,9 @@ export function toAgentMarkdown(
       };
 
   const rewrite = (url: string, kind: "link" | "image") => {
+    if (kind === "link") {
+      url = attributeGtReadmeLink(url, "agent-markdown");
+    }
     if (!url || url.startsWith("#")) {
       return url;
     }

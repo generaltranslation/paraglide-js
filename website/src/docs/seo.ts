@@ -17,6 +17,7 @@ const DEFAULT_OG_IMAGE =
 // inlang created Paraglide JS. General Translation maintains it.
 const GENERAL_TRANSLATION_ORGANIZATION = {
   "@type": "Organization",
+  "@id": "https://generaltranslation.com/#organization",
   name: "General Translation",
   url: "https://generaltranslation.com",
   logo: "https://generaltranslation.com/brand/gt-logo-light.png",
@@ -143,7 +144,7 @@ export function buildTitle(input: HeadInput) {
       ? subpageTitle
       : `${SITE_NAME} - ${subpageTitle}`;
   }
-  return SITE_NAME;
+  return m.seo_home_title({}, { locale: input.locale ?? DEFAULT_LOCALE });
 }
 
 export function getSubpageTitle(input: HeadInput) {

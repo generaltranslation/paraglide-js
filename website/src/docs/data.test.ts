@@ -15,6 +15,26 @@ import {
 import { paraglideStaticPages } from "../ssg/static-pages";
 
 describe("Paraglide docs data helpers", () => {
+  it("attributes the rendered homepage credit to the website without changing the README", async () => {
+    const page = await loadDocsPage("/", "es");
+
+    expect(page.rawMarkdown).toContain("utm_medium=readme&utm_content=hero");
+    expect(page.markdown).toContain("utm_medium=website&amp;utm_content=hero");
+    expect(page.markdown).not.toContain("utm_medium=readme");
+    expect(page.markdown).toContain("/es/translating-messages#translate-with-general-translation");
+  });
+
+  it("preserves unrelated referrals and images when attributing rendered links", () => {
+    const urls = [
+      "https://generaltranslation.com/?utm_source=paraglidejs&amp;utm_medium=docs",
+      "https://generaltranslation.com/?utm_source=other&amp;utm_medium=readme",
+      "https://generaltranslation.com.example.org/?utm_source=paraglidejs&amp;utm_medium=readme",
+    ];
+    const html = urls.map((url) => `<a href="${url}">Link</a>`).join("") +
+      '<img src="https://generaltranslation.com/logo.png?utm_source=paraglidejs&amp;utm_medium=readme">';
+    expect(resolveHtmlLinks(html, "https://paraglidejs.com/")).toBe(html);
+  });
+
   it("publishes the React guide with readable content, navigation, and prerendering", async () => {
     const page = await loadDocsPage("/react");
 

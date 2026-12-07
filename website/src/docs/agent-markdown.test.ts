@@ -20,6 +20,20 @@ const localPage = (source: string, route = "/page") => ({
 });
 
 describe("agent Markdown export", () => {
+  it("attributes README links to agent Markdown while preserving code samples and images", () => {
+    const url = "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=hero#about";
+    const markdown = toAgentMarkdown(
+      `[GT](${url})\n<a href="${url}">GT</a>\n![Logo](${url})\n\n\`\`\`html\n<a href="${url}">GT</a>\n\`\`\``,
+      localPage("README.md", "/"),
+      SITE,
+    );
+    const attributed = url.replace("utm_medium=readme", "utm_medium=agent-markdown");
+    expect(markdown).toContain(`[GT](${attributed})`);
+    expect(markdown).toContain(`<a href="${attributed}">GT</a>`);
+    expect(markdown).toContain(`![Logo](${url})`);
+    expect(markdown).toContain(`\`\`\`html\n<a href="${url}">GT</a>\n\`\`\``);
+  });
+
   it("lists every rendered docs page in navigation order", () => {
     const routes = listMarkdownPageSources().map((page) => page.route);
     const navRoutes = getDocsSections()

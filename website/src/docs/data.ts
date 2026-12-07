@@ -19,6 +19,7 @@ import {
   localizeInternalHtmlLinks,
 } from "../i18n/contentLoader";
 import { m } from "../paraglide/messages";
+import { attributeGtReadmeLink } from "../gt-referrals";
 
 export { buildMirrorMarkdown };
 
@@ -383,6 +384,17 @@ export function resolveHtmlLinks(
     /(src|href)=(["'])([^"']+)\2/gi,
     (_match, attr, quote, value) => {
       const attribute = String(attr).toLowerCase();
+      if (attribute === "href") {
+        const decoded = decodeHtmlEntities(String(value));
+        const attributed = attributeGtReadmeLink(decoded, "website");
+        if (attributed !== decoded) {
+          const escaped = attributed
+            .replace(/&/g, "&amp;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+          return `${attr}=${quote}${escaped}${quote}`;
+        }
+      }
       const url = rewriteOldMarketplaceUrl(String(value));
       if (url !== value) return `${attr}=${quote}${url}${quote}`;
       if (url.startsWith("#")) return `${attr}=${quote}${url}${quote}`;
