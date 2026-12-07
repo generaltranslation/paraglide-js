@@ -15,11 +15,11 @@ export type MirrorSpec = {
   outro: string;
 };
 
-const translateMessagesOutro = () =>
+const translateMessagesOutro = (content: string) =>
   [
     "## Translate your messages",
     "",
-    "Need translations for your message files? General Translation, which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:",
+    `Need translations for your message files? [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=${content}), which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:`,
     "",
     "```bash",
     "npx @inlang/cli machine translate --project ./project.inlang",
@@ -47,7 +47,7 @@ export const mirrorPages: Record<string, MirrorSpec> = {
       "- Works with CSR, SSR, and SSG",
       "- Tested as part of [TanStack's CI/CD pipeline](https://paraglidejs.com/blog/tanstack-ci)",
     ].join("\n"),
-    outro: translateMessagesOutro(),
+    outro: translateMessagesOutro("tanstack-router"),
   },
   "/tanstack-start": {
     rawUrl:
@@ -77,7 +77,7 @@ export const mirrorPages: Record<string, MirrorSpec> = {
       "",
       "Locale switching uses document navigation by default so the localized URL, server-rendered HTML, and client locale agree. See [locale switching](https://paraglidejs.com/basics#getting-and-setting-the-locale) before implementing an in-place switcher.",
     ].join("\n"),
-    outro: translateMessagesOutro(),
+    outro: translateMessagesOutro("tanstack-start"),
   },
 };
 

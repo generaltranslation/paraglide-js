@@ -240,7 +240,7 @@ setLocale("de"); // loads the German document
 
 ### Translate your messages
 
-Need translations for your message files? General Translation, which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:
+Need translations for your message files? [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start), which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:
 
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang
@@ -407,7 +407,7 @@ Paraglide compiles messages from [inlang](https://github.com/opral/inlang), the 
 | [Fink](https://inlang.com/m/tdozzpar/app-inlang-finkLocalizationEditor) | Translation editor for non-developers            |
 | [Parrot](https://inlang.com/m/gkrpgoir/app-parrot-figmaPlugin)          | Manage translations in Figma                     |
 
-To translate your message files, see [Translate Paraglide messages with General Translation](https://paraglidejs.com/translating-messages#translate-with-general-translation). The guide covers the inlang CLI workflow, account setup, usage pricing, and other providers.
+To translate your message files, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=ecosystem) through the inlang CLI. See [Translate Paraglide messages with General Translation](https://paraglidejs.com/translating-messages#translate-with-general-translation). The guide covers the inlang CLI workflow, account setup, usage pricing, and other providers.
 
 **[Explore the inlang ecosystem →](https://inlang.com/c/apps)**
 

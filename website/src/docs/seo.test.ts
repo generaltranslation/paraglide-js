@@ -12,7 +12,7 @@ import {
 describe("Paraglide docs SEO helpers", () => {
   it("uses a descriptive search title for the homepage", () => {
     expect(buildTitle({ pagePath: "/", rawMarkdown: "# Paraglide JS" })).toBe(
-      "Paraglide JS — Type-safe i18n for modern JavaScript"
+      "Paraglide JS — Type-safe i18n library for React, Svelte & Vite"
     );
   });
 

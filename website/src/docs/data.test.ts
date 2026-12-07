@@ -20,6 +20,7 @@ describe("Paraglide docs data helpers", () => {
 
     expect(page.rawMarkdown).toContain("utm_medium=readme&utm_content=hero");
     expect(page.markdown).toContain("utm_medium=website&amp;utm_content=hero");
+    expect(page.markdown).toContain("utm_medium=website&amp;utm_content=quick-start");
     expect(page.markdown).not.toContain("utm_medium=readme");
     expect(page.markdown).toContain("/es/translating-messages#translate-with-general-translation");
   });
