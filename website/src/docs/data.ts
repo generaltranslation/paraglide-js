@@ -344,7 +344,7 @@ function getEditUrl(source: string, mirrorSpec?: MirrorSpec) {
   }
   if (source.startsWith("http")) return undefined;
   const normalized = source.replace(/^[./]+/, "");
-  return `https://github.com/opral/paraglide-js/blob/main/${normalized}`;
+  return `https://github.com/generaltranslation/paraglide-js/blob/main/${normalized}`;
 }
 
 type PageLinkMap = Map<string, string>;

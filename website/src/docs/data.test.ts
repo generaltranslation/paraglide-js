@@ -107,12 +107,12 @@ describe("Paraglide docs data helpers", () => {
   it("resolves relative raw github markdown links with markdown extension", () => {
     const resolved = resolveRelativeUrl(
       "./middleware#setup",
-      "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/strategy.md",
+      "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/strategy.md",
       { appendMarkdownExtension: true }
     );
 
     expect(resolved).toBe(
-      "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/middleware.md#setup"
+      "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/middleware.md#setup"
     );
   });
 
@@ -120,14 +120,14 @@ describe("Paraglide docs data helpers", () => {
     const html = '<p><a href="./middleware#setup">Middleware</a></p>';
     const pageLinkMap = new Map([
       [
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/middleware.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/middleware.md",
         "/middleware",
       ],
     ]);
 
     const resolved = resolveHtmlLinks(
       html,
-      "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/strategy.md",
+      "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/strategy.md",
       pageLinkMap
     );
 
@@ -137,7 +137,7 @@ describe("Paraglide docs data helpers", () => {
   it("rewrites old marketplace bare URL link text", () => {
     const resolved = resolveHtmlLinks(
       '<p><a href="https://inlang.com/m/gerre34r/library-inlang-paraglideJs/server">https://inlang.com/m/gerre34r/library-inlang-paraglideJs/server</a></p>',
-      "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs-api/server/type/-internal-.md"
+      "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs-api/server/type/-internal-.md"
     );
 
     expect(resolved).toContain('href="/server"');
@@ -148,15 +148,15 @@ describe("Paraglide docs data helpers", () => {
   it("rewrites moved standalone docs and API page aliases", () => {
     const pageLinkMap = new Map([
       [
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/compiler-options.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/compiler-options.md",
         "/compiler-options",
       ],
       [
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/standalone-servers.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/standalone-servers.md",
         "/standalone-servers",
       ],
       [
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs-api/runtime/type/README.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs-api/runtime/type/README.md",
         "/runtime",
       ],
     ]);
@@ -164,21 +164,21 @@ describe("Paraglide docs data helpers", () => {
     expect(
       resolveHtmlLinks(
         '<a href="./compiler-options">Compiler Options</a>',
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/compiling-messages.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/compiling-messages.md",
         pageLinkMap
       )
     ).toContain('href="/compiler-options"');
     expect(
       resolveHtmlLinks(
         '<a href="./standalone-servers">Standalone Servers</a>',
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/compiling-messages.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/compiling-messages.md",
         pageLinkMap
       )
     ).toContain('href="/standalone-servers"');
     expect(
       resolveHtmlLinks(
         '<a href="runtime/type/README.md#runtime">Runtime</a>',
-        "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs-api/compiler-options.md",
+        "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs-api/compiler-options.md",
         pageLinkMap
       )
     ).toContain('href="/runtime#runtime"');

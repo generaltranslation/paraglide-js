@@ -12,7 +12,7 @@ import {
 import { m } from "../paraglide/messages";
 
 const DEFAULT_OG_IMAGE =
-  "https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/og.png";
+  "https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/assets/og.png";
 
 // inlang created Paraglide JS. General Translation maintains it.
 const GENERAL_TRANSLATION_ORGANIZATION = {

@@ -64,7 +64,7 @@ m.greeting({ name: "World" });
 
 Avoid unrestricted runtime lookup such as `m[key]()` or copying the entire message object, because it can make all messages reachable. Use an explicit map for a finite set of choices; see [dynamic messages](/basics#dynamic-messages).
 
-The repository includes a small [reproduction script](https://github.com/opral/paraglide-js/blob/main/benchmark/check-tree-shaking.mjs). It builds a used message, adds a unique unused message in two locales, recompiles, and verifies that:
+The repository includes a small [reproduction script](https://github.com/generaltranslation/paraglide-js/blob/main/benchmark/check-tree-shaking.mjs). It builds a used message, adds a unique unused message in two locales, recompiles, and verifies that:
 
 - The unused message exists in generated JavaScript.
 - Its text is absent from the production JavaScript.

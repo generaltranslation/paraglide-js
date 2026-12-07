@@ -1,10 +1,10 @@
 ---
 title: SvelteKit i18n - The Official Internationalization Solution
 description: Paraglide JS is SvelteKit's officially recommended i18n library. Add type-safe translations, localized URLs, and SEO-friendly multi-language support with up to 70% smaller i18n bundle sizes.
-image: https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/sveltekit/sveltekit-banner.png
+image: https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/sveltekit/sveltekit-banner.png
 ---
 
-<img src="https://cdn.jsdelivr.net/gh/opral/paraglide-js@latest/examples/sveltekit/sveltekit-banner.png" alt="i18n library for SvelteKit" width="10000000px" />
+<img src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/sveltekit/sveltekit-banner.png" alt="i18n library for SvelteKit" width="10000000px" />
 
 Paraglide JS is SvelteKit's [official i18n integration](https://svelte.dev/docs/cli/paraglide).
 
@@ -15,7 +15,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 - Works with CSR, SSR, and SSG
 - Sets `<html lang>` per request and supports `hreflang` alternates for SEO
 
-[Source code](https://github.com/opral/paraglide-js/tree/main/examples/sveltekit)
+[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/sveltekit)
 
 ## Getting started
 
@@ -189,7 +189,7 @@ Enable [pre-rendering](https://svelte.dev/docs/kit/page-options#prerender) by ad
 +export const prerender = true;
 ```
 
-Then add a locale switcher to `src/routes/+layout.svelte`. SvelteKit crawls links during the build, so a switcher that links to every locale prerenders every localized page. `data-sveltekit-reload` makes a locale switch load a new document, so the URL, the server-rendered HTML and the runtime locale stay in sync (see [paraglide-js#472](https://github.com/opral/paraglide-js/issues/472)). `setLocale()` already reloads by default.
+Then add a locale switcher to `src/routes/+layout.svelte`. SvelteKit crawls links during the build, so a switcher that links to every locale prerenders every localized page. `data-sveltekit-reload` makes a locale switch load a new document, so the URL, the server-rendered HTML and the runtime locale stay in sync (see [paraglide-js#472](https://github.com/generaltranslation/paraglide-js/issues/472)). `setLocale()` already reloads by default.
 
 ```svelte
 <!-- src/routes/+layout.svelte -->
@@ -217,7 +217,7 @@ To prerender a route with a required `[locale]` parameter instead, export [`entr
 
 If you use the static adapter's SPA fallback mode, make asset paths absolute
 to avoid locale-prefixed 404s (see
-[paraglide-js#503](https://github.com/opral/paraglide-js/issues/503)):
+[paraglide-js#503](https://github.com/generaltranslation/paraglide-js/issues/503)):
 
 ```diff
 // svelte.config.js

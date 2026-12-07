@@ -22,7 +22,7 @@ describe("localizeInternalHtmlLinks", () => {
 
   it("leaves external, hash, agent markdown, data asset, and already-prefixed links unchanged", () => {
     const html = [
-      '<a href="https://github.com/opral/paraglide-js">GitHub</a>',
+      '<a href="https://github.com/generaltranslation/paraglide-js">GitHub</a>',
       '<a href="https://inlang.com/c/plugins">inlang</a>',
       '<a href="https://paraglidejs.com/basics.md">Agent MD</a>',
       '<a href="https://paraglidejs.com/zh/basics">Already ZH</a>',

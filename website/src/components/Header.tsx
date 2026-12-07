@@ -12,7 +12,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link to="/" className="flex shrink-0 items-center gap-2 hover:opacity-80">
           <img
-            src="https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/assets/paraglideNoBg.png"
+            src="https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/assets/paraglideNoBg.png"
             alt=""
             className="h-8 w-8 shrink-0"
           />

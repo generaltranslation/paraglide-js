@@ -31,5 +31,5 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 
 ## Source
 
-- [Repository](https://github.com/opral/paraglide-js)
+- [Repository](https://github.com/generaltranslation/paraglide-js)
 - [npm package](https://www.npmjs.com/package/@inlang/paraglide-js)

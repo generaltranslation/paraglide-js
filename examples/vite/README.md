@@ -2,12 +2,12 @@
 title: Vite i18n - Internationalization for Any Vite Project
 description: Add multi-language support to any Vite project with Paraglide JS. Works with React, Vue, Svelte, Solid, and more. Type-safe translations with up to 70% smaller i18n bundle sizes.
 og:title: Paraglide JS for Vite
-og:image: https://raw.githubusercontent.com/opral/paraglide-js/main/examples/vite/banner.svg
+og:image: https://raw.githubusercontent.com/generaltranslation/paraglide-js/main/examples/vite/banner.svg
 ---
 
 # Vite i18n with Paraglide JS
 
-![Paraglide + Vite banner](https://raw.githubusercontent.com/opral/paraglide-js/main/examples/vite/banner.svg)
+![Paraglide + Vite banner](https://raw.githubusercontent.com/generaltranslation/paraglide-js/main/examples/vite/banner.svg)
 
 Paraglide JS is a build-time internationalization library for Vite. It compiles translation files into typed JavaScript message functions. Vite can remove unused messages through tree-shaking, and the same generated API works with React, Vue, Svelte, Solid, or vanilla JavaScript.
 

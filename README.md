@@ -1,6 +1,6 @@
 [![NPM Downloads](https://img.shields.io/npm/dw/%40inlang%2Fparaglide-js?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/@inlang/paraglide-js)
-[![GitHub Issues](https://img.shields.io/github/issues-closed/opral/paraglide-js?logo=github&color=purple)](https://github.com/opral/paraglide-js/issues)
-[![Contributors](https://img.shields.io/github/contributors/opral/paraglide-js?logo=github)](https://github.com/opral/paraglide-js/graphs/contributors)
+[![GitHub Issues](https://img.shields.io/github/issues-closed/generaltranslation/paraglide-js?logo=github&color=purple)](https://github.com/generaltranslation/paraglide-js/issues)
+[![Contributors](https://img.shields.io/github/contributors/generaltranslation/paraglide-js?logo=github)](https://github.com/generaltranslation/paraglide-js/graphs/contributors)
 [![Discord](https://img.shields.io/discord/897438559458430986?logo=discord&logoColor=white&label=discord)](https://discord.gg/gdMPPWy57R)
 
 <h1 align="center">🪂 Paraglide JS</h1>
@@ -13,23 +13,23 @@
 <p align="center">
   <a href="https://paraglidejs.com"><strong>Documentation</strong></a> ·
   <a href="#quick-start"><strong>Quick Start</strong></a> ·
-  <a href="https://github.com/opral/inlang-paraglide-js/issues"><strong>Report Bug</strong></a>
+  <a href="https://github.com/generaltranslation/paraglide-js/issues"><strong>Report Bug</strong></a>
 </p>
 
 <p align="center">
   <sub>Used in production by</sub><br/><br/>
-  <a href="https://www.starbucks.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/starbucks.svg?raw=true" alt="Starbucks" height="24"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.kraftheinz.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/kraft-heinz.png?raw=true" alt="Kraft Heinz" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.bose.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/bose.svg?raw=true" alt="Bose" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.disney.co.jp/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/disney.svg?raw=true" alt="Disney" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://ethz.ch/de.html"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/eth-zurich.svg?raw=true" alt="ETH Zurich" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://brave.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/brave.svg?raw=true" alt="Brave" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.michelin.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/michelin.svg?raw=true" alt="Michelin" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.idealista.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/idealista.svg?raw=true" alt="idealista" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.architonic.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/architonic.png?raw=true" alt="Architonic" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://lovable.dev/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/lovable.svg?raw=true" alt="Lovable" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.klaviyo.com/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/klaviyo.svg?raw=true" alt="Klaviyo" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://reland.com.br/"><img src="https://github.com/opral/paraglide-js/blob/main/assets/used-by/reland.svg?raw=true" alt="Reland" height="18"></a>
+  <a href="https://www.starbucks.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/starbucks.svg?raw=true" alt="Starbucks" height="24"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.kraftheinz.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/kraft-heinz.png?raw=true" alt="Kraft Heinz" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.bose.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/bose.svg?raw=true" alt="Bose" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.disney.co.jp/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/disney.svg?raw=true" alt="Disney" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://ethz.ch/de.html"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/eth-zurich.svg?raw=true" alt="ETH Zurich" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://brave.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/brave.svg?raw=true" alt="Brave" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.michelin.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/michelin.svg?raw=true" alt="Michelin" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.idealista.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/idealista.svg?raw=true" alt="idealista" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.architonic.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/architonic.png?raw=true" alt="Architonic" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://lovable.dev/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/lovable.svg?raw=true" alt="Lovable" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.klaviyo.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/klaviyo.svg?raw=true" alt="Klaviyo" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://reland.com.br/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/reland.svg?raw=true" alt="Reland" height="18"></a>
 </p>
 
 <p align="center">
@@ -131,7 +131,7 @@ The `Greeting` component shown above is all the app code you need. By default, `
 
 For the deliberately narrow browser-only `setLocale(locale, { reload: false })` escape hatch, see [the warning in Basics](https://paraglidejs.com/basics#advanced-stay-on-the-current-document). It is for a fully client-rendered, non-URL surface that must preserve non-restorable in-memory work and transfers all reactive and document-state updates to the application.
 
-**[React + Vite setup guide →](https://paraglidejs.com/react)** · **[Runnable example →](https://github.com/opral/paraglide-js/tree/main/examples/react)** · **[React Router (SSR) guide →](https://paraglidejs.com/react-router)**
+**[React + Vite setup guide →](https://paraglidejs.com/react)** · **[Runnable example →](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react)** · **[React Router (SSR) guide →](https://paraglidejs.com/react-router)**
 
 ## SSR Ready
 
@@ -420,11 +420,11 @@ To translate your message files, we recommend [General Translation](https://gene
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](https://github.com/opral/paraglide-js/blob/main/CONTRIBUTING.md) for guidelines.
+We welcome contributions! See [CONTRIBUTING.md](https://github.com/generaltranslation/paraglide-js/blob/main/CONTRIBUTING.md) for guidelines.
 
-- [GitHub Issues](https://github.com/opral/inlang-paraglide-js/issues)
+- [GitHub Issues](https://github.com/generaltranslation/paraglide-js/issues)
 - [Discord Community](https://discord.gg/gdMPPWy57R)
 
 ## License
 
-MIT — see [LICENSE](https://github.com/opral/paraglide-js/blob/main/LICENSE)
+MIT — see [LICENSE](https://github.com/generaltranslation/paraglide-js/blob/main/LICENSE)

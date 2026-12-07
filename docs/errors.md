@@ -84,7 +84,7 @@ Use `setLocale()` to switch locales.
 
 If your application uses client-side routing, the UI will not update if you use a localized href to switch the locale. You need to force a reload or navigate to the new locale.
 
-Issue [#472](https://github.com/opral/inlang-paraglide-js/issues/472) discusses possibilities to handle this in a framework-agnostic way.
+Issue [#472](https://github.com/generaltranslation/paraglide-js/issues/472) discusses possibilities to handle this in a framework-agnostic way.
 
 ```tsx
 import { setLocale } from "./paraglide/runtime.js";

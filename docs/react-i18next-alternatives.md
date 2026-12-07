@@ -6,7 +6,7 @@ description: Choose a React + Vite i18n library by typed message parameters, tra
 
 # Which i18n library should I choose for React + Vite?
 
-**Choose Paraglide JS for a new React + Vite app when your UI translations ship with application builds and you want generated, typed message functions with unused-message tree-shaking.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/opral/paraglide-js/tree/main/examples/react).
+**Choose Paraglide JS for a new React + Vite app when your UI translations ship with application builds and you want generated, typed message functions with unused-message tree-shaking.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react).
 
 Choose a runtime dictionary library such as react-i18next when translators must introduce arbitrary new message keys after deployment, or when existing i18next integrations are a central requirement. Lingui is another build-time option with an extraction and catalog workflow; React Intl focuses on ICU messages and formatting. There is no universal winner across these requirements.
 

@@ -77,14 +77,14 @@ describe("agent Markdown export", () => {
     expect(markdown).toContain(`[variants](${SITE}/variants)`);
     expect(markdown).toContain(`[runtime API](${SITE}/runtime)`);
     expect(markdown).toContain(
-      "[the example](https://github.com/opral/paraglide-js/blob/main/examples/react/src/main.tsx)"
+      "[the example](https://github.com/generaltranslation/paraglide-js/blob/main/examples/react/src/main.tsx)"
     );
     expect(markdown).toContain("[MDN](https://developer.mozilla.org)");
     expect(markdown).toContain(
-      "![Diagram](https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/diagram.png)"
+      "![Diagram](https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/assets/diagram.png)"
     );
     expect(markdown).toContain(
-      'src="https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/logo.svg"'
+      'src="https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/assets/logo.svg"'
     );
     expect(markdown).toContain("[a heading](#a-heading)");
   });
@@ -112,11 +112,11 @@ describe("agent Markdown export", () => {
     expect(markdown).toContain(`[ya localizado](${SITE}/es/strategy)`);
     expect(markdown).toContain(`[sitio](${SITE}/es/benchmark)`);
     expect(markdown).toContain(
-      "[ejemplo](https://github.com/opral/paraglide-js/blob/main/examples/react/src/main.tsx)"
+      "[ejemplo](https://github.com/generaltranslation/paraglide-js/blob/main/examples/react/src/main.tsx)"
     );
     expect(markdown).toContain("[MDN](https://developer.mozilla.org)");
     expect(markdown).toContain(
-      "![Diagrama](https://raw.githubusercontent.com/opral/paraglide-js/refs/heads/main/docs/assets/diagram.png)"
+      "![Diagrama](https://raw.githubusercontent.com/generaltranslation/paraglide-js/refs/heads/main/docs/assets/diagram.png)"
     );
     expect(markdown).toContain(`src="${SITE}/og.png"`);
   });
