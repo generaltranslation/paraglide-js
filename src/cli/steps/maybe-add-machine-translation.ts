@@ -160,7 +160,7 @@ export const maybeAddMachineTranslation: CliStep<
           {
             label: "General Translation (recommended)",
             value: "gt",
-            hint: "free to start; sign in on the first run",
+            hint: "free to start; shares code context for better translations",
           },
           {
             label: "Another provider",
