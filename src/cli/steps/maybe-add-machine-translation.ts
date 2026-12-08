@@ -271,6 +271,7 @@ export const maybeAddMachineTranslation: CliStep<
 
   const write = async () => {
     let changed = false;
+    let addedGtPackage = false;
     try {
       // Keep edits made while the project loaded; this plan assumed the old
       // provider settings, script and CLI version. Read package.json last,
@@ -286,12 +287,17 @@ export const maybeAddMachineTranslation: CliStep<
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
         declaredCliVersion(pkg) !== version;
       if (!changed) {
+        // Keep a version declared while the project loaded.
+        addedGtPackage =
+          addGtPackage &&
+          !pkg.dependencies?.[GT_PARAGLIDE_PACKAGE] &&
+          !pkg.devDependencies?.[GT_PARAGLIDE_PACKAGE];
         if (!version || updateCli)
           pkg.devDependencies = {
             ...pkg.devDependencies,
             [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
           };
-        if (addGtPackage)
+        if (addedGtPackage)
           pkg.devDependencies = {
             ...pkg.devDependencies,
             [GT_PARAGLIDE_PACKAGE]: GT_PARAGLIDE_VERSION_RANGE,
@@ -301,7 +307,7 @@ export const maybeAddMachineTranslation: CliStep<
             ...pkg.scripts,
             [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
           };
-        if (!version || updateCli || addGtPackage || newScript)
+        if (!version || updateCli || addedGtPackage || newScript)
           await ctx.fs.writeFile(
             ctx.packageJsonPath,
             detectJsonFormatting(text)(pkg)
@@ -328,7 +334,7 @@ export const maybeAddMachineTranslation: CliStep<
       ctx.logger.success(
         `Updated ${INLANG_CLI_PACKAGE} to ${INLANG_CLI_VERSION_RANGE} in package.json for --provider. Install dependencies to use it.`
       );
-    if (addGtPackage)
+    if (addedGtPackage)
       ctx.logger.success(
         `Added ${GT_PARAGLIDE_PACKAGE} ${GT_PARAGLIDE_VERSION_RANGE} to the devDependencies in package.json, so General Translation gets your source code as translation context.`
       );

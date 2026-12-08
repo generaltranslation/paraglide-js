@@ -827,3 +827,31 @@ test("keeps an existing @generaltranslation/paraglide-js version", async () => {
   });
   expect(result.pkg.devDependencies).toEqual({ "@inlang/cli": "^3.8.0" });
 });
+
+test.each(["dependencies", "devDependencies"])(
+  "keeps @generaltranslation/paraglide-js added to %s while the project loads",
+  async (field) => {
+    const { fs } = memfs(packageFile({}));
+    const logger = new Logger({ silent: true, prefix: false });
+    const result = await maybeAddMachineTranslation({
+      fs: fs.promises as unknown as typeof import("node:fs/promises"),
+      logger,
+      projectPath: "./project.inlang",
+      root: "/",
+      packageJsonPath: "/package.json",
+      interactive: false,
+      machineTranslation: "gt",
+    });
+    fs.writeFileSync(
+      "/package.json",
+      JSON.stringify({
+        [field]: { "@generaltranslation/paraglide-js": "0.2.0" },
+      })
+    );
+    await result.writeMachineTranslation?.();
+    const pkg = JSON.parse(String(fs.readFileSync("/package.json", "utf8")));
+    expect(pkg[field]["@generaltranslation/paraglide-js"]).toBe("0.2.0");
+    const other = field === "dependencies" ? "devDependencies" : "dependencies";
+    expect(pkg[other]?.["@generaltranslation/paraglide-js"]).toBeUndefined();
+  }
+);
