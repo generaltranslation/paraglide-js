@@ -185,7 +185,23 @@ export const onRequest = defineMiddleware((context, next) => {
 });
 ```
 
-Each localized page has to exist at build time, as a folder per locale under `src/pages/` or a `[locale]` route with `getStaticPaths()`. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin. See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for the `getStaticPaths()` route.
+Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`), and the other locales come from a `[locale]` route whose `getStaticPaths()` skips the base locale, so no `/en/` copy is generated:
+
+```astro
+---
+// src/pages/[locale]/index.astro
+import { baseLocale, locales } from "../../paraglide/runtime.js";
+
+export function getStaticPaths() {
+  // The base locale is served at "/" by src/pages/index.astro
+  return locales
+    .filter((locale) => locale !== baseLocale)
+    .map((locale) => ({ params: { locale } }));
+}
+---
+```
+
+A folder per locale under `src/pages/` (for example, `src/pages/de/`) works too. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin and point at pages that exist. (See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for more on `getStaticPaths()`.)
 
 ## Usage
 
