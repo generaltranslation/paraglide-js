@@ -17,6 +17,8 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 
 [Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/sveltekit)
 
+Comparing libraries first? See [Choosing a SvelteKit i18n library](/sveltekit-i18n-libraries).
+
 ## Getting started
 
 ### Via the [Svelte CLI](https://svelte.dev/docs/cli/paraglide)

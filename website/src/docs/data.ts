@@ -215,6 +215,8 @@ export function formatNavTitle(slug: string, locale?: string) {
     comparison: () => m.docs_nav_comparison({}, opts),
     "react-i18next-alternatives": () =>
       m.docs_nav_react_i18next_alternatives({}, opts),
+    "sveltekit-i18n-libraries": () =>
+      m.docs_nav_sveltekit_i18n_libraries({}, opts),
     benchmark: () => m.docs_nav_benchmark({}, opts),
     changelog: () => m.docs_nav_changelog({}, opts),
     basics: () => m.docs_nav_basics({}, opts),

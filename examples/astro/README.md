@@ -146,7 +146,86 @@ Build and start the server, then open `/` and `/de/`.
 
 ## Static output (prerendering)
 
-For a fully static site, keep `output: "static"`, skip `paraglideMiddleware()`, and set the locale while each page prerenders, for example with a `[locale]` route and `getStaticPaths()`. See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths).
+For a fully static site, keep `output: "static"` and skip `paraglideMiddleware()`, which de-localizes requests for server rendering. Instead, use Astro's own [i18n routing](https://docs.astro.build/en/guides/internationalization/) with the same locales as `project.inlang`, add `globalVariable` to the strategy, and set the locale while each page prerenders. No adapter is needed:
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+
+export default defineConfig({
+  site: "https://example.com", // your production origin, used for hreflang
+  output: "static",
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "de", "fr"], // must match your project.inlang locales
+  },
+  vite: {
+    plugins: [
+      paraglideVitePlugin({
+        project: "./project.inlang",
+        outdir: "./src/paraglide",
+        emitTsDeclarations: true,
+        strategy: ["url", "globalVariable", "baseLocale"],
+      }),
+    ],
+  },
+});
+```
+
+```ts
+// src/middleware.ts
+import { defineMiddleware } from "astro:middleware";
+import { assertIsLocale, baseLocale, setLocale } from "./paraglide/runtime.js";
+
+export const onRequest = defineMiddleware((context, next) => {
+  setLocale(assertIsLocale(context.currentLocale ?? baseLocale));
+
+  return next();
+});
+```
+
+Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`), and the other locales come from a `[locale]` route whose `getStaticPaths()` skips the base locale, so no `/en/` copy is generated. Put the page content in a component so both routes render the same markup:
+
+```astro
+---
+// src/components/HomePage.astro
+import Layout from "../layouts/Layout.astro";
+import { m } from "../paraglide/messages.js";
+---
+
+<Layout>
+  <h1>{m.example_message({ username: "World" })}</h1>
+</Layout>
+```
+
+```astro
+---
+// src/pages/index.astro (base locale, served at "/")
+import HomePage from "../components/HomePage.astro";
+---
+
+<HomePage />
+```
+
+```astro
+---
+// src/pages/[locale]/index.astro (other locales, such as "/de/")
+import HomePage from "../../components/HomePage.astro";
+import { baseLocale, locales } from "../../paraglide/runtime.js";
+
+export function getStaticPaths() {
+  // The base locale is served at "/" by src/pages/index.astro
+  return locales
+    .filter((locale) => locale !== baseLocale)
+    .map((locale) => ({ params: { locale } }));
+}
+---
+
+<HomePage />
+```
+
+After `astro build`, `dist/de/index.html` contains the German text and `lang="de"`. A folder per locale under `src/pages/` (for example, `src/pages/de/`) works too. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin and point at pages that exist. (See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for more on `getStaticPaths()`.)
 
 ## Usage
 
