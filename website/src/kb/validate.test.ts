@@ -228,6 +228,7 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
     const extracted = extractMarkdownLinks(
       [
         "See [beta][ref-beta], [collapsed][], and [shortcut].<br />",
+        "Use `paraglideMiddleware` with [between](/kb/between) and `getLocale`.",
         "Also ignore `<Trans />`, `[code](/kb/ignored)` and ![img](/kb/ignored.png).",
         "",
         "[ref-beta]: ./beta#install",
@@ -240,6 +241,7 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
       "./beta#install",
       "/kb/alpha",
       "/en/tanstack-start#why-use-paraglide-with-tanstack-start",
+      "/kb/between",
     ]);
   });
 

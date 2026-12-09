@@ -341,7 +341,7 @@ function sanitizeForMarkdownAst(body: string): string {
       // self-closing HTML tags like <br /> or `<Trans />` that markdown-wc's
       // strict AST pre-check rejects.
       return line
-        .replace(/`+[^`]*`+/g, "``")
+        .replace(/`+[^`]*`+/g, " ")
         .replace(/<([A-Za-z][\w-]*)(\s[^<>]*?)?\/>/g, "<$1$2>");
     })
     .join("\n");
