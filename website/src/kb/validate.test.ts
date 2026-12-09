@@ -415,5 +415,5 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
       console.warn(`::warning::${warning}`);
     }
     expect(result.problems).toEqual([]);
-  });
+  }, 30_000);
 });

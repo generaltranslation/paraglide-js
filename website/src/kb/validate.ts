@@ -709,8 +709,10 @@ export async function validateRepoKb(
     kbSlugs.add(slug);
   }
 
-  // Index known site routes and their heading slugs
+  // Index known site routes; defer expensive Markdown-to-HTML heading parsing
+  // until a KB article actually links to a route with a #fragment anchor.
   const knownPageHeadings = new Map<string, Set<string> | null>();
+  const deferredHeadingSources = new Map<string, string>();
   const docBodyInboundToKb = new Set<string>();
 
   for (const [route, source] of listDocRouteSources()) {
@@ -719,13 +721,17 @@ export async function validateRepoKb(
       // heading set is unavailable offline; mark as null to validate the route
       // without falsely rejecting valid anchors.
       knownPageHeadings.set(route, null);
-      const mirrorSpec = mirrorPages[route];
-      if (mirrorSpec) {
-        const localMirror = buildMirrorMarkdown(mirrorSpec, "");
-        const { body, bodyStartLine } = stripFrontmatter(localMirror);
-        for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
-          const target = kbSlugFromHref(href, route);
-          if (target) docBodyInboundToKb.add(target);
+      if (kbSlugs.size > 0) {
+        const mirrorSpec = mirrorPages[route];
+        if (mirrorSpec) {
+          const localMirror = buildMirrorMarkdown(mirrorSpec, "");
+          if (localMirror.includes("kb/")) {
+            const { body, bodyStartLine } = stripFrontmatter(localMirror);
+            for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
+              const target = kbSlugFromHref(href, route);
+              if (target) docBodyInboundToKb.add(target);
+            }
+          }
         }
       }
       continue;
@@ -733,11 +739,14 @@ export async function validateRepoKb(
     const absPath = path.join(repoRoot, source.replace(/^[./]+/, ""));
     if (!existsSync(absPath)) continue;
     const raw = readFileSync(absPath, "utf8");
-    knownPageHeadings.set(route, await extractHeadingIdsFromMarkdown(raw));
-    const { body, bodyStartLine } = stripFrontmatter(raw);
-    for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
-      const target = kbSlugFromHref(href, route);
-      if (target) docBodyInboundToKb.add(target);
+    knownPageHeadings.set(route, new Set());
+    deferredHeadingSources.set(route, raw);
+    if (kbSlugs.size > 0 && raw.includes("kb/")) {
+      const { body, bodyStartLine } = stripFrontmatter(raw);
+      for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
+        const target = kbSlugFromHref(href, route);
+        if (target) docBodyInboundToKb.add(target);
+      }
     }
   }
 
@@ -748,11 +757,9 @@ export async function validateRepoKb(
       entry.path.replace(/^[./]+/, ""),
     );
     if (!existsSync(absPath)) continue;
-    const raw = readFileSync(absPath, "utf8");
-    knownPageHeadings.set(
-      `/blog/${entry.slug}`,
-      await extractHeadingIdsFromMarkdown(raw),
-    );
+    const blogRoute = `/blog/${entry.slug}`;
+    knownPageHeadings.set(blogRoute, new Set());
+    deferredHeadingSources.set(blogRoute, readFileSync(absPath, "utf8"));
   }
 
   const titleOwner = new Map<string, string>();
@@ -804,6 +811,32 @@ export async function validateRepoKb(
       }
     }
   }
+
+  const routesNeedingHeadings = new Set<string>();
+  for (const { slug, links } of parsedArticles) {
+    const sourceRoute = `/kb/${slug}`;
+    for (const { href } of links) {
+      const normalized = normalizeInternalHref(href, sourceRoute);
+      if (!normalized) continue;
+      const hashIdx = normalized.indexOf("#");
+      if (hashIdx <= 0) continue;
+      const targetRoute = stripLocalePrefix(normalized.slice(0, hashIdx)).replace(
+        /\.md$/,
+        "",
+      );
+      if (deferredHeadingSources.has(targetRoute)) {
+        routesNeedingHeadings.add(targetRoute);
+      }
+    }
+  }
+  await Promise.all(
+    Array.from(routesNeedingHeadings).map(async (route) => {
+      const raw = deferredHeadingSources.get(route);
+      if (raw !== undefined) {
+        knownPageHeadings.set(route, await extractHeadingIdsFromMarkdown(raw));
+      }
+    }),
+  );
 
   for (const { fileLabel, slug, links } of parsedArticles) {
     const sourceRoute = `/kb/${slug}`;
