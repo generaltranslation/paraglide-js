@@ -1,3 +1,4 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "vite";
@@ -21,13 +22,40 @@ type AgentMarkdownOptions = {
   warn?: (message: string) => void;
 };
 
-/** Loads every docs page as agent-ready Markdown, in navigation order. */
+function listKbMarkdownPageSources(repoRoot: string): MarkdownPageSource[] {
+  const kbDir = join(repoRoot, "kb/articles");
+  if (!existsSync(kbDir)) return [];
+  return readdirSync(kbDir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .flatMap((name) => {
+      const slug = name.slice(0, -".md".length);
+      const raw = readFileSync(join(kbDir, name), "utf8");
+      const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+      if (fmMatch && /^\s*noindex\s*:\s*true\s*$/m.test(fmMatch[1] ?? "")) {
+        return [];
+      }
+      return [
+        {
+          route: `/kb/${slug}`,
+          source: `kb/articles/${name}`,
+          mirrored: false,
+        },
+      ];
+    });
+}
+
+function listAllAgentMarkdownSources(repoRoot: string): MarkdownPageSource[] {
+  return [...listMarkdownPageSources(), ...listKbMarkdownPageSources(repoRoot)];
+}
+
+/** Loads every docs and KB page as agent-ready Markdown, in navigation order. */
 export async function loadAgentMarkdownPages({
   repoRoot,
   siteUrl,
   fetch = globalThis.fetch,
   warn = console.warn,
-  pages: sources = listMarkdownPageSources(),
+  pages: sources = listAllAgentMarkdownSources(repoRoot),
 }: AgentMarkdownOptions & { pages?: MarkdownPageSource[] }): Promise<
   AgentMarkdownPage[]
 > {
@@ -94,7 +122,7 @@ export function agentMarkdownPlugin(
       server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split("?")[0];
         const isLlmsFull = path === `/${LLMS_FULL_FILE}`;
-        const page = listMarkdownPageSources().find(
+        const page = listAllAgentMarkdownSources(options.repoRoot).find(
           (entry) => markdownPathForRoute(entry.route) === path
         );
         if (!isLlmsFull && !page) return next();

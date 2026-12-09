@@ -3,6 +3,7 @@ import {
   copyFileSync,
   existsSync,
   mkdirSync,
+  readdirSync,
   readFileSync,
   rmSync,
   writeFileSync,
@@ -68,6 +69,15 @@ function collectTranslatableBlogSources() {
   return sources;
 }
 
+function collectTranslatableKbSources() {
+  const kbArticlesDir = path.join(repoRoot, "kb/articles");
+  if (!existsSync(kbArticlesDir)) return [];
+  return readdirSync(kbArticlesDir)
+    .filter((name) => name.endsWith(".md"))
+    .sort()
+    .map((name) => path.posix.join("kb/articles", name));
+}
+
 export function ensureWorkspaceCompiler() {
   const compilerEntry = path.join(repoRoot, "dist/index.js");
   if (existsSync(compilerEntry)) return;
@@ -108,6 +118,7 @@ export function prepareI18n() {
   const allSources = [
     ...collectTranslatableDocSources(),
     ...collectTranslatableBlogSources(),
+    ...collectTranslatableKbSources(),
   ];
 
   for (const relPath of allSources) {
@@ -122,6 +133,7 @@ export function prepareI18n() {
   for (const locale of targetLocales) {
     ensureDir(path.join(i18nDir, locale, "docs"));
     ensureDir(path.join(i18nDir, locale, "blog"));
+    ensureDir(path.join(i18nDir, locale, "kb/articles"));
   }
 }
 
