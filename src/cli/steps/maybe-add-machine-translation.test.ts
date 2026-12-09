@@ -94,7 +94,10 @@ test("offers GT first and commits the choice in the script without touching .env
       "machine-translate":
         "inlang machine translate --provider gt --project project.inlang",
     },
-    devDependencies: { "@inlang/cli": "^3.8.0" },
+    devDependencies: {
+      "@inlang/cli": "^3.8.0",
+      "@generaltranslation/paraglide-js": "^0.3.2",
+    },
   });
   expect(result.envLocal).toBe("OTHER=1");
   expect(result.gitignore).toBeUndefined();
@@ -453,7 +456,10 @@ test.each(["^3.0.0", "^3.4.0"])(
       }),
     });
     expect(result.provider).toBe("gt");
-    expect(result.pkg.devDependencies).toEqual({ "@inlang/cli": "^3.8.0" });
+    expect(result.pkg.devDependencies).toEqual({
+      "@inlang/cli": "^3.8.0",
+      "@generaltranslation/paraglide-js": "^0.3.2",
+    });
     expect(result.script).toBe(
       "inlang machine translate --provider gt --project ./project.inlang"
     );
@@ -791,3 +797,61 @@ test("skipping after the script was removed during the menu gives no guidance", 
   expect(result.provider).toBeUndefined();
   expect(result.pkg).toEqual({});
 });
+
+test.each([
+  ["the GT menu choice", { ...chooseInteractively }, "gt", true],
+  ["--machine-translation gt", { machineTranslation: "gt" }, undefined, true],
+  ["another provider", { ...chooseInteractively }, "script", false],
+  ["skipping", { ...chooseInteractively }, "none", false],
+  ["--machine-translation", { machineTranslation: true }, undefined, false],
+  ["--no-machine-translation", { machineTranslation: false }, undefined, false],
+] as const)(
+  "%s adds @generaltranslation/paraglide-js: %s",
+  async (_, options, choice, added) => {
+    if (choice) vi.mocked(utils.promptSelection).mockResolvedValueOnce(choice);
+    const result = await run(options);
+    expect(
+      result.pkg.devDependencies?.["@generaltranslation/paraglide-js"]
+    ).toBe(added ? "^0.3.2" : undefined);
+  }
+);
+
+test("keeps an existing @generaltranslation/paraglide-js version", async () => {
+  const result = await run({
+    files: packageFile({
+      dependencies: { "@generaltranslation/paraglide-js": "0.2.0" },
+    }),
+  });
+  expect(result.pkg.dependencies).toEqual({
+    "@generaltranslation/paraglide-js": "0.2.0",
+  });
+  expect(result.pkg.devDependencies).toEqual({ "@inlang/cli": "^3.8.0" });
+});
+
+test.each(["dependencies", "devDependencies"])(
+  "keeps @generaltranslation/paraglide-js added to %s while the project loads",
+  async (field) => {
+    const { fs } = memfs(packageFile({}));
+    const logger = new Logger({ silent: true, prefix: false });
+    const result = await maybeAddMachineTranslation({
+      fs: fs.promises as unknown as typeof import("node:fs/promises"),
+      logger,
+      projectPath: "./project.inlang",
+      root: "/",
+      packageJsonPath: "/package.json",
+      interactive: false,
+      machineTranslation: "gt",
+    });
+    fs.writeFileSync(
+      "/package.json",
+      JSON.stringify({
+        [field]: { "@generaltranslation/paraglide-js": "0.2.0" },
+      })
+    );
+    await result.writeMachineTranslation?.();
+    const pkg = JSON.parse(String(fs.readFileSync("/package.json", "utf8")));
+    expect(pkg[field]["@generaltranslation/paraglide-js"]).toBe("0.2.0");
+    const other = field === "dependencies" ? "devDependencies" : "dependencies";
+    expect(pkg[other]?.["@generaltranslation/paraglide-js"]).toBeUndefined();
+  }
+);

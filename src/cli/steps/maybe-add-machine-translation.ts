@@ -32,6 +32,12 @@ const GT_CREDENTIAL =
 const PROVIDER_FLAG_CLI = { major: 3, minor: 8 };
 const PROVIDER_FLAG_VERSION = "3.8.0";
 const GT_CONFIG = "gt.config.json";
+/**
+ * Lets `inlang machine translate --provider gt` send call-site source code to
+ * General Translation as context. Added when the user picks General Translation.
+ */
+export const GT_PARAGLIDE_PACKAGE = "@generaltranslation/paraglide-js";
+export const GT_PARAGLIDE_VERSION_RANGE = "^0.3.2";
 /** The provider names the inlang CLI accepts, case-insensitively. */
 const PROVIDERS = ["google", "deepl", "openai", "gt", "demosjarco"];
 export const BYOK_URL = "https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok";
@@ -154,7 +160,7 @@ export const maybeAddMachineTranslation: CliStep<
           {
             label: "General Translation (recommended)",
             value: "gt",
-            hint: "free to start; sign in on the first run",
+            hint: "free to start; shares code context for better translations",
           },
           {
             label: "Another provider",
@@ -255,9 +261,17 @@ export const maybeAddMachineTranslation: CliStep<
   // The provider settings this plan was made for.
   const plannedFor = provider;
   if (chooseGt) provider = "gt";
+  // Only when the user picked General Translation here, not for a setup init
+  // merely found.
+  const addGtPackage =
+    (action === "gt" || ctx.machineTranslation === "gt") &&
+    provider === "gt" &&
+    !pkg.dependencies?.[GT_PARAGLIDE_PACKAGE] &&
+    !pkg.devDependencies?.[GT_PARAGLIDE_PACKAGE];
 
   const write = async () => {
     let changed = false;
+    let addedGtPackage = false;
     try {
       // Keep edits made while the project loaded; this plan assumed the old
       // provider settings, script and CLI version. Read package.json last,
@@ -273,17 +287,27 @@ export const maybeAddMachineTranslation: CliStep<
         pkg?.scripts?.[MACHINE_TRANSLATE_SCRIPT_NAME] !== script ||
         declaredCliVersion(pkg) !== version;
       if (!changed) {
+        // Keep a version declared while the project loaded.
+        addedGtPackage =
+          addGtPackage &&
+          !pkg.dependencies?.[GT_PARAGLIDE_PACKAGE] &&
+          !pkg.devDependencies?.[GT_PARAGLIDE_PACKAGE];
         if (!version || updateCli)
           pkg.devDependencies = {
             ...pkg.devDependencies,
             [INLANG_CLI_PACKAGE]: INLANG_CLI_VERSION_RANGE,
+          };
+        if (addedGtPackage)
+          pkg.devDependencies = {
+            ...pkg.devDependencies,
+            [GT_PARAGLIDE_PACKAGE]: GT_PARAGLIDE_VERSION_RANGE,
           };
         if (newScript)
           pkg.scripts = {
             ...pkg.scripts,
             [MACHINE_TRANSLATE_SCRIPT_NAME]: newScript,
           };
-        if (!version || updateCli || newScript)
+        if (!version || updateCli || addedGtPackage || newScript)
           await ctx.fs.writeFile(
             ctx.packageJsonPath,
             detectJsonFormatting(text)(pkg)
@@ -309,6 +333,10 @@ export const maybeAddMachineTranslation: CliStep<
     else if (updateCli)
       ctx.logger.success(
         `Updated ${INLANG_CLI_PACKAGE} to ${INLANG_CLI_VERSION_RANGE} in package.json for --provider. Install dependencies to use it.`
+      );
+    if (addedGtPackage)
+      ctx.logger.success(
+        `Added ${GT_PARAGLIDE_PACKAGE} ${GT_PARAGLIDE_VERSION_RANGE} to the devDependencies in package.json, so General Translation gets your source code as translation context.`
       );
     if (!script)
       ctx.logger.success(
