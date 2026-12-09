@@ -1,6 +1,6 @@
 ---
 title: Choosing a SvelteKit i18n Library
-og:title: "SvelteKit i18n libraries (2026): Paraglide JS, svelte-i18n, sveltekit-i18n, and typesafe-i18n"
+og:title: "SvelteKit i18n libraries (2026): Paraglide JS vs svelte-i18n and more"
 description: Choose a SvelteKit i18n library by type safety, locale handling in hooks, bundle loading, message format, and maintenance status.
 ---
 
@@ -24,14 +24,21 @@ SvelteKit has no message layer of its own. It provides the `handle` hook, the `r
 
 ## Compare the libraries
 
-| Library | How you write messages | Locale on the server | Status (December 2026) |
-| --- | --- | --- | --- |
-| **[Paraglide JS](/sveltekit)** | JSON per locale, compiled to typed functions such as `m.greeting({ name })` | `paraglideMiddleware` in `handle`; strategies include URL, cookie, and preferred language | Maintained by [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=sveltekit-i18n-libraries); the Svelte CLI's i18n add-on |
-| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) | Nested JSON with ICU syntax, read through the `$_('key')` store | A global `locale` store set in `handle`, with `waitLocale` in `+layout.ts` | No releases since 4.0.1 (October 2024); see [Paraglide vs svelte-i18n](/paraglide-vs-svelte-i18n) |
-| [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) | JSON loaded by route-scoped loaders, with Curly Message Format; typed keys through `@sveltekit-i18n/typegen` | `sveltekit-i18n/kit` creates an instance per request on the server and one per tab in the browser | Actively released; has its own Svelte CLI add-on |
-| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) | TypeScript dictionaries with generated types, called as `LL.key()` | Detectors read the locale on the server; a Svelte adapter wraps the runtime in a store | Maintenance releases only; see [Paraglide vs typesafe-i18n](/paraglide-vs-typesafe-i18n) |
+| Library | How you write messages | Locale on the server | Production loading | Status (December 2026) |
+| --- | --- | --- | --- | --- |
+| **[Paraglide JS](/sveltekit)** | JSON per locale, compiled to typed functions such as `m.greeting({ name })` | `paraglideMiddleware` in `handle`; strategies include URL, cookie, and preferred language | Unused messages are removed at build time; the messages a page keeps include every configured locale by default | Maintained by [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=sveltekit-i18n-libraries); the Svelte CLI's i18n add-on |
+| [svelte-i18n](https://github.com/kaisermann/svelte-i18n) | Nested JSON with ICU syntax, read through the `$_('key')` store | A global `locale` store set in `handle`, with `waitLocale` in `+layout.ts` | Loaders registered per locale fetch that locale's whole dictionary when it's first used | [No releases since 4.0.1](https://www.npmjs.com/package/svelte-i18n?activeTab=versions) (October 2024); see [Paraglide vs svelte-i18n](/paraglide-vs-svelte-i18n) |
+| [sveltekit-i18n](https://github.com/sveltekit-i18n/lib) | JSON with Curly Message Format; typed keys through [`@sveltekit-i18n/typegen`](https://github.com/sveltekit-i18n/lib/tree/master/examples/typed-access) | `sveltekit-i18n/kit` creates an instance per request on the server and one per tab in the browser | Loaders fetch translation files by locale, route, and namespace at run time | [Actively released](https://github.com/sveltekit-i18n/lib/releases); has its own Svelte CLI add-on |
+| [typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) | TypeScript dictionaries with generated types, called as `LL.key()` | Detectors read the locale on the server; a Svelte adapter wraps the runtime in a store | Locales load asynchronously, and namespaces split a locale's dictionary further | [Maintenance releases only](https://github.com/codingcommons/typesafe-i18n/releases); see [Paraglide vs typesafe-i18n](/paraglide-vs-typesafe-i18n) |
 
-Use **Paraglide JS** for a new app. Use **sveltekit-i18n** when you want key-based lookups with translations loaded per route. Keep **svelte-i18n** or **typesafe-i18n** in a stable app you don't plan to change, and move to Paraglide with the [svelte-i18n](/migrating-from-svelte-i18n) or [typesafe-i18n](/migrating-from-typesafe-i18n) migration guide when you do.
+Removing unused messages and loading only the active locale are separate optimizations, so compare configured production builds rather than package sizes. (See the [benchmark](/benchmark).)
+
+There is no single best library; choose by requirement:
+
+- **Paraglide JS** when translations ship with your app builds and you want typed message functions, tree-shaken messages, and the locale resolved in SvelteKit's hooks. A changed translation needs a new build, and the default locale switch loads a new page.
+- **sveltekit-i18n** when you want key-based lookups with translations loaded per route at run time.
+- **A runtime library such as svelte-i18n or sveltekit-i18n** when dictionaries arrive after deployment, such as from an API, or the language must change without a page reload.
+- **Your current svelte-i18n or typesafe-i18n setup** in a stable app you don't plan to change. When you do, move to Paraglide with the [svelte-i18n](/migrating-from-svelte-i18n) or [typesafe-i18n](/migrating-from-typesafe-i18n) migration guide.
 
 Without SvelteKit, a Svelte single-page app uses Paraglide's [Vite guide](/vite) with a client-side strategy such as cookie or preferred language.
 
@@ -39,7 +46,7 @@ Without SvelteKit, a Svelte single-page app uses Paraglide's [Vite guide](/vite)
 
 Each library loads or compiles translations; producing them is a separate step.
 
-- **Paraglide JS:** [General Translation](/translating-messages) (recommended) translates message files through the inlang CLI, keeping keys, placeholders, and variants unchanged. The Fink editor is an alternative for translators.
+- **Paraglide JS:** [General Translation](/translating-messages) (recommended) translates message files through the inlang CLI, preserving message keys and placeholders and generating the plural forms each target language needs. The Fink editor is an alternative for translators.
 - **svelte-i18n, sveltekit-i18n, and typesafe-i18n:** their JSON or TypeScript dictionaries can be translated in any tool that reads the format, or by hand.
 
 ## What Paraglide looks like in SvelteKit
@@ -55,5 +62,7 @@ Each library loads or compiles translations; producing them is a separate step.
 
 <h1>{m.greeting({ name: 'World' })}</h1>
 ```
+
+The snippet uses SvelteKit 3, which imports `src/lib` as `#lib`. In SvelteKit 2, import from `$lib/paraglide/messages.js` instead.
 
 The [SvelteKit guide](/sveltekit) covers setup with `npx sv add paraglide` or `init`, the hooks, `hreflang` alternates, and prerendering every localized page.

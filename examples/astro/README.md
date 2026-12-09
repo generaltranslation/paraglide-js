@@ -185,11 +185,33 @@ export const onRequest = defineMiddleware((context, next) => {
 });
 ```
 
-Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`), and the other locales come from a `[locale]` route whose `getStaticPaths()` skips the base locale, so no `/en/` copy is generated:
+Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`), and the other locales come from a `[locale]` route whose `getStaticPaths()` skips the base locale, so no `/en/` copy is generated. Put the page content in a component so both routes render the same markup:
 
 ```astro
 ---
-// src/pages/[locale]/index.astro
+// src/components/HomePage.astro
+import Layout from "../layouts/Layout.astro";
+import { m } from "../paraglide/messages.js";
+---
+
+<Layout>
+  <h1>{m.example_message({ username: "World" })}</h1>
+</Layout>
+```
+
+```astro
+---
+// src/pages/index.astro (base locale, served at "/")
+import HomePage from "../components/HomePage.astro";
+---
+
+<HomePage />
+```
+
+```astro
+---
+// src/pages/[locale]/index.astro (other locales, such as "/de/")
+import HomePage from "../../components/HomePage.astro";
 import { baseLocale, locales } from "../../paraglide/runtime.js";
 
 export function getStaticPaths() {
@@ -199,9 +221,11 @@ export function getStaticPaths() {
     .map((locale) => ({ params: { locale } }));
 }
 ---
+
+<HomePage />
 ```
 
-A folder per locale under `src/pages/` (for example, `src/pages/de/`) works too. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin and point at pages that exist. (See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for more on `getStaticPaths()`.)
+After `astro build`, `dist/de/index.html` contains the German text and `lang="de"`. A folder per locale under `src/pages/` (for example, `src/pages/de/`) works too. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin and point at pages that exist. (See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for more on `getStaticPaths()`.)
 
 ## Usage
 
