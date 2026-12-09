@@ -146,7 +146,46 @@ Build and start the server, then open `/` and `/de/`.
 
 ## Static output (prerendering)
 
-For a fully static site, keep `output: "static"`, skip `paraglideMiddleware()`, and set the locale while each page prerenders, for example with a `[locale]` route and `getStaticPaths()`. See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths).
+For a fully static site, keep `output: "static"` and skip `paraglideMiddleware()`, which de-localizes requests for server rendering. Instead, use Astro's own [i18n routing](https://docs.astro.build/en/guides/internationalization/) with the same locales as `project.inlang`, add `globalVariable` to the strategy, and set the locale while each page prerenders. No adapter is needed:
+
+```js
+// astro.config.mjs
+import { defineConfig } from "astro/config";
+import { paraglideVitePlugin } from "@inlang/paraglide-js";
+
+export default defineConfig({
+  site: "https://example.com", // your production origin, used for hreflang
+  output: "static",
+  i18n: {
+    defaultLocale: "en",
+    locales: ["en", "de", "fr"], // must match your project.inlang locales
+  },
+  vite: {
+    plugins: [
+      paraglideVitePlugin({
+        project: "./project.inlang",
+        outdir: "./src/paraglide",
+        emitTsDeclarations: true,
+        strategy: ["url", "globalVariable", "baseLocale"],
+      }),
+    ],
+  },
+});
+```
+
+```ts
+// src/middleware.ts
+import { defineMiddleware } from "astro:middleware";
+import { assertIsLocale, baseLocale, setLocale } from "./paraglide/runtime.js";
+
+export const onRequest = defineMiddleware((context, next) => {
+  setLocale(assertIsLocale(context.currentLocale ?? baseLocale));
+
+  return next();
+});
+```
+
+Each localized page has to exist at build time, as a folder per locale under `src/pages/` or a `[locale]` route with `getStaticPaths()`. The layout from step 4 works unchanged, and its `hreflang` links use the `site` origin. See [Astro in the Static Site Generation guide](/static-site-generation#astro-getstaticpaths) for the `getStaticPaths()` route.
 
 ## Usage
 

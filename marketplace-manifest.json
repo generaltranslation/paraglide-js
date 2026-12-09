@@ -20,6 +20,7 @@
       "/": "./README.md",
       "/comparison": "./docs/comparison.md",
       "/react-i18next-alternatives": "./docs/react-i18next-alternatives.md",
+      "/sveltekit-i18n-libraries": "./docs/sveltekit-i18n-libraries.md",
       "/benchmark": "./benchmark/README.md",
       "/changelog": "./CHANGELOG.md"
     },
