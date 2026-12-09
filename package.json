@@ -2,7 +2,7 @@
   "name": "@inlang/paraglide-js",
   "description": "Compiler-first i18n for React, TanStack Start, SvelteKit, Next.js, Astro, and any Vite app. Type-safe message functions, tree-shakable translations, and first-class SSR. Maintained by General Translation.",
   "type": "module",
-  "version": "3.5.0",
+  "version": "3.5.1",
   "license": "MIT",
   "publishConfig": {
     "access": "public",
