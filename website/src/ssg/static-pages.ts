@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parse } from "@opral/markdown-wc";
 import manifest from "../../../marketplace-manifest.json";
 import blogToc from "../../../blog/table_of_contents.json";
 import { SUPPORTED_LOCALES, withLocalePrefix } from "../i18n/config";
@@ -9,30 +10,41 @@ const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
   "../../..",
 );
-const KB_ARTICLES_DIR = path.join(REPO_ROOT, "kb/articles");
 
 type KbStaticEntry = {
   slug: string;
   noindex: boolean;
 };
 
-function readKbStaticEntries(): KbStaticEntry[] {
-  if (!existsSync(KB_ARTICLES_DIR)) return [];
-  return readdirSync(KB_ARTICLES_DIR)
-    .filter((name) => name.endsWith(".md"))
-    .sort()
-    .map((name) => {
-      const slug = name.slice(0, -".md".length);
-      const raw = readFileSync(path.join(KB_ARTICLES_DIR, name), "utf8");
-      const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      const noindex = Boolean(
-        fmMatch && /^\s*noindex\s*:\s*true\s*$/m.test(fmMatch[1] ?? ""),
-      );
-      return { slug, noindex };
-    });
+export async function isKbArticleNoindex(rawMarkdown: string): Promise<boolean> {
+  const parsed = await parse(rawMarkdown);
+  return parsed.frontmatter?.noindex === true;
 }
 
-export function paraglideStaticPages() {
+function listKbArticleFilenames(repoRoot = REPO_ROOT): string[] {
+  const kbArticlesDir = path.join(repoRoot, "kb/articles");
+  if (!existsSync(kbArticlesDir)) return [];
+  return readdirSync(kbArticlesDir)
+    .filter((name) => name.endsWith(".md"))
+    .sort();
+}
+
+async function readKbStaticEntries(
+  repoRoot = REPO_ROOT,
+): Promise<KbStaticEntry[]> {
+  const kbArticlesDir = path.join(repoRoot, "kb/articles");
+  const filenames = listKbArticleFilenames(repoRoot);
+  return Promise.all(
+    filenames.map(async (name) => {
+      const slug = name.slice(0, -".md".length);
+      const raw = readFileSync(path.join(kbArticlesDir, name), "utf8");
+      const noindex = await isKbArticleNoindex(raw);
+      return { slug, noindex };
+    }),
+  );
+}
+
+export function paraglideStaticPages(repoRoot = REPO_ROOT) {
   const paths = new Set<string>(["/"]);
   const pages = manifest.pages;
   if (!pages) return Array.from(paths);
@@ -48,19 +60,23 @@ export function paraglideStaticPages() {
   }
 
   paths.add("/kb");
-  for (const entry of readKbStaticEntries()) {
-    paths.add(`/kb/${entry.slug}`);
+  for (const name of listKbArticleFilenames(repoRoot)) {
+    paths.add(`/kb/${name.slice(0, -".md".length)}`);
   }
 
   return Array.from(paths);
 }
 
-export function paraglideLocalizedStaticPages(): Array<{
-  path: string;
-  sitemap?: { exclude?: boolean };
-}> {
-  const canonicalPaths = paraglideStaticPages();
-  const kbEntries = readKbStaticEntries();
+export async function paraglideLocalizedStaticPages(
+  repoRoot = REPO_ROOT,
+): Promise<
+  Array<{
+    path: string;
+    sitemap?: { exclude?: boolean };
+  }>
+> {
+  const canonicalPaths = paraglideStaticPages(repoRoot);
+  const kbEntries = await readKbStaticEntries(repoRoot);
   const excludedFromSitemap = new Set<string>();
   const hasIndexedKbArticles = kbEntries.some((entry) => !entry.noindex);
   if (!hasIndexedKbArticles) {

@@ -1,9 +1,10 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { parse } from "@opral/markdown-wc";
+import { parse, parseMarkdown } from "@opral/markdown-wc";
 import manifest from "../../../marketplace-manifest.json";
 import blogToc from "../../../blog/table_of_contents.json";
 import { extractHeadingsAndInjectIds } from "../docs/data";
+import { buildMirrorMarkdown, mirrorPages } from "../docs/mirrors";
 import { SUPPORTED_LOCALES } from "../i18n/config";
 import { SITE_URL } from "../site";
 
@@ -276,40 +277,164 @@ function normalizeDateValue(value: unknown): unknown {
   return value;
 }
 
+type MdastNode = {
+  type?: string;
+  url?: string;
+  identifier?: string;
+  label?: string;
+  value?: string;
+  children?: MdastNode[];
+};
+
+function findLineNumber(
+  lines: string[],
+  bodyStartLine: number,
+  needles: string[],
+  cursor: { index: number },
+): number {
+  const findFrom = (start: number): number => {
+    let inFence = false;
+    for (let i = 0; i < lines.length; i++) {
+      const lineText = lines[i] ?? "";
+      if (/^\s*```/.test(lineText)) {
+        inFence = !inFence;
+        continue;
+      }
+      if (inFence || i < start) continue;
+      if (needles.some((needle) => needle && lineText.includes(needle))) {
+        cursor.index = i;
+        return bodyStartLine + i;
+      }
+    }
+    return -1;
+  };
+
+  const fromCursor = findFrom(cursor.index);
+  if (fromCursor !== -1) return fromCursor;
+  const fromStart = findFrom(0);
+  return fromStart !== -1 ? fromStart : bodyStartLine;
+}
+
+function sanitizeForMarkdownAst(body: string): string {
+  const lines = body.split("\n");
+  let fenceChar = "";
+  let fenceLen = 0;
+  return lines
+    .map((line) => {
+      const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+      if (fenceMatch) {
+        const marker = fenceMatch[1] ?? "";
+        const char = marker[0] ?? "";
+        if (!fenceChar) {
+          fenceChar = char;
+          fenceLen = marker.length;
+          return line;
+        }
+        if (char === fenceChar && marker.length >= fenceLen && /^\s*(`{3,}|~{3,})\s*$/.test(line)) {
+          fenceChar = "";
+          fenceLen = 0;
+          return line;
+        }
+      }
+      if (fenceChar) return "";
+      // Neutralize inline code spans (ignored by link extraction anyway) and
+      // self-closing HTML tags like <br /> or `<Trans />` that markdown-wc's
+      // strict AST pre-check rejects.
+      return line
+        .replace(/`+[^`]*`+/g, "``")
+        .replace(/<([A-Za-z][\w-]*)(\s[^<>]*?)?\/>/g, "<$1$2>");
+    })
+    .join("\n");
+}
+
 export function extractMarkdownLinks(
   body: string,
   bodyStartLine: number,
 ): { href: string; line: number }[] {
   const links: { href: string; line: number }[] = [];
   const lines = body.split("\n");
-  let inFence = false;
-  for (let i = 0; i < lines.length; i++) {
-    const lineText = lines[i] ?? "";
-    if (/^\s*```/.test(lineText)) {
-      inFence = !inFence;
-      continue;
-    }
-    if (inFence) continue;
+  const cursor = { index: 0 };
+  const ast = parseMarkdown(sanitizeForMarkdownAst(body)) as MdastNode;
 
-    // Strip inline code spans before scanning links
-    const withoutCode = lineText.replace(/`[^`]*`/g, "");
-    const mdLinkRe = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+["'][^"']*["'])?\)/g;
-    let match: RegExpExecArray | null;
-    while ((match = mdLinkRe.exec(withoutCode)) !== null) {
-      if (match[0].startsWith("!")) continue;
-      if (match[1]) links.push({ href: match[1], line: bodyStartLine + i });
+  const definitions = new Map<string, string>();
+  const collectDefinitions = (node: MdastNode) => {
+    if (
+      node.type === "definition" &&
+      typeof node.identifier === "string" &&
+      typeof node.url === "string"
+    ) {
+      const key = node.identifier.toLowerCase();
+      if (!definitions.has(key)) {
+        definitions.set(key, node.url);
+      }
     }
-    const htmlHrefRe = /\bhref=(["'])([^"']+)\1/gi;
-    while ((match = htmlHrefRe.exec(withoutCode)) !== null) {
-      if (match[2]) links.push({ href: match[2], line: bodyStartLine + i });
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) collectDefinitions(child);
     }
-  }
+  };
+  collectDefinitions(ast);
+
+  const walk = (node: MdastNode) => {
+    if (
+      node.type === "code" ||
+      node.type === "inlineCode" ||
+      node.type === "image" ||
+      node.type === "imageReference" ||
+      node.type === "yaml" ||
+      node.type === "definition"
+    ) {
+      return;
+    }
+
+    if (node.type === "link" && typeof node.url === "string" && node.url) {
+      links.push({
+        href: node.url,
+        line: findLineNumber(lines, bodyStartLine, [node.url], cursor),
+      });
+    } else if (
+      node.type === "linkReference" &&
+      typeof node.identifier === "string"
+    ) {
+      const targetUrl = definitions.get(node.identifier.toLowerCase());
+      if (targetUrl) {
+        const label = node.label ?? node.identifier;
+        links.push({
+          href: targetUrl,
+          line: findLineNumber(
+            lines,
+            bodyStartLine,
+            [`[${label}]`, targetUrl],
+            cursor,
+          ),
+        });
+      }
+    } else if (node.type === "html" && typeof node.value === "string") {
+      const htmlHrefRe = /\bhref=(["'])([^"']+)\1/gi;
+      let match: RegExpExecArray | null;
+      while ((match = htmlHrefRe.exec(node.value)) !== null) {
+        const href = match[2];
+        if (href) {
+          links.push({
+            href,
+            line: findLineNumber(lines, bodyStartLine, [href], cursor),
+          });
+        }
+      }
+    }
+
+    if (Array.isArray(node.children)) {
+      for (const child of node.children) walk(child);
+    }
+  };
+  walk(ast);
+
   return links;
 }
 
 export function validateKbBody(
   fileLabel: string,
   raw: string,
+  sourceRoute?: string,
 ): { problems: string[]; linkedKbSlugs: Set<string>; links: { href: string; line: number }[] } {
   const problems: string[] = [];
   if (/javascript\s*:/i.test(raw)) {
@@ -390,15 +515,18 @@ export function validateKbBody(
   const links = extractMarkdownLinks(body, bodyStartLine);
   const linkedKbSlugs = new Set<string>();
   for (const { href } of links) {
-    const slug = kbSlugFromHref(href);
+    const slug = kbSlugFromHref(href, sourceRoute);
     if (slug) linkedKbSlugs.add(slug);
   }
 
   return { problems: [...new Set(problems)], linkedKbSlugs, links };
 }
 
-export function kbSlugFromHref(href: string): string | null {
-  const normalized = normalizeInternalHref(href);
+export function kbSlugFromHref(
+  href: string,
+  sourceRoute?: string,
+): string | null {
+  const normalized = normalizeInternalHref(href, sourceRoute);
   if (!normalized || !normalized.startsWith("/")) return null;
   const pathname = normalized.split("#")[0] ?? "";
   const stripped = stripLocalePrefix(pathname).replace(/\.md$/, "");
@@ -406,12 +534,32 @@ export function kbSlugFromHref(href: string): string | null {
   return match?.[1] ?? null;
 }
 
-export function normalizeInternalHref(href: string): string | null {
+export function normalizeInternalHref(
+  href: string,
+  sourceRoute?: string,
+): string | null {
   let value = href.trim();
+  if (!value) return null;
   if (value === SITE_ORIGIN || value.startsWith(`${SITE_ORIGIN}/`)) {
     value = value.slice(SITE_ORIGIN.length) || "/";
   }
-  if (!value.startsWith("/") && !value.startsWith("#")) return null;
+  if (value.startsWith("//") || /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(value)) {
+    return null;
+  }
+  if (value.startsWith("#")) {
+    return value;
+  }
+  if (!value.startsWith("/")) {
+    try {
+      const baseRoute = sourceRoute?.startsWith("/")
+        ? sourceRoute
+        : `/${sourceRoute ?? ""}`;
+      const resolved = new URL(value, `${SITE_ORIGIN}${baseRoute}`);
+      return `${resolved.pathname}${resolved.hash}`;
+    } catch {
+      return null;
+    }
+  }
   const hashIdx = value.indexOf("#");
   const fragment = hashIdx >= 0 ? value.slice(hashIdx) : "";
   const beforeHash = hashIdx >= 0 ? value.slice(0, hashIdx) : value;
@@ -438,9 +586,10 @@ export function checkInternalSiteLink(
   href: string,
   line: number,
   ownHeadings: ReadonlySet<string>,
-  knownPageHeadings: ReadonlyMap<string, Set<string>>,
+  knownPageHeadings: ReadonlyMap<string, Set<string> | null>,
+  sourceRoute?: string,
 ): string | null {
-  const normalized = normalizeInternalHref(href);
+  const normalized = normalizeInternalHref(href, sourceRoute);
   if (!normalized) return null;
 
   const hashIdx = normalized.indexOf("#");
@@ -468,11 +617,11 @@ export function checkInternalSiteLink(
   }
 
   const mdStripped = stripped.replace(/\.md$/, "");
-  const targetHeadings = knownPageHeadings.get(mdStripped);
-  if (!targetHeadings) {
+  if (!knownPageHeadings.has(mdStripped)) {
     return `${fileLabel}:${line}: internal link "${href}" does not resolve to an existing route.`;
   }
-  if (anchor && !targetHeadings.has(anchor)) {
+  const targetHeadings = knownPageHeadings.get(mdStripped);
+  if (anchor && targetHeadings && !targetHeadings.has(anchor)) {
     return `${fileLabel}:${line}: internal link "${href}" points to missing anchor "#${anchor}" on ${mdStripped}.`;
   }
   return null;
@@ -561,12 +710,24 @@ export async function validateRepoKb(
   }
 
   // Index known site routes and their heading slugs
-  const knownPageHeadings = new Map<string, Set<string>>();
+  const knownPageHeadings = new Map<string, Set<string> | null>();
   const docBodyInboundToKb = new Set<string>();
 
   for (const [route, source] of listDocRouteSources()) {
     if (source.startsWith("http")) {
-      knownPageHeadings.set(route, new Set());
+      // Mirrored pages fetch remote README content at build/runtime, so the full
+      // heading set is unavailable offline; mark as null to validate the route
+      // without falsely rejecting valid anchors.
+      knownPageHeadings.set(route, null);
+      const mirrorSpec = mirrorPages[route];
+      if (mirrorSpec) {
+        const localMirror = buildMirrorMarkdown(mirrorSpec, "");
+        const { body, bodyStartLine } = stripFrontmatter(localMirror);
+        for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
+          const target = kbSlugFromHref(href, route);
+          if (target) docBodyInboundToKb.add(target);
+        }
+      }
       continue;
     }
     const absPath = path.join(repoRoot, source.replace(/^[./]+/, ""));
@@ -575,7 +736,7 @@ export async function validateRepoKb(
     knownPageHeadings.set(route, await extractHeadingIdsFromMarkdown(raw));
     const { body, bodyStartLine } = stripFrontmatter(raw);
     for (const { href } of extractMarkdownLinks(body, bodyStartLine)) {
-      const target = kbSlugFromHref(href);
+      const target = kbSlugFromHref(href, route);
       if (target) docBodyInboundToKb.add(target);
     }
   }
@@ -624,7 +785,8 @@ export async function validateRepoKb(
       }),
     );
 
-    const bodyResult = validateKbBody(fileLabel, raw);
+    const sourceRoute = `/kb/${slug}`;
+    const bodyResult = validateKbBody(fileLabel, raw, sourceRoute);
     problems.push(...bodyResult.problems);
     parsedArticles.push({ fileLabel, slug, links: bodyResult.links });
 
@@ -644,7 +806,8 @@ export async function validateRepoKb(
   }
 
   for (const { fileLabel, slug, links } of parsedArticles) {
-    const ownHeadings = knownPageHeadings.get(`/kb/${slug}`) ?? new Set();
+    const sourceRoute = `/kb/${slug}`;
+    const ownHeadings = knownPageHeadings.get(sourceRoute) ?? new Set();
     for (const { href, line } of links) {
       const linkProblem = checkInternalSiteLink(
         fileLabel,
@@ -652,6 +815,7 @@ export async function validateRepoKb(
         line,
         ownHeadings,
         knownPageHeadings,
+        sourceRoute,
       );
       if (linkProblem) problems.push(linkProblem);
     }

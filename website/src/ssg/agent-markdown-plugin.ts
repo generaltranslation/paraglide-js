@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Plugin } from "vite";
@@ -14,6 +14,7 @@ import {
 } from "../docs/agent-markdown";
 
 import { DEFAULT_LOCALE, withLocalePrefix } from "../i18n/config";
+import { isKbArticleNoindex } from "./static-pages";
 
 type AgentMarkdownOptions = {
   repoRoot: string;
@@ -22,31 +23,40 @@ type AgentMarkdownOptions = {
   warn?: (message: string) => void;
 };
 
-function listKbMarkdownPageSources(repoRoot: string): MarkdownPageSource[] {
+export async function listKbMarkdownPageSources(
+  repoRoot: string,
+): Promise<MarkdownPageSource[]> {
   const kbDir = join(repoRoot, "kb/articles");
   if (!existsSync(kbDir)) return [];
-  return readdirSync(kbDir)
+  const filenames = readdirSync(kbDir)
     .filter((name) => name.endsWith(".md"))
-    .sort()
-    .flatMap((name) => {
+    .sort();
+  const entries = await Promise.all(
+    filenames.map(async (name): Promise<MarkdownPageSource | undefined> => {
       const slug = name.slice(0, -".md".length);
-      const raw = readFileSync(join(kbDir, name), "utf8");
-      const fmMatch = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
-      if (fmMatch && /^\s*noindex\s*:\s*true\s*$/m.test(fmMatch[1] ?? "")) {
-        return [];
+      const raw = await readFile(join(kbDir, name), "utf8");
+      if (await isKbArticleNoindex(raw)) {
+        return undefined;
       }
-      return [
-        {
-          route: `/kb/${slug}`,
-          source: `kb/articles/${name}`,
-          mirrored: false,
-        },
-      ];
-    });
+      return {
+        route: `/kb/${slug}`,
+        source: `kb/articles/${name}`,
+        mirrored: false,
+      };
+    }),
+  );
+  return entries.filter((entry): entry is MarkdownPageSource =>
+    entry !== undefined,
+  );
 }
 
-function listAllAgentMarkdownSources(repoRoot: string): MarkdownPageSource[] {
-  return [...listMarkdownPageSources(), ...listKbMarkdownPageSources(repoRoot)];
+async function listAllAgentMarkdownSources(
+  repoRoot: string,
+): Promise<MarkdownPageSource[]> {
+  return [
+    ...listMarkdownPageSources(),
+    ...(await listKbMarkdownPageSources(repoRoot)),
+  ];
 }
 
 /** Loads every docs and KB page as agent-ready Markdown, in navigation order. */
@@ -55,10 +65,12 @@ export async function loadAgentMarkdownPages({
   siteUrl,
   fetch = globalThis.fetch,
   warn = console.warn,
-  pages: sources = listAllAgentMarkdownSources(repoRoot),
+  pages: providedSources,
 }: AgentMarkdownOptions & { pages?: MarkdownPageSource[] }): Promise<
   AgentMarkdownPage[]
 > {
+  const sources =
+    providedSources ?? (await listAllAgentMarkdownSources(repoRoot));
   const pages = await Promise.all(
     sources.map(async (page) => {
       let markdown: string;
@@ -122,7 +134,7 @@ export function agentMarkdownPlugin(
       server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split("?")[0];
         const isLlmsFull = path === `/${LLMS_FULL_FILE}`;
-        const page = listAllAgentMarkdownSources(options.repoRoot).find(
+        const page = (await listAllAgentMarkdownSources(options.repoRoot)).find(
           (entry) => markdownPathForRoute(entry.route) === path
         );
         if (!isLlmsFull && !page) return next();

@@ -1,14 +1,22 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   checkInternalSiteLink,
+  extractMarkdownLinks,
   kbSlugFromHref,
   validateCategories,
   validateKbBody,
   validateKbFrontmatter,
   validateRepoKb,
 } from "./validate";
+import { paraglideLocalizedStaticPages } from "../ssg/static-pages";
+import {
+  listKbMarkdownPageSources,
+  loadAgentMarkdownPages,
+} from "../ssg/agent-markdown-plugin";
 
 const REPO_ROOT = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -124,10 +132,12 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
     expect(result.linkedKbSlugs).toEqual(new Set(["beta", "alpha"]));
   });
 
-  it("validates internal site links, locale prefixes, and heading anchors", () => {
-    const headings = new Map<string, Set<string>>([
+  it("validates internal site links, document-relative paths, reference links, locale prefixes, and mirrored routes", () => {
+    const headings = new Map<string, Set<string> | null>([
       ["/kb/alpha", new Set(["overview", "setup"])],
-      ["/tanstack-start", new Set(["installation"])],
+      ["/kb/beta", new Set(["install"])],
+      ["/basics", new Set(["getting-started"])],
+      ["/tanstack-start", null],
       ["/blog/v3", new Set(["whats-new"])],
     ]);
     const own = headings.get("/kb/alpha")!;
@@ -135,20 +145,63 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
     expect(kbSlugFromHref("/kb/alpha")).toBe("alpha");
     expect(kbSlugFromHref("/es/kb/alpha#setup")).toBe("alpha");
     expect(kbSlugFromHref("https://paraglidejs.com/kb/alpha.md")).toBe("alpha");
+    expect(kbSlugFromHref("./beta#install", "/kb/alpha")).toBe("beta");
+    expect(kbSlugFromHref("beta", "/kb/alpha")).toBe("beta");
 
     expect(
-      checkInternalSiteLink("kb/articles/alpha.md", "#setup", 5, own, headings),
+      checkInternalSiteLink("kb/articles/alpha.md", "#setup", 5, own, headings, "/kb/alpha"),
     ).toBeNull();
     expect(
-      checkInternalSiteLink("kb/articles/alpha.md", "#missing", 5, own, headings),
+      checkInternalSiteLink("kb/articles/alpha.md", "#missing", 5, own, headings, "/kb/alpha"),
     ).toContain('same-page anchor "#missing"');
     expect(
       checkInternalSiteLink(
         "kb/articles/alpha.md",
-        "/en/tanstack-start#installation",
+        "/en/tanstack-start#why-use-paraglide-with-tanstack-start",
         8,
         own,
         headings,
+        "/kb/alpha",
+      ),
+    ).toBeNull();
+    expect(
+      checkInternalSiteLink(
+        "kb/articles/alpha.md",
+        "./beta#install",
+        9,
+        own,
+        headings,
+        "/kb/alpha",
+      ),
+    ).toBeNull();
+    expect(
+      checkInternalSiteLink(
+        "kb/articles/alpha.md",
+        "./missing",
+        9,
+        own,
+        headings,
+        "/kb/alpha",
+      ),
+    ).toContain("does not resolve");
+    expect(
+      checkInternalSiteLink(
+        "kb/articles/alpha.md",
+        "./beta#wrong-anchor",
+        9,
+        own,
+        headings,
+        "/kb/alpha",
+      ),
+    ).toContain('missing anchor "#wrong-anchor"');
+    expect(
+      checkInternalSiteLink(
+        "kb/articles/alpha.md",
+        "../basics#getting-started",
+        9,
+        own,
+        headings,
+        "/kb/alpha",
       ),
     ).toBeNull();
     expect(
@@ -158,6 +211,7 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
         10,
         own,
         headings,
+        "/kb/alpha",
       ),
     ).toContain("does not resolve");
     expect(
@@ -167,8 +221,190 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
         12,
         own,
         headings,
+        "/kb/alpha",
       ),
     ).toContain('missing anchor "#bad-anchor"');
+
+    const extracted = extractMarkdownLinks(
+      [
+        "See [beta][ref-beta], [collapsed][], and [shortcut].<br />",
+        "Also ignore `<Trans />`, `[code](/kb/ignored)` and ![img](/kb/ignored.png).",
+        "",
+        "[ref-beta]: ./beta#install",
+        "[collapsed]: /kb/alpha",
+        "[shortcut]: /en/tanstack-start#why-use-paraglide-with-tanstack-start",
+      ].join("\n"),
+      1,
+    );
+    expect(extracted.map((item) => item.href)).toEqual([
+      "./beta#install",
+      "/kb/alpha",
+      "/en/tanstack-start#why-use-paraglide-with-tanstack-start",
+    ]);
+  });
+
+  it("excludes commented YAML noindex articles from sitemap and agent Markdown exports", async () => {
+    const tmpRoot = mkdtempSync(path.join(os.tmpdir(), "paraglide-kb-noindex-"));
+    try {
+      const articlesDir = path.join(tmpRoot, "kb/articles");
+      mkdirSync(articlesDir, { recursive: true });
+      writeFileSync(
+        path.join(articlesDir, "draft.md"),
+        [
+          "---",
+          "title: Draft article",
+          "summary: Keep this draft out of search indexes.",
+          "description: Draft description.",
+          "date: 2026-12-08",
+          "category: concepts",
+          "noindex: true # Keep out of search",
+          "---",
+          "",
+          "## Overview",
+          "",
+          "Draft body text.",
+          "",
+        ].join("\n"),
+      );
+
+      // When only a commented-noindex article exists, /kb and /kb/draft are both excluded
+      const onlyNoindexPages = await paraglideLocalizedStaticPages(tmpRoot);
+      const enKbIndex = onlyNoindexPages.find((page) => page.path === "/en/kb");
+      const enDraft = onlyNoindexPages.find((page) => page.path === "/en/kb/draft");
+      expect(enKbIndex?.sitemap?.exclude).toBe(true);
+      expect(enDraft?.sitemap?.exclude).toBe(true);
+
+      // Add an indexed article and verify /kb + /kb/live are indexed while /kb/draft stays excluded
+      writeFileSync(
+        path.join(articlesDir, "live.md"),
+        [
+          "---",
+          "title: Live article",
+          "summary: Published KB article for Paraglide JS.",
+          "description: Live description.",
+          "date: 2026-12-08",
+          "category: concepts",
+          "---",
+          "",
+          "## Overview",
+          "",
+          "Published body text.",
+          "",
+        ].join("\n"),
+      );
+
+      const mixedPages = await paraglideLocalizedStaticPages(tmpRoot);
+      expect(
+        mixedPages.find((page) => page.path === "/en/kb")?.sitemap?.exclude,
+      ).toBeUndefined();
+      expect(
+        mixedPages.find((page) => page.path === "/en/kb/live")?.sitemap?.exclude,
+      ).toBeUndefined();
+      expect(
+        mixedPages.find((page) => page.path === "/en/kb/draft")?.sitemap?.exclude,
+      ).toBe(true);
+
+      const kbSources = await listKbMarkdownPageSources(tmpRoot);
+      expect(kbSources.map((source) => source.route)).toEqual(["/kb/live"]);
+
+      const agentPages = await loadAgentMarkdownPages({
+        repoRoot: tmpRoot,
+        siteUrl: "https://paraglidejs.com",
+        pages: kbSources,
+      });
+      expect(agentPages.map((page) => page.route)).toEqual(["/kb/live"]);
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("validates relative sibling links, reference links, and mirrored guide anchors end-to-end", async () => {
+    const tmpRoot = mkdtempSync(path.join(os.tmpdir(), "paraglide-kb-links-"));
+    try {
+      const kbDir = path.join(tmpRoot, "kb");
+      const articlesDir = path.join(kbDir, "articles");
+      mkdirSync(articlesDir, { recursive: true });
+      writeFileSync(
+        path.join(kbDir, "categories.json"),
+        JSON.stringify([
+          { slug: "frameworks", name: "Frameworks", description: "Framework guides." },
+        ]),
+      );
+
+      const filler = "Paraglide compiles message files into typed JavaScript modules so bundlers drop unused strings automatically. ".repeat(6);
+      writeFileSync(
+        path.join(articlesDir, "alpha.md"),
+        [
+          "---",
+          "title: Alpha guide",
+          "summary: Alpha summary explaining Paraglide compilation.",
+          "description: Alpha description.",
+          "date: 2026-12-08",
+          "category: frameworks",
+          "---",
+          "",
+          "## Overview",
+          "",
+          filler,
+          "See [Beta](./beta#setup) and [TanStack Start](/tanstack-start#why-use-paraglide-with-tanstack-start).",
+          "",
+        ].join("\n"),
+      );
+      writeFileSync(
+        path.join(articlesDir, "beta.md"),
+        [
+          "---",
+          "title: Beta guide",
+          "summary: Beta summary explaining Paraglide setup.",
+          "description: Beta description.",
+          "date: 2026-12-08",
+          "category: frameworks",
+          "---",
+          "",
+          "## Setup",
+          "",
+          filler,
+          "Read [Alpha][alpha-ref].",
+          "",
+          "[alpha-ref]: ./alpha#overview",
+          "",
+        ].join("\n"),
+      );
+
+      const validResult = await validateRepoKb(tmpRoot, "2026-12-08");
+      expect(validResult.problems).toEqual([]);
+      expect(validResult.warnings).toEqual([]);
+
+      // Break a relative link and a reference link to verify both are caught
+      writeFileSync(
+        path.join(articlesDir, "beta.md"),
+        [
+          "---",
+          "title: Beta guide",
+          "summary: Beta summary explaining Paraglide setup.",
+          "description: Beta description.",
+          "date: 2026-12-08",
+          "category: frameworks",
+          "---",
+          "",
+          "## Setup",
+          "",
+          filler,
+          "Read [Alpha][alpha-ref] and [Missing](./missing) and [Bad][bad-ref].",
+          "",
+          "[alpha-ref]: ./alpha#overview",
+          "[bad-ref]: /kb/nope",
+          "",
+        ].join("\n"),
+      );
+
+      const brokenResult = await validateRepoKb(tmpRoot, "2026-12-08");
+      const joined = brokenResult.problems.join("\n");
+      expect(joined).toContain('internal link "./missing" does not resolve');
+      expect(joined).toContain('internal link "/kb/nope" does not resolve');
+    } finally {
+      rmSync(tmpRoot, { recursive: true, force: true });
+    }
   });
 
   it("validates the live kb/ directory in the repository", async () => {
