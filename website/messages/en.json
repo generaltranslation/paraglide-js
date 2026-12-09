@@ -43,6 +43,7 @@
   "docs_nav_introduction": "Introduction",
   "docs_nav_comparison": "Comparison",
   "docs_nav_react_i18next_alternatives": "Choosing a React i18n Library",
+  "docs_nav_sveltekit_i18n_libraries": "Choosing a SvelteKit i18n Library",
   "docs_nav_benchmark": "Benchmark",
   "docs_nav_changelog": "Changelog",
   "docs_nav_basics": "Basics",
