@@ -9,7 +9,11 @@ import {
   toAgentMarkdown,
 } from "./agent-markdown";
 import { getDocsSections } from "./data";
-import { agentMarkdownPlugin, buildAgentMarkdownFiles } from "../ssg/agent-markdown-plugin";
+import {
+  agentMarkdownPlugin,
+  buildAgentMarkdownFiles,
+  listKbMarkdownPageSources,
+} from "../ssg/agent-markdown-plugin";
 
 const SITE = "https://paraglidejs.com";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -182,7 +186,10 @@ describe("agent Markdown export", () => {
       new Response(`# Example\n\nMirrored from ${url}`)
     ) as unknown as typeof globalThis.fetch;
     const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch });
-    const pages = listMarkdownPageSources();
+    const pages = [
+      ...listMarkdownPageSources(),
+      ...(await listKbMarkdownPageSources(repoRoot)),
+    ];
 
     expect([...files.keys()]).toEqual([
       "llms-full.txt",
