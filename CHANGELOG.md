@@ -1,5 +1,12 @@
 # @inlang/paraglide-js
 
+## 3.5.1
+
+### Patch Changes
+
+- 65098c3: `init` adds `@generaltranslation/paraglide-js` to the devDependencies when you choose General Translation for machine translation, interactively or with `--machine-translation gt`. With it installed, `inlang machine translate --provider gt` sends the source code around each message to General Translation as translation context.
+- 0e7d8b5: Add an npm package description, search keywords, and a bugs URL. List General Translation as the package author, with inlang as a contributor. Point repository links at github.com/generaltranslation/paraglide-js.
+
 ## 3.5.0
 
 ### Minor Changes
