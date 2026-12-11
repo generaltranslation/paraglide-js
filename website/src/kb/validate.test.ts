@@ -13,6 +13,7 @@ import {
   validateRepoKb,
 } from "./validate";
 import { paraglideLocalizedStaticPages } from "../ssg/static-pages";
+import { buildLlmsFullText } from "../docs/agent-markdown";
 import {
   listKbMarkdownPageSources,
   loadAgentMarkdownPages,
@@ -315,6 +316,12 @@ See [beta](/kb/beta) and [alpha](https://paraglidejs.com/en/kb/alpha#setup).
         pages: kbSources,
       });
       expect(agentPages.map((page) => page.route)).toEqual(["/kb/live"]);
+      expect(agentPages[0]?.markdown).toMatch(
+        /^# Live article\n\nPublished KB article for Paraglide JS\.\n\n## Overview/,
+      );
+      const llmsFull = buildLlmsFullText(agentPages, "https://paraglidejs.com");
+      expect(llmsFull).toContain("# Live article");
+      expect(llmsFull).toContain("Published KB article for Paraglide JS.");
     } finally {
       rmSync(tmpRoot, { recursive: true, force: true });
     }

@@ -1,6 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { parse } from "@opral/markdown-wc";
 import type { Plugin } from "vite";
 import {
   LLMS_FULL_FILE,
@@ -59,6 +60,21 @@ async function listAllAgentMarkdownSources(
   ];
 }
 
+async function withKbTitleAndSummary(rawMarkdown: string): Promise<string> {
+  const parsed = await parse(rawMarkdown);
+  const fm = parsed.frontmatter as Record<string, unknown> | undefined;
+  const title = typeof fm?.title === "string" ? fm.title.trim() : "";
+  const summary = typeof fm?.summary === "string" ? fm.summary.trim() : "";
+  const headerParts: string[] = [];
+  if (title) headerParts.push(`# ${title}`);
+  if (summary) headerParts.push(summary);
+  if (headerParts.length === 0) return rawMarkdown;
+  const body = rawMarkdown
+    .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "")
+    .trimStart();
+  return `${headerParts.join("\n\n")}\n\n${body}`;
+}
+
 /** Loads every docs and KB page as agent-ready Markdown, in navigation order. */
 export async function loadAgentMarkdownPages({
   repoRoot,
@@ -85,6 +101,9 @@ export async function loadAgentMarkdownPages({
         markdown = mirrorMarkdownForRoute(page.route, await response.text());
       } else {
         markdown = await readFile(join(repoRoot, page.source), "utf8");
+        if (page.route.startsWith("/kb/")) {
+          markdown = await withKbTitleAndSummary(markdown);
+        }
       }
       return { route: page.route, markdown: toAgentMarkdown(markdown, page, siteUrl) };
     })
