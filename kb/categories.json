@@ -1,0 +1,22 @@
+[
+  {
+    "slug": "comparisons",
+    "name": "Comparisons",
+    "description": "Side-by-side comparisons of Paraglide JS and other JavaScript and TypeScript i18n libraries."
+  },
+  {
+    "slug": "frameworks",
+    "name": "Framework guides",
+    "description": "Choosing and configuring i18n across TanStack Start, SvelteKit, Vite, React Router, Next.js, and Astro."
+  },
+  {
+    "slug": "migrations",
+    "name": "Migrations",
+    "description": "Moving existing translation catalogs and call sites to Paraglide JS incrementally."
+  },
+  {
+    "slug": "concepts",
+    "name": "Concepts & workflows",
+    "description": "Build-time compilation, routing strategies, pluralization, and automated translation workflows."
+  }
+]

@@ -17,5 +17,10 @@ describe("Footer", () => {
     expect(maintainerLink?.getAttribute("href")).toBe(
       "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=footer"
     );
+
+    const kbLink = Array.from(document.querySelectorAll("footer a")).find(
+      (link) => link.textContent?.trim() === "Knowledge Base"
+    );
+    expect(kbLink?.getAttribute("href")).toBe("/en/kb");
   });
 });
