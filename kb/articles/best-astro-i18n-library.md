@@ -36,11 +36,15 @@ Here is the same hero section using Astro's manual dictionary recipe versus Para
 
 ```astro
 ---
-// src/pages/[locale]/index.astro (manual dictionary)
+// src/pages/[locale]/index.astro (static manual dictionary)
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { ui } from "../../i18n/ui";
 
-const lang = (Astro.currentLocale ?? "en") as keyof typeof ui;
+export function getStaticPaths() {
+  return Object.keys(ui).map((locale) => ({ params: { locale } }));
+}
+
+const lang = Astro.params.locale as keyof typeof ui;
 const t = (key: keyof (typeof ui)["en"]) => ui[lang][key] ?? ui.en[key];
 ---
 
@@ -83,7 +87,7 @@ With a manual dictionary, adding parameters, plural categories (`one` vs `other`
 Astro projects generally fall into two deployment modes, and Paraglide supports both:
 
 1. **Server-rendered (`output: "server"`):** Wrap `context.request` with `paraglideMiddleware` in `src/middleware.ts`. One route (`src/pages/about.astro`) serves `/about` and `/de/about`, and form posts or API endpoints keep the active locale automatically. See the [Astro middleware guide](/astro).
-2. **Fully static (`output: "static"`):** Skip `paraglideMiddleware` (there is no per-request server). Static localization requires two separate steps: route generation (Astro's `i18n` config plus localized routes or `[locale]` `getStaticPaths()`) and locale initialization before rendering. Because `getStaticPaths()` only enumerates paths, message calls during prerendering resolve to `baseLocale` unless you also configure `strategy: ["url", "globalVariable", "baseLocale"]` and call `setLocale(assertIsLocale(context.currentLocale ?? baseLocale))` in Astro's `src/middleware.ts` (or pass `{ locale }` explicitly to each message call). See the [Astro SSG instructions](/static-site-generation#astro-getstaticpaths).
+2. **Fully static (`output: "static"`):** Skip `paraglideMiddleware` (there is no per-request server). Static localization requires both route generation and locale initialization. Configure Astro's `i18n` block in `astro.config.mjs` with the same locales as `project.inlang` so Astro populates `context.currentLocale` across your localized route folders or `[locale]` `getStaticPaths()` pages. Then set `strategy: ["url", "globalVariable", "baseLocale"]` and initialize Paraglide in Astro's `src/middleware.ts` with `setLocale(assertIsLocale(context.currentLocale ?? baseLocale))` (or pass `{ locale }` explicitly to each message call; if you omit Astro's `i18n` config on a custom `[locale]` route, read `context.params.locale` instead of `context.currentLocale`). See the [Astro SSG instructions](/static-site-generation#astro-getstaticpaths).
 
 For long-form Markdown or MDX content collections (blog posts, documentation), keep using Astro's native content collections organized by locale folder (`src/content/blog/en/`, `src/content/blog/de/`), and let Paraglide handle navigation, layouts, UI controls, forms, and interactive islands.
 
