@@ -36,7 +36,9 @@ Here is the same hero section using Astro's manual dictionary recipe versus Para
 
 ```astro
 ---
-// src/pages/[locale]/index.astro (static manual dictionary)
+// src/pages/[locale]/index.astro
+// Set i18n.routing.prefixDefaultLocale: true in astro.config.mjs so
+// getRelativeLocaleUrl("en", "pricing") matches /en/pricing.
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { ui } from "../../i18n/ui";
 
