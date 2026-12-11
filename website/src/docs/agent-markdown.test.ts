@@ -9,7 +9,11 @@ import {
   toAgentMarkdown,
 } from "./agent-markdown";
 import { getDocsSections } from "./data";
-import { agentMarkdownPlugin, buildAgentMarkdownFiles } from "../ssg/agent-markdown-plugin";
+import {
+  agentMarkdownPlugin,
+  buildAgentMarkdownFiles,
+  listKbMarkdownPageSources,
+} from "../ssg/agent-markdown-plugin";
 
 const SITE = "https://paraglidejs.com";
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -182,7 +186,10 @@ describe("agent Markdown export", () => {
       new Response(`# Example\n\nMirrored from ${url}`)
     ) as unknown as typeof globalThis.fetch;
     const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch });
-    const pages = listMarkdownPageSources();
+    const pages = [
+      ...listMarkdownPageSources(),
+      ...(await listKbMarkdownPageSources(repoRoot)),
+    ];
 
     expect([...files.keys()]).toEqual([
       "llms-full.txt",
@@ -192,6 +199,12 @@ describe("agent Markdown export", () => {
     expect(files.get("translating-messages.md")).toContain("General Translation");
     expect(files.get("tanstack-start.md")).toContain("# Paraglide JS for TanStack Start");
     expect(files.get("tanstack-start.md")).toContain("## Translate your messages");
+    expect(files.get("kb/best-tanstack-start-i18n-library.md")).toContain(
+      "# What's the best i18n library for TanStack Start?",
+    );
+    expect(files.get("kb/best-tanstack-start-i18n-library.md")).toContain(
+      "Choose Paraglide JS for most TanStack Start apps.",
+    );
 
     const full = files.get("llms-full.txt")!;
     const headers = files.get("_headers")!;

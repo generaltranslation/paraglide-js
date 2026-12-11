@@ -13,7 +13,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 - SEO-friendly localized URLs with the [i18n routing strategy](https://paraglidejs.com/strategy#url)
 - Works with CSR and SSR
 
-[Source code](https://github.com/opral/monorepo/tree/main/inlang/packages/paraglide/paraglide-js/examples/react-router)
+[Source code](https://github.com/opral/monorepo/tree/main/inlang/packages/paraglide/paraglide-js/examples/react-router) · [Compare React Router v7 i18n libraries](/kb/best-react-router-i18n-library)
 
 ## Getting started
 

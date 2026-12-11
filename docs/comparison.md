@@ -8,7 +8,7 @@ description: Compare generated message functions, typed parameters, catalog load
 
 Paraglide compiles source translations into typed JavaScript functions. i18next and React Intl resolve messages through runtime APIs, with catalog delivery configured by your app. Choose based on your translation workflow, loading strategy, and framework integration.
 
-For a new React app, start with [choosing a React + Vite i18n library](/react-i18next-alternatives). For a focused migration comparison, read [Paraglide vs react-i18next](/paraglide-vs-react-i18next). The [benchmark](/benchmark) measures configured applications, including both bundled and HTTP-loaded i18next.
+For a new React app, start with [choosing a React + Vite i18n library](/react-i18next-alternatives). For a focused migration comparison, read [Paraglide vs react-i18next](/paraglide-vs-react-i18next), [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui), or [Paraglide JS vs. next-intl](/kb/paraglide-vs-next-intl). The [benchmark](/benchmark) measures configured applications, including both bundled and HTTP-loaded i18next.
 
 Moving from another library? See [Paraglide vs typesafe-i18n](/paraglide-vs-typesafe-i18n), [Paraglide vs svelte-i18n](/paraglide-vs-svelte-i18n), and the migration guides for [typesafe-i18n](/migrating-from-typesafe-i18n), [svelte-i18n](/migrating-from-svelte-i18n), and [ngx-translate](/migrating-from-ngx-translate).
 

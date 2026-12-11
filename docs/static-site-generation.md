@@ -110,7 +110,7 @@ export function generateStaticParams() {
 Astro only uses `getStaticPaths()` for static or prerendered routes. If your
 Astro project uses `output: "server"` with Paraglide's server middleware, Astro
 will ignore `getStaticPaths()` for dynamic pages unless the page exports
-`prerender = true`.
+`prerender = true`. Still evaluating options for Astro 5? See [best i18n library for Astro](/kb/best-astro-i18n-library).
 
 ```ts
 // src/pages/[locale]/index.astro

@@ -7,7 +7,7 @@ imports:
 
 <img src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/docs/getting-started/next-js-banner.png" alt="i18n library for next js" width="10000000px" />
 
-Paraglide JS works with the Next.js App Router. The examples below use Next.js **16.4.0** and Paraglide JS **2.27.0**.
+Paraglide JS works with the Next.js App Router (comparing options? See [Paraglide JS vs. next-intl](/kb/paraglide-vs-next-intl)). The examples below use Next.js **16.4.0** and Paraglide JS **2.27.0**.
 
 Choose the setup that matches your application:
 
