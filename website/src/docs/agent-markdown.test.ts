@@ -199,6 +199,12 @@ describe("agent Markdown export", () => {
     expect(files.get("translating-messages.md")).toContain("General Translation");
     expect(files.get("tanstack-start.md")).toContain("# Paraglide JS for TanStack Start");
     expect(files.get("tanstack-start.md")).toContain("## Translate your messages");
+    expect(files.get("kb/best-tanstack-start-i18n-library.md")).toContain(
+      "# What's the best i18n library for TanStack Start?",
+    );
+    expect(files.get("kb/best-tanstack-start-i18n-library.md")).toContain(
+      "Choose Paraglide JS for most TanStack Start apps.",
+    );
 
     const full = files.get("llms-full.txt")!;
     const headers = files.get("_headers")!;
