@@ -23,6 +23,32 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 > the locale during prerendering instead of using `paraglideMiddleware()`. See
 > [Static Site Generation](/static-site-generation#astro-getstaticpaths).
 
+## Setup with the Astro integration
+
+The [`@inlang/paraglide-astro`](https://www.npmjs.com/package/@inlang/paraglide-astro) integration replaces the Vite plugin in step 2 and the middleware in step 3. Create the inlang project, then add the integration:
+
+```bash
+npx @inlang/paraglide-js@latest init
+npx astro add @inlang/paraglide-astro
+```
+
+Then set the strategy, server output, and an adapter in `astro.config.mjs`:
+
+```js
+import { defineConfig } from "astro/config";
+import node from "@astrojs/node";
+import paraglide from "@inlang/paraglide-astro";
+
+export default defineConfig({
+  site: "https://example.com", // your production origin, used for hreflang
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+  integrations: [paraglide({ strategy: ["url", "cookie", "baseLocale"] })],
+});
+```
+
+`astro add` imports the integration as `inlangParaglide`; this example names it `paraglide`, and either name works. With server output, the integration runs `paraglideMiddleware()` before your own middleware, unless `src/middleware.ts` already calls it. Continue with [step 4](#4-add-a-layout-with-html-lang-and-hreflang-alternates).
+
 ## Setup
 
 ### 1. Run `init` in your Astro project:

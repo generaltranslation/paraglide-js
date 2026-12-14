@@ -27,6 +27,10 @@ const packages = [
   {
     "name": "@inlang/paraglide-js-react",
     "directory": "framework/react"
+  },
+  {
+    "name": "@inlang/paraglide-astro",
+    "directory": "framework/astro"
   }
 ];
 
