@@ -1,0 +1,50 @@
+{
+  "name": "paraglide-js",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "description": "Alias of @inlang/paraglide-js, the compiler-first i18n library. Use @inlang/paraglide-js directly.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "author": "General Translation, Inc. (https://generaltranslation.com)",
+  "homepage": "https://paraglidejs.com",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/generaltranslation/paraglide-js"
+  },
+  "bugs": {
+    "url": "https://github.com/generaltranslation/paraglide-js/issues"
+  },
+  "keywords": [
+    "paraglide",
+    "paraglide-js",
+    "inlang",
+    "i18n",
+    "internationalization",
+    "localization"
+  ],
+  "bin": {
+    "paraglide-js": "./bin/run.js"
+  },
+  "files": [
+    "./bin",
+    "./index.js",
+    "./index.d.ts"
+  ],
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@inlang/paraglide-js": "workspace:^"
+  }
+}
