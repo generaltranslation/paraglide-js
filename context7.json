@@ -15,13 +15,15 @@
   "rules": [
     "Install and import @inlang/paraglide-js. The unscoped paraglide package on npm is unrelated to Paraglide JS.",
     "Set up a project with `npx @inlang/paraglide-js@latest init`. In CI or in agent runs without a terminal, add `--yes`.",
-    "Edit messages in messages/{locale}.json and recompile. Never edit the generated output directory (for example src/paraglide).",
+    "Edit the message files that `pathPattern` in project.inlang/settings.json names, by default messages/{locale}.json, and recompile. Never edit the generated output directory (for example src/paraglide).",
     "Import messages with `import { m } from \"./paraglide/messages.js\"` and call them as functions with typed parameters, for example `m.greeting({ name })`.",
-    "In Vite-based apps, add `paraglideVitePlugin({ project: \"./project.inlang\", outdir: \"./src/paraglide\" })` from @inlang/paraglide-js. It compiles messages in dev and build.",
+    "In Vite-based apps, `paraglideVitePlugin()` from @inlang/paraglide-js compiles messages in dev and build. `init` adds it to the Vite config, so check there before adding it, and keep the `outdir` the project already uses.",
+    "To add it by hand, use `paraglideVitePlugin({ project: \"./project.inlang\", outdir: \"./src/paraglide\" })`. SvelteKit projects use `outdir: \"./src/lib/paraglide\"`.",
     "Configure locale detection with the `strategy` option, for example [\"url\", \"cookie\", \"baseLocale\"]. Strategies are tried in order.",
     "For server rendering, wrap each request in `paraglideMiddleware` from the generated server.js so concurrent requests keep their own locale.",
     "Build links with `localizeHref()` from the generated runtime.js so URLs keep the current locale.",
     "The v1 adapters @inlang/paraglide-sveltekit and @inlang/paraglide-next are deprecated. Use @inlang/paraglide-js directly.",
-    "To fill in missing translations, run `npx @inlang/cli machine translate --project ./project.inlang`. See https://paraglidejs.com/translating-messages for providers and CI setup."
+    "To fill in missing translations, run the project's `machine-translate` script with `--no-browser` (for example `npm run machine-translate -- --no-browser`). Without one, run `npx @inlang/cli machine translate --project ./project.inlang --no-browser`.",
+    "If machine translate lists translation providers, ask the user which one to use. If it prints a sign-in link and code, give them to the user and wait. See https://paraglidejs.com/translating-messages#with-coding-agents."
   ]
 }
