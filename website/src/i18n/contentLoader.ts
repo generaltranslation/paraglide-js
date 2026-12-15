@@ -39,6 +39,14 @@ const englishBlogMarkdownFiles = import.meta.glob<string>(
   },
 );
 
+const englishKbMarkdownFiles = import.meta.glob<string>(
+  "../../../kb/articles/*.md",
+  {
+    query: "?raw",
+    import: "default",
+  },
+);
+
 function normalizeLocale(locale?: string): SupportedLocale {
   return locale && isSupportedLocale(locale) ? locale : DEFAULT_LOCALE;
 }
@@ -83,6 +91,33 @@ export async function getLocalizedBlogMarkdown(
   const loader = englishBlogMarkdownFiles[`../../../blog/${normalized}`];
   if (!loader) {
     throw new Error(`Missing blog markdown: ${relativePath}`);
+  }
+  return loader();
+}
+
+export function listKbArticleSlugs(): string[] {
+  return Object.keys(englishKbMarkdownFiles)
+    .map((key) => key.slice("../../../kb/articles/".length, -".md".length))
+    .sort();
+}
+
+export async function getLocalizedKbMarkdown(
+  slug: string,
+  locale?: string,
+): Promise<string> {
+  const resolvedLocale = normalizeLocale(locale);
+  if (resolvedLocale !== DEFAULT_LOCALE) {
+    const localizedLoader =
+      localizedMarkdownFiles[
+        `../../content-i18n/${resolvedLocale}/kb/articles/${slug}.md`
+      ];
+    if (localizedLoader) {
+      return localizedLoader();
+    }
+  }
+  const loader = englishKbMarkdownFiles[`../../../kb/articles/${slug}.md`];
+  if (!loader) {
+    throw new Error(`Missing KB article markdown: ${slug}`);
   }
   return loader();
 }

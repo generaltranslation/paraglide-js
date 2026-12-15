@@ -15,6 +15,8 @@ import { Route as BenchmarkRouteImport } from './routes/benchmark'
 import { Route as NotFoundRouteImport } from './routes/not-found'
 import { Route as BlogIndexRouteImport } from './routes/blog/index'
 import { Route as BlogSlugRouteImport } from './routes/blog/$slug'
+import { Route as KbIndexRouteImport } from './routes/kb/index'
+import { Route as KbSlugRouteImport } from './routes/kb/$slug'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +48,16 @@ const BlogSlugRoute = BlogSlugRouteImport.update({
   path: '/blog/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const KbIndexRoute = KbIndexRouteImport.update({
+  id: '/kb/',
+  path: '/kb/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const KbSlugRoute = KbSlugRouteImport.update({
+  id: '/kb/$slug',
+  path: '/kb/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -53,7 +65,9 @@ export interface FileRoutesByFullPath {
   '/benchmark': typeof BenchmarkRoute
   '/not-found': typeof NotFoundRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/kb/$slug': typeof KbSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/kb/': typeof KbIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -61,7 +75,9 @@ export interface FileRoutesByTo {
   '/benchmark': typeof BenchmarkRoute
   '/not-found': typeof NotFoundRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/kb/$slug': typeof KbSlugRoute
   '/blog': typeof BlogIndexRoute
+  '/kb': typeof KbIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -70,13 +86,31 @@ export interface FileRoutesById {
   '/benchmark': typeof BenchmarkRoute
   '/not-found': typeof NotFoundRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/kb/$slug': typeof KbSlugRoute
   '/blog/': typeof BlogIndexRoute
+  '/kb/': typeof KbIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/benchmark' | '/not-found' | '/blog/$slug' | '/blog/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/benchmark'
+    | '/not-found'
+    | '/blog/$slug'
+    | '/kb/$slug'
+    | '/blog/'
+    | '/kb/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/benchmark' | '/not-found' | '/blog/$slug' | '/blog'
+  to:
+    | '/'
+    | '/$'
+    | '/benchmark'
+    | '/not-found'
+    | '/blog/$slug'
+    | '/kb/$slug'
+    | '/blog'
+    | '/kb'
   id:
     | '__root__'
     | '/'
@@ -84,7 +118,9 @@ export interface FileRouteTypes {
     | '/benchmark'
     | '/not-found'
     | '/blog/$slug'
+    | '/kb/$slug'
     | '/blog/'
+    | '/kb/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -93,7 +129,9 @@ export interface RootRouteChildren {
   BenchmarkRoute: typeof BenchmarkRoute
   NotFoundRoute: typeof NotFoundRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  KbSlugRoute: typeof KbSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  KbIndexRoute: typeof KbIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -140,6 +178,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof BlogSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/kb/': {
+      id: '/kb/'
+      path: '/kb'
+      fullPath: '/kb/'
+      preLoaderRoute: typeof KbIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/kb/$slug': {
+      id: '/kb/$slug'
+      path: '/kb/$slug'
+      fullPath: '/kb/$slug'
+      preLoaderRoute: typeof KbSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -149,7 +201,9 @@ const rootRouteChildren: RootRouteChildren = {
   BenchmarkRoute: BenchmarkRoute,
   NotFoundRoute: NotFoundRoute,
   BlogSlugRoute: BlogSlugRoute,
+  KbSlugRoute: KbSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
+  KbIndexRoute: KbIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

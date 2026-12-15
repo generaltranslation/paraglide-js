@@ -135,10 +135,13 @@ function filterPrerenderPage(page: {
   return true;
 }
 
-export default defineConfig(({ mode, command }: ConfigEnv) => {
+export default defineConfig(async ({ mode, command }: ConfigEnv) => {
   const env = loadEnv(mode, process.cwd(), "");
   const siteUrl = env.SITE_URL || "https://paraglidejs.com";
   const isTest = process.env.VITEST === "true" || mode === "test";
+  const localizedStaticPages = !isTest
+    ? await paraglideLocalizedStaticPages()
+    : [];
 
   return {
     plugins: [
@@ -182,7 +185,7 @@ export default defineConfig(({ mode, command }: ConfigEnv) => {
             enabled: true,
             host: siteUrl,
           },
-          pages: paraglideLocalizedStaticPages(),
+          pages: localizedStaticPages,
         }),
       viteReact(),
     ].filter(Boolean),
