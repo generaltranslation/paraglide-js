@@ -43,8 +43,10 @@ export default defineNuxtPlugin({
 
     if (import.meta.client) {
       reloadOnLocaleChange(useRouter(), {
-        getLocale,
-        getLocaleForUrl,
+        // Call through the imports: overwriteGetLocale() replaces getLocale
+        // after setup, and a captured reference would miss that.
+        getLocale: () => getLocale(),
+        getLocaleForUrl: (url) => getLocaleForUrl(url),
         currentHref: () => window.location.href,
         load: (href) => window.location.assign(href),
       });
