@@ -25,11 +25,12 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 
 ## Setup with the Astro integration
 
-The [`@inlang/paraglide-astro`](https://www.npmjs.com/package/@inlang/paraglide-astro) integration replaces the Vite plugin in step 2 and the middleware in step 3. Create the inlang project, then add the integration:
+The [`@inlang/paraglide-astro`](https://www.npmjs.com/package/@inlang/paraglide-astro) integration replaces the Vite plugin in step 2 and the middleware in step 3. Create the inlang project, then add the integration and the [`@astrojs/node`](https://docs.astro.build/en/guides/integrations-guide/node/) adapter this example uses:
 
 ```bash
 npx @inlang/paraglide-js@latest init
 npx astro add @inlang/paraglide-astro
+npx astro add node
 ```
 
 Then set the strategy, server output, and an adapter in `astro.config.mjs`:
@@ -47,7 +48,7 @@ export default defineConfig({
 });
 ```
 
-`astro add` imports the integration as `inlangParaglide`; this example names it `paraglide`, and either name works. With server output, the integration runs `paraglideMiddleware()` before your own middleware, unless `src/middleware.ts` already calls it. Continue with [step 4](#4-add-a-layout-with-html-lang-and-hreflang-alternates).
+`astro add` imports the integration as `inlangParaglide`; this example names it `paraglide`, and either name works. With server output, the integration runs `paraglideMiddleware()` before your own middleware, unless `src/middleware.ts` already calls it. If your middleware calls it from another file, pass `middleware: false` so it doesn't run twice. With the `url` strategy, keep a custom `src/pages/404.astro` server-rendered: if it exports `prerender = true`, Astro serves it for `/de/about` before the middleware can de-localize the URL. Continue with [step 4](#4-add-a-layout-with-html-lang-and-hreflang-alternates).
 
 ## Setup
 
@@ -114,6 +115,8 @@ import { localizeHref } from "../paraglide/runtime.js";
 ```
 
 You can read more about about Astro's middleware [here](https://docs.astro.build/en/guides/middleware).
+
+If you have a custom `src/pages/404.astro`, keep it server-rendered. If it exports `prerender = true`, Astro serves it for `/de/about` before the middleware can de-localize the URL.
 
 > [!IMPORTANT]
 > `output: "server"` makes Astro treat dynamic routes as server-rendered. Astro

@@ -70,7 +70,7 @@ With the `url` strategy and server output, `/de/` renders this page in German an
 | `strategy`   | Order in which the locale is detected (see [strategy](https://paraglidejs.com/strategy)) | `string[]` | `["cookie", "globalVariable", "baseLocale"]` |
 | `middleware` | Run `paraglideMiddleware()` before your own middleware                                   | `boolean`  | `true` with `output: "server"`               |
 
-If `src/middleware.ts` already calls `paraglideMiddleware()`, the integration doesn't add it a second time and logs that it skipped it.
+If `src/middleware.ts` already calls `paraglideMiddleware()`, the integration doesn't add it a second time and logs that it skipped it. If your middleware calls it from another file, for example through a re-exported `onRequest`, pass `middleware: false`.
 
 ## Common questions
 
@@ -81,6 +81,10 @@ Run `npx @inlang/paraglide-js@latest init` to create your locales and message fi
 ### Does it work with static output?
 
 Yes. With static output the integration compiles your messages but doesn't add the middleware, because prerendered pages set their locale while they render. Follow [Astro static output](https://paraglidejs.com/astro#static-output-prerendering) to generate one page per locale.
+
+### Why does `/de/about` show my 404 page?
+
+With the `url` strategy and server output, the middleware turns `/de/about` into `/about` before Astro picks a page. If `src/pages/404.astro` exports `prerender = true`, Astro serves that page for every URL without a matching route, including `/de/about`, before any middleware runs. Remove `prerender = true` from `src/pages/404.astro`.
 
 ### How do I translate the message files?
 
