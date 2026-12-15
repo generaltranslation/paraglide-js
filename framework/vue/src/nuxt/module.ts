@@ -1,8 +1,8 @@
 import { readFileSync, existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { compile, paraglideVitePlugin } from "@inlang/paraglide-js";
-import type { CompilerOptions } from "@inlang/paraglide-js";
+import * as paraglide from "@inlang/paraglide-js";
+import type { CompilerOptions, ParaglideConfig } from "@inlang/paraglide-js";
 import type { NuxtModule } from "nuxt/schema";
 
 /**
@@ -28,8 +28,9 @@ export type ParaglideNuxtOptions = Partial<
    */
   outdir?: string;
   /**
-   * Add a `/:locale` prefix to every page route so `/de/about` renders
-   * `pages/about.vue`. Disable it if you define localized routes yourself.
+   * Add a locale-prefixed alias for every locale to each page route, so
+   * `/de/about` renders `pages/about.vue`. Disable it if you define localized
+   * routes yourself.
    *
    * @default true
    */
@@ -53,6 +54,7 @@ export type ParaglideNuxtOptions = Partial<
 
 type MinimalNuxtPage = {
   path: string;
+  alias?: string[];
   children?: MinimalNuxtPage[];
 };
 
@@ -63,14 +65,23 @@ type MinimalNuxt = {
     dev: boolean;
     alias: Record<string, string>;
     build: { transpile: Array<string | RegExp | ((...args: any[]) => any)> };
-    plugins: Array<string | { src: string; mode?: "client" | "server" | "all" }>;
-    serverHandlers: Array<{ handler: string; middleware?: boolean; route?: string }>;
+    plugins: Array<
+      string | { src: string; mode?: "client" | "server" | "all" }
+    >;
+    serverHandlers: Array<{
+      handler: string;
+      middleware?: boolean;
+      route?: string;
+    }>;
     vite: { plugins?: unknown[] };
-    runtimeConfig: { public: Record<string, unknown> };
+    runtimeConfig: { public: Record<string, unknown>; [key: string]: unknown };
     nitro: { alias?: Record<string, string> };
+    experimental: { asyncContext?: boolean };
+    _layers?: Array<{ config?: { experimental?: { asyncContext?: boolean } } }>;
     [key: string]: unknown;
   };
   hook(name: string, fn: (...args: any[]) => unknown): unknown;
+  _version?: string;
 };
 
 const DEFAULT_STRATEGY: NonNullable<CompilerOptions["strategy"]> = [
@@ -119,13 +130,16 @@ async function paraglideNuxtModule(
   const outdir = outdirOption
     ? resolve(root, outdirOption)
     : join(nuxt.options.srcDir, "paraglide");
-  // A strategy in project.inlang/paraglide.config.* wins over our default.
-  const hasConfigFile = PARAGLIDE_CONFIG_FILES.some((file) =>
-    existsSync(join(projectPath, file))
-  );
+  const projectConfig = await loadProjectConfig(projectPath);
+  // An explicit nuxt.config strategy wins, then the one in
+  // project.inlang/paraglide.config.*, then the module's URL-first default.
   const strategy =
+    compilerOptions.strategy ?? projectConfig?.strategy ?? DEFAULT_STRATEGY;
+  // The Vite plugin reads the config file itself and reloads it on change, so
+  // only pass the strategy when the config file doesn't set one.
+  const pluginStrategy =
     compilerOptions.strategy ??
-    (hasConfigFile ? undefined : DEFAULT_STRATEGY);
+    (projectConfig?.strategy ? undefined : DEFAULT_STRATEGY);
   // Nitro bundles server routes separately from Vite, so it cannot resolve the
   // Vite plugin's virtual message modules. Physical message modules work in
   // both and still tree-shake per message.
@@ -135,8 +149,9 @@ async function paraglideNuxtModule(
   // Compile once up front so the runtime exists before Nuxt generates types
   // and before Nitro bundles the server middleware. The Vite plugin keeps it
   // up to date afterwards.
-  await compile({
-    ...compilerOptions,
+  await paraglide.compile({
+    ...omitUndefined(projectConfig ?? {}),
+    ...omitUndefined(compilerOptions),
     // Absolute: Nuxt may run from another working directory, e.g. a monorepo root.
     project: projectPath,
     outdir,
@@ -149,24 +164,50 @@ async function paraglideNuxtModule(
   nuxt.options.vite.plugins = [
     ...(nuxt.options.vite.plugins ?? []),
     // Nuxt runs Vite from srcDir, so relative paths would resolve from app/.
-    paraglideVitePlugin({
+    paraglide.paraglideVitePlugin({
       ...compilerOptions,
       project: projectPath,
       outdir,
-      strategy,
+      strategy: pluginStrategy,
       outputStructure,
       emitTsDeclarations: compilerOptions.emitTsDeclarations ?? true,
     }),
   ];
 
+  // Server-side messages read the locale from the request's Nuxt context.
+  // Without async context, that context is gone after the first `await` in
+  // useAsyncData or an async helper, and messages fall back to the strategy
+  // without a request. Keep an explicit `experimental.asyncContext: false`.
+  const userAsyncContext =
+    nuxt.options._layers?.[0]?.config?.experimental?.asyncContext;
+  if (userAsyncContext !== false) nuxt.options.experimental.asyncContext = true;
+  // Nuxt 3 reads the flag before modules run, so only nuxt.config can set it.
+  if (nuxt._version?.startsWith("3.") && userAsyncContext === undefined) {
+    console.warn(
+      "[@inlang/paraglide-js-vue] Set `experimental: { asyncContext: true }` in nuxt.config. " +
+        "Nuxt 3 reads it before modules run, and without it messages called after an `await` (for example in useAsyncData) lose the request's locale."
+    );
+  }
+
   nuxt.options.alias["#paraglide"] = outdir;
-  nuxt.hook("nitro:config", (nitroConfig: { alias?: Record<string, string> }) => {
-    nitroConfig.alias = { ...nitroConfig.alias, "#paraglide": outdir };
-  });
+  nuxt.hook(
+    "nitro:config",
+    (nitroConfig: { alias?: Record<string, string> }) => {
+      nitroConfig.alias = { ...nitroConfig.alias, "#paraglide": outdir };
+    }
+  );
 
   nuxt.options.build.transpile.push(runtimeDir);
   nuxt.options.runtimeConfig.public.paraglide = { head };
-  nuxt.options.plugins.push({ src: join(runtimeDir, "plugin.js"), mode: "all" });
+  // Server-only: the middleware accepts the forwarded locale header on these
+  // routes and nowhere else.
+  nuxt.options.runtimeConfig.paraglide = {
+    serverRoutePrefixes: serverRoutePrefixes.map(normalizePrefix),
+  };
+  nuxt.options.plugins.push({
+    src: join(runtimeDir, "plugin.js"),
+    mode: "all",
+  });
   nuxt.options.serverHandlers.push({
     handler: join(runtimeDir, "server-middleware.js"),
     middleware: true,
@@ -184,9 +225,7 @@ async function paraglideNuxtModule(
     }
   );
 
-  // Without a known strategy (it lives in a config file) prefixing is harmless:
-  // unprefixed URLs still match.
-  if (prefixRoutes && (strategy === undefined || strategy.includes("url"))) {
+  if (prefixRoutes && strategy.includes("url")) {
     nuxt.hook("pages:extend", (pages: MinimalNuxtPage[]) => {
       prefixPagesWithLocale(pages, locales);
     });
@@ -194,10 +233,13 @@ async function paraglideNuxtModule(
 }
 
 /**
- * Prefixes top-level page routes with an optional locale segment.
+ * Adds a locale-prefixed alias for every locale to each top-level page route.
  *
- * `/about` becomes `/:paraglideLocale(en|de)?/about`, so the same page
- * renders for `/about` and `/de/about`. Route names stay unchanged.
+ * `/about` gets the aliases `/en/about` and `/de/about`, so the same page
+ * renders for `/about` and `/de/about`. The prefixes are literal path
+ * segments, so Vue Router ranks `/de` above a dynamic page such as
+ * `/:slug`. Route paths and names stay unchanged, and children inherit their
+ * parent's aliases.
  *
  * @private Only exported for testing.
  */
@@ -205,11 +247,21 @@ export function prefixPagesWithLocale(
   pages: MinimalNuxtPage[],
   locales: string[]
 ) {
-  const segment = `/:paraglideLocale(${locales.map(escapeRegex).join("|")})?`;
+  const isLocalized = (path: string) =>
+    locales.some(
+      (locale) => path === `/${locale}` || path.startsWith(`/${locale}/`)
+    );
   for (const page of pages) {
-    if (page.path.startsWith("/:paraglideLocale(")) continue;
     if (!page.path.startsWith("/")) continue;
-    page.path = page.path === "/" ? segment : segment + page.path;
+    const aliases = page.alias ?? [];
+    const paths = [page.path, ...aliases].filter(
+      (path) => path.startsWith("/") && !isLocalized(path)
+    );
+    const localized = locales.flatMap((locale) =>
+      paths.map((path) => `/${locale}${path === "/" ? "" : path}`)
+    );
+    const added = localized.filter((alias) => !aliases.includes(alias));
+    if (added.length > 0) page.alias = [...aliases, ...added];
   }
 }
 
@@ -219,21 +271,60 @@ export function prefixPagesWithLocale(
  *
  * @private Only exported for testing.
  */
-export function localizedServerRouteRules(prefixes: string[], locales: string[]) {
-  const rules: Record<string, { proxy: { to: string; headers: Record<string, string> } }> = {};
+export function localizedServerRouteRules(
+  prefixes: string[],
+  locales: string[]
+) {
+  const rules: Record<
+    string,
+    { proxy: { to: string; headers: Record<string, string> } }
+  > = {};
   for (const rawPrefix of prefixes) {
-    const prefix = "/" + rawPrefix.replace(/^\/+|\/+$/g, "");
+    const prefix = normalizePrefix(rawPrefix);
     for (const locale of locales) {
       rules[`/${locale}${prefix}/**`] = {
-        proxy: { to: `${prefix}/**`, headers: { "x-paraglide-locale": locale } },
+        proxy: {
+          to: `${prefix}/**`,
+          headers: { "x-paraglide-locale": locale },
+        },
       };
     }
   }
   return rules;
 }
 
-function escapeRegex(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function normalizePrefix(prefix: string) {
+  return "/" + trimSlashes(prefix);
+}
+
+function trimSlashes(value: string) {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value[start] === "/") start++;
+  while (end > start && value[end - 1] === "/") end--;
+  return value.slice(start, end);
+}
+
+/**
+ * Reads `paraglide.config.*` from the inlang project with the same loader as
+ * the bundler plugins. Older `@inlang/paraglide-js` versions don't export
+ * the loader; then the module's options and defaults apply.
+ */
+async function loadProjectConfig(
+  projectPath: string
+): Promise<ParaglideConfig | undefined> {
+  const hasConfigFile = PARAGLIDE_CONFIG_FILES.some((file) =>
+    existsSync(join(projectPath, file))
+  );
+  const load = (paraglide as Partial<typeof paraglide>).loadParaglideConfig;
+  if (!hasConfigFile || typeof load !== "function") return undefined;
+  return (await load({ projectDir: projectPath }))?.config;
+}
+
+function omitUndefined<T extends object>(value: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(value).filter(([, entry]) => entry !== undefined)
+  ) as Partial<T>;
 }
 
 function readLocales(projectPath: string): string[] {

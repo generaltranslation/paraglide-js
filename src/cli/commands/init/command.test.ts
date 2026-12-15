@@ -429,6 +429,43 @@ test("an unattended Nuxt setup fails before writes when nuxt.config can't be edi
   expect(await readdir(root)).not.toContain("project.inlang");
 });
 
+test("an unattended Nuxt setup fails before writes when modules isn't an array literal", async () => {
+  await writeFile(
+    join(root, "nuxt.config.ts"),
+    'const enabledModules = ["@nuxt/image"];\nexport default defineNuxtConfig({ modules: enabledModules })\n'
+  );
+  await expect(runInit({ yes: true })).rejects.toThrow(
+    "nuxt.config cannot be updated automatically"
+  );
+  expect(await readdir(root)).not.toContain("project.inlang");
+});
+
+test("Nuxt setup updates an @inlang/paraglide-js-vue version without the Nuxt module", async () => {
+  await writeFile(join(root, "nuxt.config.ts"), nuxtConfig);
+  for (const [field, range, expected] of [
+    ["devDependencies", "1.0.5", "^1.1.0"],
+    ["dependencies", "^1.0.0", "^1.1.0"],
+    ["devDependencies", "^1.2.0", "^1.2.0"],
+    ["devDependencies", "workspace:*", "workspace:*"],
+  ] as const) {
+    await writeFile(
+      join(root, "package.json"),
+      JSON.stringify({
+        name: "fixture",
+        scripts: { build: "nuxt build" },
+        [field]: { "@inlang/paraglide-js-vue": range },
+      })
+    );
+    await writeFile(join(root, "nuxt.config.ts"), nuxtConfig);
+    vi.spyOn(process.stdout, "write").mockImplementation(() => true);
+    await runInit({ yes: true, compile: false });
+    const pkg = JSON.parse(await readFile(join(root, "package.json"), "utf8"));
+    expect(pkg[field]["@inlang/paraglide-js-vue"]).toBe(expected);
+    const other = field === "dependencies" ? "devDependencies" : "dependencies";
+    expect(pkg[other]?.["@inlang/paraglide-js-vue"]).toBeUndefined();
+  }
+});
+
 test("Vue + Vite gets a pointer to the Vue guide", async () => {
   await writeFile(
     join(root, "vite.config.ts"),

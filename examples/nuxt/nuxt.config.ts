@@ -4,6 +4,6 @@ export default defineNuxtConfig({
   modules: ["@inlang/paraglide-js-vue/nuxt"],
   paraglide: {
     project: "./project.inlang",
-    strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+    strategy: ["url", "baseLocale"],
   },
 });

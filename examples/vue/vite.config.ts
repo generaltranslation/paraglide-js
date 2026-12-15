@@ -9,9 +9,8 @@ export default defineConfig({
       project: "./project.inlang",
       outdir: "./src/paraglide",
       emitTsDeclarations: true,
-      // The URL decides the locale (/de/about). Without a locale in the URL,
-      // fall back to the saved choice, then the browser language.
-      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      // The URL decides the locale: /de/about is German, /about the base locale.
+      strategy: ["url", "baseLocale"],
     }),
   ],
 });

@@ -12,6 +12,7 @@ import {
   type CliStep,
 } from "../../utils.js";
 import nodeFs from "node:fs";
+import { subset, validRange } from "semver";
 import { ENV_VARIABLES } from "../../../services/env-variables/index.js";
 import { detectBundler } from "../../steps/detect-bundler.js";
 import { addVitePlugin } from "../../steps/add-vite-plugin.js";
@@ -261,9 +262,11 @@ export async function runInit(options: InitOptions & { compile?: boolean }) {
       // paraglide.config.
       const compileStrategy =
         (ctx6.bundler === "nuxt" &&
-        (await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
-          () => undefined
-        ))?.config.strategy === undefined
+        (
+          await loadParaglideConfig({ projectDir: projectPath, logger }).catch(
+            () => undefined
+          )
+        )?.config.strategy === undefined
           ? [...NUXT_DEFAULT_STRATEGY]
           : undefined) ??
         (ctx6.bundler === "vite"
@@ -438,25 +441,30 @@ const addParaglideVueDependency: CliStep<
   },
   unknown
 > = async (ctx) => {
+  const name = "@inlang/paraglide-js-vue";
+  let message: string | undefined;
   const ctx1 = await updatePackageJson({
-    devDependencies: async (devDeps) => {
-      const pkg = JSON.parse(
-        await ctx.fs.readFile(ctx.packageJsonPath, "utf8")
-      );
+    devDependencies: async (devDeps, pkg) => {
+      // A version from before the Nuxt module doesn't export the `/nuxt`
+      // subpath, so the registered module would fail to load.
+      const field =
+        pkg.dependencies?.[name] !== undefined ? pkg.dependencies : devDeps;
+      const existing: string | undefined = field[name];
+      if (existing === undefined) {
+        message = `Added ${name} to the devDependencies in package.json.`;
+        return { ...devDeps, [name]: PARAGLIDE_VUE_VERSION_RANGE };
+      }
       if (
-        pkg.dependencies?.["@inlang/paraglide-js-vue"] ||
-        devDeps["@inlang/paraglide-js-vue"]
-      )
-        return devDeps;
-      return {
-        ...devDeps,
-        "@inlang/paraglide-js-vue": PARAGLIDE_VUE_VERSION_RANGE,
-      };
+        validRange(existing) !== null &&
+        !subset(existing, ">=1.1.0", { includePrerelease: true })
+      ) {
+        message = `Updated ${name} from ${existing} to ${PARAGLIDE_VUE_VERSION_RANGE} in package.json, the first version with the Nuxt module.`;
+        field[name] = PARAGLIDE_VUE_VERSION_RANGE;
+      }
+      return devDeps;
     },
   })(ctx);
-  ctx.logger.success(
-    "Added @inlang/paraglide-js-vue to the devDependencies in package.json."
-  );
+  if (message) ctx.logger.success(message);
   return ctx1;
 };
 

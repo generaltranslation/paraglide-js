@@ -1,4 +1,5 @@
 import {
+  appendResponseHeader,
   defineEventHandler,
   getRequestURL,
   sendWebResponse,
@@ -18,7 +19,10 @@ const LOCALE_HEADER = "x-paraglide-locale";
 export default defineEventHandler(async (event) => {
   const url = getRequestURL(event);
   const buildAssetsDir: string = useRuntimeConfig(event).app.buildAssetsDir;
-  if (url.pathname.startsWith(buildAssetsDir) || url.pathname.startsWith("/__nuxt")) {
+  if (
+    url.pathname.startsWith(buildAssetsDir) ||
+    url.pathname.startsWith("/__nuxt")
+  ) {
     return undefined;
   }
   // A body-less copy: reading the body here would consume it before the
@@ -30,8 +34,21 @@ export default defineEventHandler(async (event) => {
 
   // `/de/api/x` reaches `/api/x` through a proxy route rule that adds this
   // header (see the module), because server routes have no locale prefix.
-  const forwardedLocale = event.headers.get(LOCALE_HEADER);
+  // Pages ignore it, so a request header can't override a page URL's locale.
+  const serverRoutePrefixes: string[] = (
+    useRuntimeConfig(event).paraglide as
+      | { serverRoutePrefixes?: string[] }
+      | undefined
+  )?.serverRoutePrefixes ?? ["/api"];
+  const isServerRoute = serverRoutePrefixes.some(
+    (prefix) => url.pathname === prefix || url.pathname.startsWith(prefix + "/")
+  );
+  const forwardedLocale = isServerRoute
+    ? event.headers.get(LOCALE_HEADER)
+    : null;
   if (forwardedLocale && isLocale(forwardedLocale)) {
+    // The response depends on the header, so caches must key on it.
+    appendResponseHeader(event, "Vary", LOCALE_HEADER);
     event.context.paraglide = { locale: forwardedLocale, origin: url.origin };
     return undefined;
   }

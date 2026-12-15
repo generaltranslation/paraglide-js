@@ -53,9 +53,18 @@ try {
 
   assert.match(await get("/about"), /<h1>About this example<\/h1>/);
 
+  // A message called after an `await` in useAsyncData keeps the locale.
+  assert.match(await get("/de/async"), /<p id="async-greeting">Hallo Data!<\/p>/);
+  assert.match(await get("/async"), /<p id="async-greeting">Hello Data!<\/p>/);
+
   // API routes read the locale that the module stored on event.context.
+  // The forwarded-locale header only applies to server routes, not pages.
+  const spoofed = await request("/de/about", { "x-paraglide-locale": "en" });
+  assert.match(await spoofed.text(), /<html\s+lang="de"/);
+
   const api = await request("/de/api/greeting");
   assert.equal(api.status, 200, "GET /de/api/greeting");
+  assert.match(api.headers.get("vary") ?? "", /x-paraglide-locale/i);
   assert.deepEqual(await api.json(), { locale: "de", greeting: "Hallo API!" });
 
   console.log(

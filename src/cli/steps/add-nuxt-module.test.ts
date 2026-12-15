@@ -23,6 +23,7 @@ export default defineNuxtConfig({
     export default defineNuxtConfig({
       modules: ["@inlang/paraglide-js-vue/nuxt"],
       paraglide: { project: "./project.inlang", outdir: "./app/paraglide" },
+      experimental: { asyncContext: true },
       compatibilityDate: '2025-07-15',
       devtools: { enabled: true }
     })
@@ -67,6 +68,93 @@ test("refuses configs without defineNuxtConfig", () => {
     config: `export default { modules: [] }`,
   });
   expect(result.ok).toBe(false);
+});
+
+test("refuses a modules value that isn't an array literal", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `const enabledModules = ["@nuxt/image"];
+export default defineNuxtConfig({ modules: enabledModules })`,
+  });
+  expect(result).toEqual({
+    ok: false,
+    reason: "`modules` in nuxt.config is not an array literal",
+  });
+  expect(
+    updateNuxtConfig({ ...paths, config: `export default defineNuxtConfig({ modules, ssr: true })` }).ok
+  ).toBe(false);
+});
+
+test("ignores modules in comments and nested objects", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({
+  // modules: [],
+  /* modules: ["a"], */
+  vite: { modules: [] },
+  modules: ['@nuxt/image'],
+})`,
+  });
+  expect(result.updated).toContain(`// modules: [],`);
+  expect(result.updated).toContain(`vite: { modules: [] },`);
+  expect(result.updated).toContain(
+    `modules: ["@inlang/paraglide-js-vue/nuxt", '@nuxt/image'],`
+  );
+});
+
+test("adds top-level modules when only a nested object has one", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({ vite: { modules: [] } })`,
+  });
+  expect(result.updated).toContain(`modules: ["@inlang/paraglide-js-vue/nuxt"],`);
+  expect(result.updated).toContain(`vite: { modules: [] }`);
+});
+
+test("refuses a spread that could set modules", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({ ...baseConfig, ssr: true })`,
+  });
+  expect(result.ok).toBe(false);
+});
+
+test("a module name in a comment doesn't count as present", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({
+  // modules: ["@inlang/paraglide-js-vue/nuxt"],
+})`,
+  });
+  expect(result.ok).toBe(true);
+  expect(result.updated).toContain(`  modules: ["@inlang/paraglide-js-vue/nuxt"],\n`);
+});
+
+test("keeps existing paraglide options", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({
+  paraglide: { strategy: ["url", "baseLocale"] },
+})`,
+  });
+  expect(result.updated).toMatchInlineSnapshot(`
+    "export default defineNuxtConfig({
+      modules: ["@inlang/paraglide-js-vue/nuxt"],
+      experimental: { asyncContext: true },
+      paraglide: { strategy: ["url", "baseLocale"] },
+    })"
+  `);
+});
+
+test("leaves an existing experimental object alone", () => {
+  const result = updateNuxtConfig({
+    ...paths,
+    config: `export default defineNuxtConfig({
+  experimental: { viewTransition: true },
+})`,
+  });
+  expect(result.updated).not.toContain("asyncContext");
+  expect(result.updated).toContain("experimental: { viewTransition: true },");
 });
 
 test("writes the updated config", async () => {

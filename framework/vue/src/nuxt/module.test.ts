@@ -1,29 +1,90 @@
+import { defineComponent } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { expect, test } from "vitest";
 import { localizedServerRouteRules, prefixPagesWithLocale } from "./module.js";
 
-test("prefixes top-level page routes with an optional locale segment", () => {
+test("adds a locale-prefixed alias per locale to top-level page routes", () => {
   const pages = [
     { path: "/" },
     { path: "/about" },
-    { path: "/blog/:slug" },
+    { path: "/blog/:slug", alias: ["/articles/:slug"] },
     { path: "/docs", children: [{ path: "intro" }] },
   ];
-  prefixPagesWithLocale(pages, ["en", "de", "pt-BR"]);
-  expect(pages.map((page) => page.path)).toEqual([
-    "/:paraglideLocale(en|de|pt-BR)?",
-    "/:paraglideLocale(en|de|pt-BR)?/about",
-    "/:paraglideLocale(en|de|pt-BR)?/blog/:slug",
-    "/:paraglideLocale(en|de|pt-BR)?/docs",
+  prefixPagesWithLocale(pages, ["en", "de"]);
+  expect(pages).toEqual([
+    { path: "/", alias: ["/en", "/de"] },
+    { path: "/about", alias: ["/en/about", "/de/about"] },
+    {
+      path: "/blog/:slug",
+      alias: [
+        "/articles/:slug",
+        "/en/blog/:slug",
+        "/en/articles/:slug",
+        "/de/blog/:slug",
+        "/de/articles/:slug",
+      ],
+    },
+    // Child paths are relative to their parent, which carries the aliases.
+    {
+      path: "/docs",
+      alias: ["/en/docs", "/de/docs"],
+      children: [{ path: "intro" }],
+    },
   ]);
-  // Child paths are relative to their parent and stay unchanged.
-  expect(pages[3]!.children![0]!.path).toBe("intro");
 });
 
-test("prefixing twice does not add a second locale segment", () => {
-  const pages = [{ path: "/about" }];
+test("prefixing twice does not add aliases twice", () => {
+  const pages: Array<{ path: string; alias?: string[] }> = [{ path: "/about" }];
   prefixPagesWithLocale(pages, ["en", "de"]);
   prefixPagesWithLocale(pages, ["en", "de"]);
-  expect(pages[0]!.path).toBe("/:paraglideLocale(en|de)?/about");
+  expect(pages[0]!.alias).toEqual(["/en/about", "/de/about"]);
+});
+
+test("a dynamic page does not capture the locale prefix", () => {
+  const pages = [
+    { path: "/", name: "index" },
+    { path: "/:slug", name: "slug" },
+    { path: "/about", name: "about" },
+    {
+      path: "/docs",
+      name: "docs",
+      children: [{ path: "intro", name: "docs-intro" }],
+    },
+  ];
+  prefixPagesWithLocale(pages, ["en", "de"]);
+  const component = defineComponent({ render: () => null });
+  const toRoute = (page: {
+    path: string;
+    name: string;
+    alias?: string[];
+    children?: any[];
+  }): any => ({
+    ...page,
+    component,
+    children: page.children?.map(toRoute),
+  });
+  const router = createRouter({
+    history: createMemoryHistory(),
+    routes: pages.map(toRoute),
+  });
+  const resolve = (path: string) => {
+    const route = router.resolve(path);
+    return { name: route.name, params: route.params };
+  };
+  expect(resolve("/")).toEqual({ name: "index", params: {} });
+  expect(resolve("/de")).toEqual({ name: "index", params: {} });
+  expect(resolve("/de/")).toEqual({ name: "index", params: {} });
+  expect(resolve("/story")).toEqual({
+    name: "slug",
+    params: { slug: "story" },
+  });
+  expect(resolve("/de/story")).toEqual({
+    name: "slug",
+    params: { slug: "story" },
+  });
+  expect(resolve("/de/about")).toEqual({ name: "about", params: {} });
+  expect(resolve("/en/about")).toEqual({ name: "about", params: {} });
+  expect(resolve("/de/docs/intro")).toEqual({ name: "docs-intro", params: {} });
 });
 
 test("proxies locale-prefixed server routes and forwards the locale", () => {

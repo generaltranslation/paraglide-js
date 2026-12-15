@@ -10,7 +10,7 @@ Paraglide JS is a compiler-first i18n library. It turns your translation files i
 
 - Pages render in the locale from the URL: `/about` in English, `/de/about` in German, on the server and after hydration.
 - `<html lang dir>` and `hreflang` alternate links on every page.
-- Locale detection from the URL, a cookie, or `Accept-Language` through Paraglide's [strategies](https://paraglidejs.com/strategy).
+- Locale detection from the URL by default, or from a cookie or `Accept-Language` with other Paraglide [strategies](https://paraglidejs.com/strategy).
 - Localized API routes: `/de/api/greeting` reaches `server/api/greeting.ts` with the locale set.
 
 **[Runnable Nuxt example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/nuxt)** · **[Compare with vue-i18n](https://paraglidejs.com/paraglide-vs-vue-i18n)** · **[Migrating from vue-i18n](https://paraglidejs.com/migrating-from-vue-i18n)**
@@ -178,7 +178,24 @@ export default defineEventHandler((event) => {
 const { greeting } = await $fetch(localizeHref("/api/greeting"));
 ```
 
-`/de/api/greeting` is forwarded to `/api/greeting` with the locale set to `de`. Without a prefix, the locale comes from the cookie or `Accept-Language`, depending on your strategy. Routes under `/api` are forwarded by default; set `serverRoutePrefixes` for others.
+`/de/api/greeting` is forwarded to `/api/greeting` with the locale set to `de`. Without a prefix, `/api/greeting` uses the base locale, because the `url` strategy resolves unprefixed URLs to it. Routes under `/api` are forwarded by default; set `serverRoutePrefixes` for others.
+
+## Messages after `await`
+
+Server-rendered messages read the locale from the request's Nuxt context. The module turns on Nuxt's [`experimental.asyncContext`](https://nuxt.com/docs/4.x/guide/going-further/experimental-features#asynccontext), so that context survives an `await`, for example in `useAsyncData`:
+
+```vue
+<script setup lang="ts">
+import { m } from "~/paraglide/messages";
+
+const { data } = await useAsyncData("greeting", async () => {
+  const user = await $fetch("/api/user");
+  return m.greeting({ name: user.name });
+});
+</script>
+```
+
+`init` also writes `experimental: { asyncContext: true }` to `nuxt.config`. Nuxt 3 reads that flag before modules run, so in Nuxt 3 it has to be in `nuxt.config`, and the module warns when it isn't. If `nuxt.config` sets `experimental: { asyncContext: false }`, the module keeps it. Then read the locale with `getLocale()` before the first `await` and pass it on: `m.greeting({ name }, { locale })`.
 
 ## Rich text
 
@@ -210,7 +227,7 @@ Set options under `paraglide` in `nuxt.config.ts`. Every [compiler option](https
 export default defineNuxtConfig({
   modules: ["@inlang/paraglide-js-vue/nuxt"],
   paraglide: {
-    strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+    strategy: ["url", "baseLocale"],
   },
 });
 ```
@@ -220,7 +237,7 @@ export default defineNuxtConfig({
 | `project` | Path to the inlang project | `"./project.inlang"` |
 | `outdir` | Where compiled messages are written | `"<srcDir>/paraglide"` |
 | `strategy` | How the locale is chosen (see [strategy](https://paraglidejs.com/strategy)); a strategy in `project.inlang/paraglide.config.*` applies when this isn't set | `["url", "cookie", "baseLocale"]` |
-| `prefixRoutes` | Add an optional `/:locale` segment to every page route | `true` |
+| `prefixRoutes` | Add a locale-prefixed alias such as `/de/about` to every page route | `true` |
 | `head` | Add `<html lang dir>` and `hreflang` links | `true` |
 | `serverRoutePrefixes` | Server routes reachable under a locale prefix | `["/api"]` |
 

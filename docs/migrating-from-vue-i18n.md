@@ -88,6 +88,12 @@ for (const file of readdirSync(inDir).filter((f) => f.endsWith(".json"))) {
           return match;
         }
         const resolved = resolve(target, linked, new Set([...seen, target]));
+        // vue-i18n applies modifiers after interpolation, so a modifier on a
+        // message with placeholders can't be applied to the template.
+        if (modifier && resolved.includes("{")) {
+          report(key, `left ${match} unresolved: .${modifier} needs the interpolated text`);
+          return match;
+        }
         return modifier ? (modifiers[modifier]?.(resolved) ?? resolved) : resolved;
       }
     );
@@ -141,11 +147,11 @@ What it converts:
 | `"Hello {name}!"` | `"Hello {name}!"` (unchanged) |
 | `"car \| {n} cars"` | Variants: `count=1` → `car`, otherwise `{count} cars` |
 | `"no apples \| one apple \| {count} apples"` | Variants: `count=0`, `count=1`, otherwise |
-| `"Welcome to @:brand"`, `"@.upper:brand"` | The linked message's text, inlined |
+| `"Welcome to @:brand"`, `"@.upper:brand"` | The linked message's text, inlined (a modifier on a message with placeholders is reported instead) |
 | `"{account}{'@'}{domain}"` | `"{account}@{domain}"` |
 | `"Hi {0}"` | `"Hi {arg0}"`; call sites pass `{ arg0: ... }` |
 
-The plural variants match vue-i18n's default rule exactly: two choices pick by `count === 1`, three by 0, 1, and 2 or more. Messages with more than three choices depend on a custom `pluralRules` function; the script reports them so you can rewrite them with plural categories (`one`, `few`, `many`, `other`) as shown in [variants](/variants).
+The plural variants match vue-i18n's default rule exactly: two choices pick by `count === 1`, three by 0, 1, and 2 or more. Messages with more than three choices depend on a custom `pluralRules` function; the script reports them so you can rewrite them with plural categories (`one`, `few`, `many`, `other`) as shown in [variants](/variants). It also reports a modifier such as `@.upper:` on a linked message with placeholders, because vue-i18n applies the modifier after interpolation: write that message out in each locale.
 
 Then point `project.inlang/settings.json` at the output, using your locale file names as locale codes:
 

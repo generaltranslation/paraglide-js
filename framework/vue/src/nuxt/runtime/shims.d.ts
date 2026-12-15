@@ -13,6 +13,7 @@ declare module "#imports" {
   export const defineEventHandler: (handler: (event: any) => unknown) => any;
   export const getRequestURL: (event: any) => URL;
   export const sendWebResponse: (event: any, response: Response) => unknown;
+  export const appendResponseHeader: (event: any, name: string, value: string) => void;
   export const setResponseHeader: (event: any, name: string, value: string) => void;
   export const useRuntimeConfig: (event?: any) => any;
 }

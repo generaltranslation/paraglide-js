@@ -47,9 +47,8 @@ export default defineConfig({
       project: "./project.inlang",
       outdir: "./src/paraglide",
       emitTsDeclarations: true,
-      // The URL decides the locale (/de/about). Without one, use the saved
-      // choice, then the browser language.
-      strategy: ["url", "cookie", "preferredLanguage", "baseLocale"],
+      // The URL decides the locale: /de/about is German, /about the base locale.
+      strategy: ["url", "baseLocale"],
     }),
   ],
 });
@@ -209,7 +208,7 @@ Plurals are [variants](https://paraglidejs.com/variants) selected with `Intl.Plu
 
 ## Without Vue Router or URL locales
 
-Leave out the `url` strategy and the router base. The locale then comes from the cookie and browser language, and `setLocale()` reloads the current page.
+Use `strategy: ["cookie", "preferredLanguage", "baseLocale"]` and leave out the router base. The locale then comes from the saved choice, then the browser language, and `setLocale()` reloads the current page.
 
 ## Translate your messages
 

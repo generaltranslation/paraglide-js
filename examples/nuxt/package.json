@@ -7,7 +7,6 @@
     "dev": "nuxt dev",
     "build": "nuxt build",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare",
     "pretest": "nuxt build",
     "test": "nuxt typecheck && node ./smoke-test.js"
   },
