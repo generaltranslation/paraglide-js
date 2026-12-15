@@ -13,7 +13,7 @@
   ],
   "excludeFiles": ["CHANGELOG.md", "LICENSE"],
   "rules": [
-    "Install and import @inlang/paraglide-js. The unscoped paraglide package on npm is unrelated to Paraglide JS.",
+    "Install and import @inlang/paraglide-js. The unscoped paraglide and paraglide-js packages on npm are unrelated to Paraglide JS.",
     "Set up a project with `npx @inlang/paraglide-js@latest init`. In CI or in agent runs without a terminal, add `--yes`.",
     "Edit the message files that `pathPattern` in project.inlang/settings.json names, by default messages/{locale}.json, and recompile. Never edit the generated output directory (for example src/paraglide).",
     "Import messages with `import { m } from \"./paraglide/messages.js\"` and call them as functions with typed parameters, for example `m.greeting({ name })`.",
@@ -24,6 +24,6 @@
     "Build links with `localizeHref()` from the generated runtime.js so URLs keep the current locale.",
     "The v1 adapters @inlang/paraglide-sveltekit and @inlang/paraglide-next are deprecated. Use @inlang/paraglide-js directly.",
     "To fill in missing translations, run the project's `machine-translate` script with `--no-browser` (for example `npm run machine-translate -- --no-browser`). Without one, run `npx @inlang/cli machine translate --project ./project.inlang --no-browser`.",
-    "If machine translate lists translation providers, ask the user which one to use. If it prints a sign-in link and code, give them to the user and wait. See https://paraglidejs.com/translating-messages#with-coding-agents."
+    "Run it in the background, and give the user any sign-in link and code as soon as it prints them, then wait. If it lists translation providers, ask the user which one to use. See https://paraglidejs.com/translating-messages#with-coding-agents."
   ]
 }
