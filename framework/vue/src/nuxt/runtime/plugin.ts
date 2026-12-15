@@ -17,6 +17,7 @@ import {
   localizeUrl,
   overwriteServerAsyncLocalStorage,
 } from "#paraglide/runtime";
+import { reloadOnLocaleChange } from "./locale-navigation.js";
 
 type ParaglideRequestContext = { locale?: string; origin?: string };
 
@@ -30,25 +31,22 @@ export default defineNuxtPlugin({
       // concurrent requests never share a locale.
       overwriteServerAsyncLocalStorage({
         getStore: () =>
-          (tryUseNuxtApp()?.ssrContext?.event?.context as
-            | { paraglide?: ParaglideRequestContext }
-            | undefined)?.paraglide,
+          (
+            tryUseNuxtApp()?.ssrContext?.event?.context as
+              | { paraglide?: ParaglideRequestContext }
+              | undefined
+          )?.paraglide,
         run: (_store: ParaglideRequestContext, callback: () => unknown) =>
           callback(),
       });
     }
 
     if (import.meta.client) {
-      // Paraglide switches locales with a full page load (like setLocale()),
-      // so every message on the page updates together. Client-side navigation
-      // to another locale's URL becomes a document navigation.
-      useRouter().beforeEach((to: { fullPath: string }) => {
-        const target = new URL(to.fullPath, window.location.href);
-        if (getLocaleForUrl(target) !== getLocale()) {
-          window.location.assign(target.href);
-          return false;
-        }
-        return undefined;
+      reloadOnLocaleChange(useRouter(), {
+        getLocale,
+        getLocaleForUrl,
+        currentHref: () => window.location.href,
+        load: (href) => window.location.assign(href),
       });
     }
 
