@@ -54,6 +54,59 @@ it("serves a localized bot page request and logs it to PostHog", async () => {
   });
 });
 
+it.each([
+  ["/en/basics", "text/html; charset=utf-8", "none"],
+  ["/basics.md", "text/markdown; charset=utf-8", "explicit_url"],
+  ["/missing.mdx", "text/html", "explicit_url"],
+])(
+  "logs format independently of the URL and Accept on %s",
+  async (path, contentType, reason) => {
+    const { response, posthog } = await visit(
+      `https://paraglidejs.com${path}?ignored=1`,
+      "OAI-SearchBot/1.0",
+      { accept: "text/markdown, text/html;q=0.9", cookie: "private=yes" },
+      async () =>
+        new Response("original", {
+          status: path === "/missing.mdx" ? 404 : 200,
+          headers: { "content-type": contentType },
+        })
+    );
+    expect(await response.text()).toBe("original");
+    expect(posthog).toHaveBeenCalledOnce();
+    const body = posthog.mock.calls[0]![1].body as string;
+    expect(body).not.toContain("private=yes");
+    expect(JSON.parse(body).properties).toMatchObject({
+      $pathname: path,
+      accept: "text/markdown, text/html;q=0.9",
+      response_content_type: contentType,
+      markdown_reason: reason,
+      status_code: path === "/missing.mdx" ? 404 : 200,
+    });
+  }
+);
+
+it("observes a coding agent without forcing a Markdown response", async () => {
+  const { response, posthog } = await visit(
+    "https://paraglidejs.com/en/basics",
+    "Claude-Code/2.0",
+    { accept: "text/markdown" },
+  );
+  expect(await response.text()).toBe("page");
+  expect(posthog).toHaveBeenCalledOnce();
+});
+
+it("keeps missing request and response headers null on a redirect", async () => {
+  const { posthog } = await visit("https://paraglidejs.com/basics");
+  expect(
+    JSON.parse(posthog.mock.calls[0]![1].body as string).properties
+  ).toMatchObject({
+    status_code: 307,
+    accept: null,
+    response_content_type: null,
+    markdown_reason: "none",
+  });
+});
+
 it("redirects unprefixed pages to the preferred locale with Vary and no-store", async () => {
   const { response: defaultRes } = await visit(
     "https://paraglidejs.com/basics?tab=1",

@@ -28,7 +28,7 @@ export default {
 
     const response = await route(request, url, env);
     ctx.waitUntil(
-      logBotRequest(request, url, response.status, env).catch((error) =>
+      logBotRequest(request, url, response, env).catch((error) =>
         console.error("Failed to log bot request", error),
       ),
     );
@@ -121,7 +121,7 @@ function proxyPosthog(request: Request, url: URL) {
 
 // The bot filter of PostHog's "AI bot access" dashboards.
 const BOT =
-  /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider/;
+  /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider|claude-code|opencode|claude-web|anthropic-ai|cohere-ai/;
 
 // Bots don't run the client-side analytics, so their requests for pages, `.md`
 // files, robots.txt and llms*.txt are sent as the same `$http_log` event that
@@ -129,14 +129,16 @@ const BOT =
 async function logBotRequest(
   request: Request,
   url: URL,
-  status: number,
+  served: Response,
   env: Env,
 ) {
   const userAgent = request.headers.get("user-agent") ?? "";
   const file = url.pathname.split("/").pop()!;
+  const markdown = /\.mdx?$/i.test(file);
   if (
     url.hostname !== "paraglidejs.com" ||
     !BOT.test(userAgent.toLowerCase()) ||
+    !markdown &&
     (file.includes(".") &&
       !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file))
   ) {
@@ -157,7 +159,10 @@ async function logBotRequest(
         // Otherwise PostHog geolocates Cloudflare's IP.
         $geoip_disable: true,
         method: request.method,
-        status_code: status,
+        status_code: served.status,
+        accept: request.headers.get("accept")?.slice(0, 1024) ?? null,
+        response_content_type: served.headers.get("content-type"),
+        markdown_reason: markdown ? "explicit_url" : "none",
         tracking_source: "cloudflare_paraglide_worker",
         is_tracking_test: false,
       },
