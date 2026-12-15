@@ -82,6 +82,23 @@ async function expectLocalizedPages(origin: string) {
   expect(deAbout.status).toBe(200);
   expect(deAbout.html).toContain('<html lang="de"');
   expect(deAbout.html).toContain("Über uns");
+
+  // Endpoints receive the params of the de-localized route.
+  const deApi = await get(origin, "/de/api/42");
+  expect(deApi.status).toBe(200);
+  expect(JSON.parse(deApi.html)).toEqual({
+    id: "42",
+    pathname: "/api/42",
+    locale: "de",
+  });
+
+  // Each getStaticPaths() entry of a prerendered route renders its own page.
+  for (const slug of ["one", "two", "three"]) {
+    const post = await get(origin, `/posts/${slug}`);
+    expect(post.status).toBe(200);
+    expect(post.html).toContain('<html lang="en"');
+    expect(post.html).toContain(`Post ${slug}`);
+  }
 }
 
 describe("Astro integration", () => {

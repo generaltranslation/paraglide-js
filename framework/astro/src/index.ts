@@ -147,11 +147,22 @@ function middlewarePlugin(serverRuntime: string) {
     },
     load(id: string) {
       if (id !== RESOLVED_MIDDLEWARE_ID) return undefined;
-      return [
-        `import { paraglideMiddleware } from ${JSON.stringify(serverRuntime)};`,
-        "export const onRequest = (context, next) =>",
-        "  paraglideMiddleware(context.request, ({ request }) => next(request));",
-      ].join("\n");
+      return `import { sequence } from "astro:middleware";
+import { paraglideMiddleware } from ${JSON.stringify(serverRuntime)};
+
+// A prerendered page renders its own route's URL at build time, without
+// request headers, so it only needs the locale. Rewriting it would render
+// Astro's 404 page for every getStaticPaths() entry after the first.
+const localize = (context, next) =>
+  context.isPrerendered
+    ? paraglideMiddleware(new Request(context.url), () => next())
+    : paraglideMiddleware(context.request, ({ request }) => next(request));
+
+// Astro updates context.params and context.url after a rewrite only when
+// another handler follows in sequence(). Endpoints read that context, so
+// without it /de/api/42 would reach src/pages/api/[id].ts without params.id.
+export const onRequest = sequence(localize, (_context, next) => next());
+`;
     },
   };
 }
@@ -160,12 +171,17 @@ function middlewarePlugin(serverRuntime: string) {
  * Returns the project-relative path of a middleware file that already
  * calls paraglideMiddleware(), as the Astro guide's manual setup does.
  * Running it twice would detect the locale again from the de-localized URL.
+ * Calls inside comments don't count. A call in another file that the
+ * middleware imports isn't found; `middleware: false` covers that setup.
  */
 function findMiddlewareCall(srcDir: string) {
   for (const file of MIDDLEWARE_FILES) {
     const absolute = path.join(srcDir, file);
     if (!existsSync(absolute)) continue;
-    if (readFileSync(absolute, "utf8").includes("paraglideMiddleware")) {
+    const code = readFileSync(absolute, "utf8")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .replace(/(^|[^:])\/\/.*$/gm, "$1");
+    if (/\bparaglideMiddleware\s*\(/.test(code)) {
       return path.join(path.basename(srcDir), file).split(path.sep).join("/");
     }
   }

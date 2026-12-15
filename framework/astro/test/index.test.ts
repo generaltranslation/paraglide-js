@@ -72,11 +72,17 @@ test("`middleware: true` adds it for static output", () => {
   expect(addMiddleware).toHaveBeenCalledOnce();
 });
 
+// The manual setup from the Astro guide.
+const manualMiddleware = `import { defineMiddleware } from "astro:middleware";
+import { paraglideMiddleware } from "./paraglide/server.js";
+
+export const onRequest = defineMiddleware((context, next) =>
+  paraglideMiddleware(context.request, ({ request }) => next(request))
+);
+`;
+
 test("doesn't add the middleware twice when src/middleware.ts calls it", async () => {
-  await writeFile(
-    path.join(root, "src", "middleware.ts"),
-    'import { paraglideMiddleware } from "./paraglide/server.js";\n'
-  );
+  await writeFile(path.join(root, "src", "middleware.ts"), manualMiddleware);
   const { addMiddleware, logger } = setup();
   expect(addMiddleware).not.toHaveBeenCalled();
   expect(logger.info).toHaveBeenCalledWith(
@@ -86,11 +92,23 @@ test("doesn't add the middleware twice when src/middleware.ts calls it", async (
   );
 });
 
-test("`middleware: true` overrides the src/middleware.ts check", async () => {
+test("adds the middleware when src/middleware.ts only mentions it in comments", async () => {
   await writeFile(
     path.join(root, "src", "middleware.ts"),
-    "paraglideMiddleware"
+    [
+      'import { defineMiddleware } from "astro:middleware";',
+      "// The integration runs paraglideMiddleware() before this.",
+      "/* paraglideMiddleware(context.request, ({ request }) => next(request)) */",
+      'const docs = "https://paraglidejs.com/astro"; // paraglideMiddleware()',
+      "export const onRequest = defineMiddleware((context, next) => next());",
+    ].join("\n")
   );
+  const { addMiddleware } = setup();
+  expect(addMiddleware).toHaveBeenCalledOnce();
+});
+
+test("`middleware: true` overrides the src/middleware.ts check", async () => {
+  await writeFile(path.join(root, "src", "middleware.ts"), manualMiddleware);
   const { addMiddleware } = setup({ middleware: true });
   expect(addMiddleware).toHaveBeenCalledOnce();
 });
