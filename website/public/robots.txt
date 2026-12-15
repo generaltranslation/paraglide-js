@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+Sitemap: https://paraglidejs.com/sitemap-kb.xml
 Sitemap: https://paraglidejs.com/sitemap.xml

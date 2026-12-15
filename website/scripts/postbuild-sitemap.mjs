@@ -60,4 +60,15 @@ if (existsSync(sitemapPath)) {
     },
   );
   writeFileSync(sitemapPath, updated);
+
+  // Keep the section sitemap at the root so it covers every locale prefix.
+  // Reuse the final entries, including their exclusions and hreflang links.
+  const kbSitemap = updated.replace(
+    /\s*<url>\s*<loc>([^<]+)<\/loc>[\s\S]*?<\/url>/g,
+    (entry, loc) => {
+      const route = stripLocale(new URL(loc).pathname);
+      return route === "/kb" || route.startsWith("/kb/") ? entry : "";
+    },
+  );
+  writeFileSync(path.join(clientDist, "sitemap-kb.xml"), kbSitemap);
 }

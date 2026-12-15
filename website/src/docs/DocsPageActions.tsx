@@ -199,17 +199,9 @@ export function DocsPageActions({
     const pageSource = listMarkdownPageSources().find(
       (entry) => entry.route === pagePath,
     );
-    const sourceUrl =
-      locale === DEFAULT_LOCALE
-        ? `${origin}${pagePath === "/" ? "" : pagePath}`
-        : `${origin}${withLocalePrefix(pagePath, locale)}`;
+    const sourceUrl = `${origin}${withLocalePrefix(pagePath, locale)}`;
     const body = pageSource
-      ? toAgentMarkdown(
-          rawMarkdown,
-          pageSource,
-          origin,
-          locale === DEFAULT_LOCALE ? undefined : { locale },
-        )
+      ? toAgentMarkdown(rawMarkdown, pageSource, origin, { locale })
       : rawMarkdown.trim();
     return `Source: ${sourceUrl}\n\n${body}\n`;
   };

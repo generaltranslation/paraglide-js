@@ -124,7 +124,7 @@ const BOT =
   /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider/;
 
 // Bots don't run the client-side analytics, so their requests for pages, `.md`
-// files, robots.txt and llms*.txt are sent as the same `$http_log` event that
+// files, sitemaps, robots.txt and llms*.txt are sent as the same `$http_log` event that
 // generaltranslation.com's Vercel log drain sends.
 async function logBotRequest(
   request: Request,
@@ -138,7 +138,9 @@ async function logBotRequest(
     url.hostname !== "paraglidejs.com" ||
     !BOT.test(userAgent.toLowerCase()) ||
     (file.includes(".") &&
-      !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file))
+      !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file) &&
+      url.pathname !== "/sitemap.xml" &&
+      url.pathname !== "/sitemap-kb.xml")
   ) {
     return;
   }

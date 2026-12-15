@@ -2,6 +2,7 @@ import { parse } from "@opral/markdown-wc";
 import { notFound } from "@tanstack/react-router";
 import categoriesJson from "../../../kb/categories.json";
 import { SITE_NAME, SITE_URL } from "../site";
+import { markdownPathForRoute } from "../docs/agent-markdown";
 import { extractMarkdownDescription, extractMarkdownH1 } from "../docs/seo";
 import {
   extractHeadingsAndInjectIds,
@@ -196,7 +197,19 @@ export function buildKbArticleHead(article?: KbArticleData) {
   const canonicalUrl = kbCanonicalUrl(article.slug, locale);
 
   return {
-    links: buildLocalizedLinks(canonicalPath, locale, SITE_URL),
+    links: [
+      ...buildLocalizedLinks(canonicalPath, locale, SITE_URL),
+      // The Markdown export only includes indexable English articles.
+      ...(!article.noindex && locale === DEFAULT_LOCALE
+        ? [
+            {
+              rel: "alternate",
+              type: "text/markdown",
+              href: markdownPathForRoute(canonicalPath),
+            },
+          ]
+        : []),
+    ],
     meta: [
       { title },
       { name: "description", content: article.description },

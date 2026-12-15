@@ -4,6 +4,7 @@
 // because the build plugin in `src/ssg/agent-markdown-plugin.ts` runs it in Node.
 import manifest from "../../../marketplace-manifest.json";
 import {
+  DEFAULT_LOCALE,
   DEFAULT_SITE_URL,
   extractLocaleFromPathname,
   isNonLocalizedPath,
@@ -172,21 +173,26 @@ export function toAgentMarkdown(
   ).trim();
 }
 
+export function agentSourceUrl(route: string, siteUrl: string) {
+  return `${siteUrl.replace(/\/+$/, "")}${withLocalePrefix(route, DEFAULT_LOCALE)}`;
+}
+
 export function buildLlmsFullText(pages: AgentMarkdownPage[], siteUrl: string) {
+  siteUrl = siteUrl.replace(/\/+$/, "");
   const header = [
     "# Paraglide JS documentation",
     "",
-    `> Paraglide JS is a compiler-first i18n library for JavaScript and TypeScript apps. This file contains the full Markdown of every documentation page on ${siteUrl}, in navigation order. Each page is also available on its own by adding \`.md\` to its URL, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
+    `> Paraglide JS is a compiler-first i18n library for JavaScript and TypeScript apps. This file contains the documentation and Knowledge Base articles from ${siteUrl}. Individual Markdown files use unprefixed paths, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
     "",
     "Paraglide JS is maintained by General Translation (https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=llms-full). To translate your messages, see " +
-      `${siteUrl}/translating-messages.`,
+      `${agentSourceUrl("/translating-messages", siteUrl)}.`,
   ].join("\n");
 
   const sections = pages.map((page) =>
     [
       "---",
       "",
-      `Source: ${siteUrl}${page.route === "/" ? "/" : page.route}`,
+      `Source: ${agentSourceUrl(page.route, siteUrl)}`,
       "",
       page.markdown.trim(),
     ].join("\n")

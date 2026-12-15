@@ -18,7 +18,7 @@ describe("DocsPageActions", () => {
     vi.clearAllMocks();
     writeText.mockResolvedValue(undefined);
     fetchMock.mockResolvedValue(
-      new Response("Source: https://paraglidejs.com/basics\n\n# Basics\n", {
+      new Response("Source: https://paraglidejs.com/en/basics\n\n# Basics\n", {
         status: 200,
         headers: { "content-type": "text/markdown; charset=utf-8" },
       }),
@@ -56,7 +56,7 @@ describe("DocsPageActions", () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        "Source: https://paraglidejs.com/basics\n\n# Basics\n",
+        "Source: https://paraglidejs.com/en/basics\n\n# Basics\n",
       );
     });
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
@@ -101,7 +101,7 @@ describe("DocsPageActions", () => {
     expect(capturedBlobPromise).toBeDefined();
 
     resolveFetch(
-      new Response("Source: https://paraglidejs.com/basics\n\n# Basics\n", {
+      new Response("Source: https://paraglidejs.com/en/basics\n\n# Basics\n", {
         status: 200,
         headers: { "content-type": "text/markdown; charset=utf-8" },
       }),
@@ -115,7 +115,7 @@ describe("DocsPageActions", () => {
       reader.readAsText(blob);
     });
     expect(blobText).toBe(
-      "Source: https://paraglidejs.com/basics\n\n# Basics\n",
+      "Source: https://paraglidejs.com/en/basics\n\n# Basics\n",
     );
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
@@ -137,7 +137,7 @@ describe("DocsPageActions", () => {
 
     await waitFor(() => {
       expect(writeText).toHaveBeenCalledWith(
-        `Source: ${window.location.origin}/basics\n\n# Raw Basics\n\nSee [errors](${window.location.origin}/errors).\n`,
+        `Source: ${window.location.origin}/en/basics\n\n# Raw Basics\n\nSee [errors](${window.location.origin}/en/errors).\n`,
       );
     });
     expect(screen.getByRole("button", { name: "Copied" })).toBeTruthy();
@@ -297,7 +297,7 @@ describe("DocsPageActions", () => {
     expect(screen.getByRole("menu")).toBeTruthy();
 
     resolveFetch(
-      new Response("Source: https://paraglidejs.com/basics\n\n# Basics\n", {
+      new Response("Source: https://paraglidejs.com/en/basics\n\n# Basics\n", {
         status: 200,
         headers: { "content-type": "text/markdown; charset=utf-8" },
       }),

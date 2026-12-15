@@ -150,6 +150,20 @@ it("keeps agent Markdown and llms files unprefixed", async () => {
   expect(await response.text()).toBe("page");
 });
 
+it.each(["/en/kb", "/fr/kb/guide", "/sitemap-kb.xml", "/kb/guide.md"])(
+  "serves %s directly to OpenAI search without locale negotiation",
+  async (path) => {
+    const { response, posthog } = await visit(
+      `https://paraglidejs.com${path}`,
+      "Mozilla/5.0 (compatible; OAI-SearchBot/1.0; +https://openai.com/searchbot)",
+      { "accept-language": "ja" },
+      async (request) => new Response(new URL(request.url).pathname),
+    );
+    expect(await response.text()).toBe(path);
+    expect(posthog).toHaveBeenCalledOnce();
+  },
+);
+
 it("doesn't log people", async () => {
   const { posthog } = await visit("https://paraglidejs.com/en/basics", BROWSER);
 
@@ -162,6 +176,9 @@ it.each([
   ["https://paraglidejs.com/basics.md", true],
   ["https://paraglidejs.com/llms.txt", true],
   ["https://paraglidejs.com/robots.txt", true],
+  ["https://paraglidejs.com/sitemap.xml", true],
+  ["https://paraglidejs.com/sitemap-kb.xml", true],
+  ["https://paraglidejs.com/example.xml", false],
   ["https://paraglidejs.com/favicon.ico", false],
   ["https://paraglide-js.example.workers.dev/en/basics", false],
 ])("logs %s: %s", async (url, logged) => {

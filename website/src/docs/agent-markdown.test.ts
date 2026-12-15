@@ -173,10 +173,10 @@ describe("agent Markdown export", () => {
 
     expect(text).toMatch(/^# Paraglide JS documentation\n/);
     expect(text).toContain(`${SITE}/llms.txt`);
-    expect(text).toContain(`${SITE}/translating-messages`);
+    expect(text).toContain(`${SITE}/en/translating-messages`);
     expect(text).toContain("utm_source=paraglidejs");
-    expect(text.indexOf(`Source: ${SITE}/\n`)).toBeLessThan(
-      text.indexOf(`Source: ${SITE}/basics\n`)
+    expect(text.indexOf(`Source: ${SITE}/en\n`)).toBeLessThan(
+      text.indexOf(`Source: ${SITE}/en/basics\n`)
     );
     expect(text.endsWith("Hello\n")).toBe(true);
   });
@@ -206,20 +206,18 @@ describe("agent Markdown export", () => {
       "Choose Paraglide JS for most TanStack Start apps.",
     );
 
+    expect(files.get("kb/best-astro-i18n-library.md")).toContain(`(${SITE}/en/astro)`);
     const full = files.get("llms-full.txt")!;
     const headers = files.get("_headers")!;
     let previous = -1;
     for (const page of pages) {
-      const sourceUrl = `${SITE}${page.route === "/" ? "" : page.route}`;
       const canonicalUrl = `${SITE}/en${page.route === "/" ? "" : page.route}`;
       const path = markdownPathForRoute(page.route);
-      expect(files.get(path.slice(1))?.startsWith(`Source: ${sourceUrl}\n\n`), page.route).toBe(true);
+      expect(files.get(path.slice(1))?.startsWith(`Source: ${canonicalUrl}\n\n`), page.route).toBe(true);
       expect(headers).toContain(
         `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrl}>; rel="canonical"\n`
       );
-      const index = full.indexOf(
-        `Source: ${SITE}${page.route === "/" ? "/" : page.route}\n`
-      );
+      const index = full.indexOf(`Source: ${canonicalUrl}\n`);
       expect(index, page.route).toBeGreaterThan(previous);
       previous = index;
     }
@@ -244,6 +242,7 @@ describe("agent Markdown export", () => {
       const baseUrl = server.resolvedUrls!.local[0]!;
       for (const [path, canonical] of [
         ["/index.md", `${SITE}/en`],
+        ["/kb/best-astro-i18n-library.md", `${SITE}/en/kb/best-astro-i18n-library`],
         ["/basics.md", `${SITE}/en/basics`],
         ["/tanstack-start.md", `${SITE}/en/tanstack-start`],
       ]) {
