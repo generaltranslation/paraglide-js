@@ -69,7 +69,7 @@ export const mirrorPages: Record<string, MirrorSpec> = {
       "",
       "## Why use Paraglide with TanStack Start?",
       "",
-      "TanStack maintains a [Paraglide example](https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide). TanStack Router continues to own the route tree, loaders, and navigation; Paraglide supplies typed message functions, locale detection, localized URL mapping, and request-scoped locale handling for SSR. The setup below shows how these pieces compose.",
+      "TanStack maintains a [Paraglide example](https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide). TanStack Router continues to own the route tree, loaders, and navigation; Paraglide supplies typed message functions, locale detection, localized URL mapping, and request-scoped locale handling for SSR. The setup below shows how these pieces compose. Comparing libraries first? See [best i18n library for TanStack Start](/kb/best-tanstack-start-i18n-library).",
       "",
       "Translations can stay in version-controlled JSON files. `project.inlang/settings.json` configures locales, file paths, and format plugins; no hosted translation service is required. Existing i18next JSON can use the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next), and ICU MessageFormat 1 can use the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1).",
       "",
