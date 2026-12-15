@@ -1,7 +1,7 @@
 {
   "name": "@inlang/paraglide-astro",
   "type": "module",
-  "version": "0.4.1",
+  "version": "1.0.0",
   "description": "Astro i18n integration for Paraglide JS: type-safe, tree-shakable translations, localized URLs, and server middleware.",
   "license": "MIT",
   "publishConfig": {

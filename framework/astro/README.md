@@ -96,9 +96,9 @@ npx @inlang/cli machine translate --project ./project.inlang
 
 (See [Translating messages](https://paraglidejs.com/translating-messages) for account setup and other providers.)
 
-### How do I upgrade from 0.x?
+### How do I upgrade from 0.x or the 1.0.0 betas?
 
-Version 0.x worked with Paraglide JS 1 and Astro's `i18n` routing. Version 1 works with Paraglide JS 3: read the locale with `getLocale()` instead of `languageTag()`, and use the [`url` strategy](https://paraglidejs.com/strategy#url) for localized URLs.
+Versions 0.x and the 1.0.0 betas used Astro's `i18n` routing, with Paraglide JS 1 and a Paraglide JS 2 beta. Version 2 needs `@inlang/paraglide-js` 3: install it, read the locale with `getLocale()` instead of `languageTag()`, and use the [`url` strategy](https://paraglidejs.com/strategy#url) for localized URLs.
 
 ## License
 
