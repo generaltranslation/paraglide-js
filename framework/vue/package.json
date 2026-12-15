@@ -18,7 +18,11 @@
   ],
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./nuxt": {
+      "types": "./dist/nuxt/module.d.ts",
+      "default": "./dist/nuxt/module.js"
+    }
   },
   "scripts": {
     "compile:messages": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations",
@@ -29,14 +33,33 @@
   },
   "peerDependencies": {
     "@inlang/paraglide-js": ">=2.11.0 <4",
-    "vue": "^3.4.0"
+    "vue": "^3.4.0",
+    "nuxt": "^3.10.0 || ^4.0.0"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "workspace:*",
     "@inlang/plugin-message-format": "^4.6.0",
-    "@vue/server-renderer": "^3.5.13",
+    "@vue/server-renderer": "^3.5.46",
+    "nuxt": "^4.7.1",
     "typescript": "5.8.3",
     "vitest": "3.1.4",
-    "vue": "^3.5.13"
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1"
+  },
+  "description": "Vue and Nuxt integration for Paraglide JS: a Nuxt module with localized routes, SSR and SEO, and a component for messages with markup.",
+  "keywords": [
+    "vue",
+    "nuxt",
+    "i18n",
+    "paraglide",
+    "internationalization",
+    "vue-i18n alternative",
+    "nuxt i18n",
+    "translations"
+  ],
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    }
   }
 }

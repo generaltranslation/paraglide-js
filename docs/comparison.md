@@ -10,7 +10,7 @@ Paraglide compiles source translations into typed JavaScript functions. i18next 
 
 For a new React app, start with [choosing a React + Vite i18n library](/react-i18next-alternatives). For a focused migration comparison, read [Paraglide vs react-i18next](/paraglide-vs-react-i18next), [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui), or [Paraglide JS vs. next-intl](/kb/paraglide-vs-next-intl). The [benchmark](/benchmark) measures configured applications, including both bundled and HTTP-loaded i18next.
 
-Moving from another library? See [Paraglide vs typesafe-i18n](/paraglide-vs-typesafe-i18n), [Paraglide vs svelte-i18n](/paraglide-vs-svelte-i18n), and the migration guides for [typesafe-i18n](/migrating-from-typesafe-i18n), [svelte-i18n](/migrating-from-svelte-i18n), and [ngx-translate](/migrating-from-ngx-translate).
+Moving from another library? See [Paraglide vs vue-i18n](/paraglide-vs-vue-i18n), [Paraglide vs typesafe-i18n](/paraglide-vs-typesafe-i18n), [Paraglide vs svelte-i18n](/paraglide-vs-svelte-i18n), and the migration guides for [vue-i18n](/migrating-from-vue-i18n), [typesafe-i18n](/migrating-from-typesafe-i18n), [svelte-i18n](/migrating-from-svelte-i18n), and [ngx-translate](/migrating-from-ngx-translate).
 
 ## Messages, types, and production loading
 
@@ -68,4 +68,4 @@ To verify unused-message removal yourself, run the [tree-shaking probe](/build-w
 
 Use your actual catalogs, routes, locale count, rich text, and deployment target. Check translated content, language switching, generated types, initial transfer, and subsequent navigation before selecting a library.
 
-[React + Vite guide](/react) · [Build workflow and CI](/build-workflow) · [Benchmark and reproduction](/benchmark)
+[React + Vite guide](/react) · [Vue + Vite guide](/vue) · [Nuxt guide](/nuxt) · [Paraglide vs vue-i18n](/paraglide-vs-vue-i18n) · [Build workflow and CI](/build-workflow) · [Benchmark and reproduction](/benchmark)

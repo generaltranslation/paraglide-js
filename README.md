@@ -76,7 +76,7 @@ The compiler turns your messages into typed ESM functions. Modern bundlers can r
 
 |                           |                                                                                                                                                                                                                |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vite-Native**           | Designed for Vite and modern ESM bundlers. Works with React, TanStack Start, SvelteKit, React Router, Astro, Vue, Solid, and vanilla JS/TS.                                                                    |
+| **Vite-Native**           | Designed for Vite and modern ESM bundlers. Works with React, TanStack Start, SvelteKit, React Router, Astro, Vue, Nuxt, Solid, and vanilla JS/TS.                                                                    |
 | **Production loading**   | Unused messages can be removed; compare total transfer and active-locale loading in the [benchmark](https://paraglidejs.com/benchmark).                                                                                                                                                |
 | **Tree-Shakable**         | Messages compile to ESM functions, so unused translations are eliminated by your bundler.                                                                                                                       |
 | **Fully Typesafe**        | Autocomplete for message keys and parameters. Typos become compile errors.                                                                                                                                     |
@@ -87,7 +87,8 @@ The compiler turns your messages into typed ESM functions. Modern bundlers can r
 
 <p>
   <a href="https://paraglidejs.com/react"><img src="https://cdn.simpleicons.org/react/61DAFB" alt="React" width="18" height="18" /> React</a> ·
-  <a href="https://paraglidejs.com/vite"><img src="https://cdn.simpleicons.org/vuedotjs/4FC08D" alt="Vue" width="18" height="18" /> Vue</a> ·
+  <a href="https://paraglidejs.com/vue"><img src="https://cdn.simpleicons.org/vuedotjs/4FC08D" alt="Vue" width="18" height="18" /> Vue</a> ·
+  <a href="https://paraglidejs.com/nuxt"><img src="https://cdn.simpleicons.org/nuxt/00DC82" alt="Nuxt" width="18" height="18" /> Nuxt</a> ·
   <a href="https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="18" height="18" /> TanStack Start</a> ·
   <a href="https://paraglidejs.com/sveltekit"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" width="18" height="18" /> SvelteKit</a> ·
   <a href="https://paraglidejs.com/react-router"><img src="https://cdn.simpleicons.org/reactrouter/CA4245" alt="React Router" width="18" height="18" /> React Router</a> ·
@@ -98,6 +99,8 @@ The compiler turns your messages into typed ESM functions. Modern bundlers can r
 - **[React + Vite guide](https://paraglidejs.com/react)** — plain React SPA with the Vite plugin, messages, and a language switcher.
 - **[TanStack Start example](https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide)** — SSR, localized routing, and TanStack Router integration.
 - **[SvelteKit guide](https://paraglidejs.com/sveltekit)** — SvelteKit's official i18n integration.
+- **[Vue + Vite guide](https://paraglidejs.com/vue)** — Vue Router with localized URLs and a language switcher.
+- **[Nuxt guide](https://paraglidejs.com/nuxt)** — one module for SSR, `/de/` routes, and hreflang SEO tags. Coming from vue-i18n? [Compare](https://paraglidejs.com/paraglide-vs-vue-i18n) · [Migrate](https://paraglidejs.com/migrating-from-vue-i18n).
 - **[React Router guide](https://paraglidejs.com/react-router)** — SSR and client routing.
 - **[Astro guide](https://paraglidejs.com/astro)** — static and server-rendered sites.
 - **[Vite guide](https://paraglidejs.com/vite)** — React, Vue, Solid, or vanilla JS/TS.
