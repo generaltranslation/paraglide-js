@@ -19,7 +19,7 @@ const getLocaleForUrl = (url: URL) =>
   ) ?? "en";
 
 // A router as the module builds it, on a page in `locale`.
-async function setup(start: string) {
+async function setup(start: string, getLocaleOverride?: () => string) {
   const component = defineComponent({ render: () => null });
   const pages = [
     { path: "/", name: "index" },
@@ -36,7 +36,7 @@ async function setup(start: string) {
   const current = () =>
     new URL(router.currentRoute.value.fullPath, "https://example.com");
   reloadOnLocaleChange(router, {
-    getLocale: () => getLocaleForUrl(current()),
+    getLocale: getLocaleOverride ?? (() => getLocaleForUrl(current())),
     getLocaleForUrl,
     currentHref: () => current().href,
     load: (href) => loads.push(href),
@@ -73,4 +73,14 @@ test("navigation within a locale stays client-side", async () => {
   await router.push("/de/story");
   expect(loads).toEqual([]);
   expect(router.currentRoute.value.fullPath).toBe("/de/story");
+});
+
+test("a locale override doesn't reload the page it is already on", async () => {
+  // An app that overrides getLocale() at startup disagrees with the URL.
+  // Nuxt's initial route replacement must not reload the same URL forever.
+  const { router, loads } = await setup("/", () => "de");
+  await router.replace("/");
+  expect(loads).toEqual([]);
+  await router.push("/about");
+  expect(loads).toEqual(["https://example.com/about"]);
 });

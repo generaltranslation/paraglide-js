@@ -35,7 +35,12 @@ export function reloadOnLocaleChange(
   }
 ) {
   const otherLocaleHref = (fullPath: string) => {
-    const target = new URL(fullPath, options.currentHref());
+    const current = options.currentHref();
+    const target = new URL(fullPath, current);
+    // Loading the URL the page already shows can't change the locale. It
+    // happens when an app overrides getLocale() at startup and Nuxt replaces
+    // the initial route, and it would reload forever.
+    if (target.href === current) return undefined;
     return options.getLocaleForUrl(target) !== options.getLocale()
       ? target.href
       : undefined;
