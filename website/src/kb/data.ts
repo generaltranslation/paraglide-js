@@ -199,13 +199,12 @@ export function buildKbArticleHead(article?: KbArticleData) {
   return {
     links: [
       ...buildLocalizedLinks(canonicalPath, locale, SITE_URL),
-      // The Markdown export only includes indexable English articles.
-      ...(!article.noindex && locale === DEFAULT_LOCALE
+      ...(!article.noindex
         ? [
             {
               rel: "alternate",
               type: "text/markdown",
-              href: markdownPathForRoute(canonicalPath),
+              href: markdownPathForRoute(canonicalPath, locale),
             },
           ]
         : []),

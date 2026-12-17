@@ -4,7 +4,7 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 
 ## Documentation
 
-- [Full documentation as one Markdown file](https://paraglidejs.com/llms-full.txt): documentation and Knowledge Base articles in English. Individual Markdown files use unprefixed paths, for example https://paraglidejs.com/basics.md.
+- [Full documentation as one Markdown file](https://paraglidejs.com/llms-full.txt): documentation, Knowledge Base articles and blog posts in English. English Markdown files use unprefixed paths such as https://paraglidejs.com/basics.md. Other languages use a locale prefix such as https://paraglidejs.com/fr/basics.md.
 - [Introduction](https://paraglidejs.com/en)
 - [Comparison](https://paraglidejs.com/en/comparison)
 - [Choosing a React i18n library](https://paraglidejs.com/en/react-i18next-alternatives)

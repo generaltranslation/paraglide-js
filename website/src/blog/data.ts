@@ -1,3 +1,4 @@
+import { markdownPathForRoute } from "../docs/agent-markdown";
 import { parse } from "@opral/markdown-wc";
 import { notFound } from "@tanstack/react-router";
 import authorsJson from "../../../blog/authors.json";
@@ -205,8 +206,10 @@ export function buildBlogPostHead(post?: BlogPostData) {
   const canonicalPath = `/blog/${post.slug}`;
   const canonicalUrl = blogCanonicalUrl(post.slug, locale);
   const image = absolutizeBlogUrl(post.ogImage ?? blogOgImage);
-  const links: Array<{ rel: string; href: string; hrefLang?: string }> =
-    buildLocalizedLinks(canonicalPath, locale, SITE_URL);
+  const links = [
+    ...buildLocalizedLinks(canonicalPath, locale, SITE_URL),
+    { rel: "alternate", type: "text/markdown", href: markdownPathForRoute(canonicalPath, locale) },
+  ];
   if (post.prevPost) {
     links.push({
       rel: "prev",

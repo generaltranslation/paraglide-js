@@ -2,6 +2,7 @@
 // `/llms-full.txt` (every page in nav order) and `/<route>.md` (one page).
 // This module must stay free of Vite-only APIs (import.meta.glob, import.meta.env)
 // because the build plugin in `src/ssg/agent-markdown-plugin.ts` runs it in Node.
+import { markdownPathForRoute } from "./markdown-path";
 import manifest from "../../../marketplace-manifest.json";
 import {
   DEFAULT_LOCALE,
@@ -57,10 +58,7 @@ export function listMarkdownPageSources(): MarkdownPageSource[] {
   return pages;
 }
 
-export function markdownPathForRoute(route: string) {
-  const normalized = normalizeRoute(route);
-  return normalized === "/" ? "/index.md" : `${normalized}.md`;
-}
+export { markdownPathForRoute };
 
 export function mirrorMarkdownForRoute(route: string, exampleMarkdown: string) {
   const spec = mirrorPages[normalizeRoute(route)];
@@ -173,8 +171,8 @@ export function toAgentMarkdown(
   ).trim();
 }
 
-export function agentSourceUrl(route: string, siteUrl: string) {
-  return `${siteUrl.replace(/\/+$/, "")}${withLocalePrefix(route, DEFAULT_LOCALE)}`;
+export function agentSourceUrl(route: string, siteUrl: string, locale: SupportedLocale = DEFAULT_LOCALE) {
+  return `${siteUrl.replace(/\/+$/, "")}${withLocalePrefix(route, locale)}`;
 }
 
 export function buildLlmsFullText(pages: AgentMarkdownPage[], siteUrl: string) {
@@ -182,7 +180,7 @@ export function buildLlmsFullText(pages: AgentMarkdownPage[], siteUrl: string) {
   const header = [
     "# Paraglide JS documentation",
     "",
-    `> Paraglide JS is a compiler-first i18n library for JavaScript and TypeScript apps. This file contains the documentation and Knowledge Base articles from ${siteUrl}. Individual Markdown files use unprefixed paths, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
+    `> Paraglide JS is a compiler-first i18n library for JavaScript and TypeScript apps. This file contains the documentation, Knowledge Base articles and blog posts from ${siteUrl}. English Markdown files use unprefixed paths, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
     "",
     "Paraglide JS is maintained by General Translation (https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=llms-full). To translate your messages, see " +
       `${agentSourceUrl("/translating-messages", siteUrl)}.`,

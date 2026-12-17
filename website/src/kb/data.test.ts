@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildKbArticleHead, loadKbArticle } from "./data";
 
 describe("KB Markdown discovery", () => {
-  it("links to the published English export only from its matching article", async () => {
+  it("advertises the matching locale only on indexable articles", async () => {
     const article = await loadKbArticle("best-astro-i18n-library", "en");
     const alternate = {
       rel: "alternate",
@@ -10,11 +10,10 @@ describe("KB Markdown discovery", () => {
       href: "/kb/best-astro-i18n-library.md",
     };
     expect(buildKbArticleHead(article).links).toContainEqual(alternate);
-    for (const page of [
-      { ...article, noindex: true },
-      { ...article, locale: "fr" as const },
-    ]) {
-      expect(buildKbArticleHead(page).links).not.toContainEqual(alternate);
-    }
+    const french = buildKbArticleHead({ ...article, locale: "fr" }).links;
+    expect(french).toContainEqual({ ...alternate, href: "/fr" + alternate.href });
+    expect(french).not.toContainEqual(alternate);
+    expect(buildKbArticleHead({ ...article, noindex: true }).links)
+      .not.toContainEqual(alternate);
   });
 });
