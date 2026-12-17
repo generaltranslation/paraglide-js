@@ -145,11 +145,16 @@ export async function buildAgentMarkdownFiles(options: AgentMarkdownOptions) {
   const headers: string[] = [];
   for (const locale of SUPPORTED_LOCALES) {
     const pages = await loadAgentMarkdownPages({ ...options, pages: sources, locale, mirrors });
-    if (locale === DEFAULT_LOCALE) files.set(LLMS_FULL_FILE, buildLlmsFullText(pages, options.siteUrl));
+    if (locale === DEFAULT_LOCALE) {
+      files.set(LLMS_FULL_FILE, buildLlmsFullText(pages, options.siteUrl));
+    } else {
+      // Share SITE_URL with the Worker using one rule per locale.
+      // Per-file rules for every translation would exceed the static header limit.
+      headers.push(`/${locale}/*.md\n  X-Markdown-Origin: ${new URL(options.siteUrl).origin}`);
+    }
     for (const page of pages) {
       const path = markdownPathForRoute(page.route, locale);
       files.set(path.slice(1), markdownWithSource(page, options.siteUrl, locale));
-      // Localized files get headers in the Worker to stay below the static rule limit.
       if (locale === DEFAULT_LOCALE) headers.push(
         `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${agentSourceUrl(page.route, options.siteUrl)}>; rel="canonical"`
       );
@@ -174,32 +179,28 @@ export function agentMarkdownPlugin(
         if (!path || (!path.endsWith(".md") && path !== "/llms-full.txt")) return next();
         const locale = extractLocaleFromPathname(path).locale ?? DEFAULT_LOCALE;
         const isLlmsFull = path === `/${LLMS_FULL_FILE}`;
-        const page = (await listAllAgentMarkdownSources(options.repoRoot)).find(
-          (entry) => markdownPathForRoute(entry.route, locale) === path
-        );
-        if (!isLlmsFull && !page) return next();
         try {
           const warn = (message: string) => server.config.logger.warn(message);
-          const content = isLlmsFull
-            ? (await buildAgentMarkdownFiles({ ...options, warn })).get(LLMS_FULL_FILE)
-            : (await loadAgentMarkdownPages({ ...options, warn, locale, pages: [page!] }))[0]
-                ?.markdown;
-          if (content === undefined) return next();
-          response.setHeader(
-            "Content-Type",
-            isLlmsFull ? "text/plain; charset=utf-8" : "text/markdown; charset=utf-8"
-          );
-          if (!isLlmsFull) {
-            response.setHeader(
-              "Link",
-              `<${agentSourceUrl(page!.route, options.siteUrl, locale)}>; rel="canonical"`
-            );
+          const sources = await listAllAgentMarkdownSources(options.repoRoot);
+          if (isLlmsFull) {
+            const pages = await loadAgentMarkdownPages({ ...options, warn, pages: sources });
+            response.setHeader("Content-Type", "text/plain; charset=utf-8");
+            response.end(buildLlmsFullText(pages, options.siteUrl));
+            return;
           }
-          response.end(
-            isLlmsFull
-              ? content
-              : markdownWithSource({ route: page!.route, markdown: content }, options.siteUrl, locale)
+
+          const source = sources.find(
+            (entry) => markdownPathForRoute(entry.route, locale) === path
           );
+          if (!source) return next();
+          const [page] = await loadAgentMarkdownPages({ ...options, warn, locale, pages: [source] });
+          if (!page) return next();
+          response.setHeader("Content-Type", "text/markdown; charset=utf-8");
+          response.setHeader(
+            "Link",
+            `<${agentSourceUrl(page.route, options.siteUrl, locale)}>; rel="canonical"`
+          );
+          response.end(markdownWithSource(page, options.siteUrl, locale));
         } catch (error) {
           next(error);
         }

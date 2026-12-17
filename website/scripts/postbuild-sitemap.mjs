@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -70,5 +70,18 @@ if (existsSync(sitemapPath)) {
       return route === "/kb" || route.startsWith("/kb/") ? entry : "";
     },
   );
-  writeFileSync(path.join(clientDist, "sitemap-kb.xml"), kbSitemap);
+  const kbPath = path.join(clientDist, "sitemap-kb.xml");
+  if (kbSitemap.includes("<url>")) {
+    writeFileSync(kbPath, kbSitemap);
+  } else {
+    rmSync(kbPath, { force: true });
+    // Only edit the built copies. The next build may have indexable articles.
+    for (const name of ["robots.txt", "llms.txt"]) {
+      const file = path.join(clientDist, name);
+      if (!existsSync(file)) continue;
+      const contents = readFileSync(file, "utf8");
+      const lines = contents.split("\n").filter((line) => !line.includes("/sitemap-kb.xml"));
+      writeFileSync(file, lines.join("\n"));
+    }
+  }
 }

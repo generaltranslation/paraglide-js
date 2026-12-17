@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -44,7 +45,14 @@ it("publishes only canonical KB entries with the main sitemap's alternates", () 
       ${paths.map((path) => `<url><loc>${origin}${path}</loc><lastmod>2026-12-01</lastmod></url>`).join("\n")}
     </urlset>`
     );
+    const discoveryFiles = ["robots.txt", "llms.txt"];
+    for (const name of discoveryFiles) {
+      copyFileSync(new URL(`../public/${name}`, import.meta.url), join(dist, name));
+    }
     execFileSync(process.execPath, [script]);
+    for (const name of discoveryFiles) {
+      expect(readFileSync(join(dist, name), "utf8")).toContain("/sitemap-kb.xml");
+    }
 
     const entries = (name) => {
       const xml = readFileSync(join(dist, name), "utf8");
@@ -66,6 +74,21 @@ it("publishes only canonical KB entries with the main sitemap's alternates", () 
       expect(
         entry.querySelector('[hreflang="x-default"]').getAttribute("href")
       ).toBe(loc(entry).replace("/fr/", "/en/"));
+    }
+    // Rebuild with no indexable KB pages, including a stale section file.
+    writeFileSync(
+      join(dist, "sitemap.xml"),
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+        <url><loc>${origin}/en/blog</loc></url>
+      </urlset>`
+    );
+    execFileSync(process.execPath, [script]);
+    expect(existsSync(join(dist, "sitemap-kb.xml"))).toBe(false);
+    for (const name of discoveryFiles) {
+      const original = readFileSync(new URL(`../public/${name}`, import.meta.url), "utf8");
+      expect(readFileSync(join(dist, name), "utf8")).toBe(
+        original.split("\n").filter((line) => !line.includes("/sitemap-kb.xml")).join("\n")
+      );
     }
   } finally {
     rmSync(root, { recursive: true, force: true });

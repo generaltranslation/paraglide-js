@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { SUPPORTED_LOCALES } from "../i18n/config";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createServer } from "vite";
 import {
   buildLlmsFullText,
@@ -201,13 +201,26 @@ describe("agent Markdown export", () => {
     expect(text.endsWith("Hello\n")).toBe(true);
   });
 
+  const mirrorFetch = vi.fn(async (url: string) =>
+    new Response(`# Example\n\nMirrored from ${url}`)
+  );
+  const options = {
+    repoRoot,
+    siteUrl: `${SITE}/`,
+    fetch: mirrorFetch as unknown as typeof globalThis.fetch,
+  };
+  let files: Map<string, string>;
+  beforeAll(async () => {
+    files = await buildAgentMarkdownFiles(options);
+    expect(mirrorFetch).toHaveBeenCalledTimes(2);
+  });
+
   it("builds the English aggregate and localized files for docs, articles and posts", async () => {
-    const fetch = vi.fn(async (url: string) =>
-      new Response(`# Example\n\nMirrored from ${url}`)
-    ) as unknown as typeof globalThis.fetch;
-    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch });
     const pages = await listAllAgentMarkdownSources(repoRoot);
-    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(files.get("tanstack-start.md")).toContain(`(${SITE}/en/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("fr/tanstack-start.md")).toContain(`(${SITE}/fr/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("llms-full.txt")).toContain(`(${SITE}/en/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("_headers")).toContain(`/fr/*.md\n  X-Markdown-Origin: ${SITE}\n`);
     expect(files.get("fr/blog/v3.md")).toContain(`Source: ${SITE}/fr/blog/v3`);
     expect(files.get("es/astro.md")).toContain(`${SITE}/es/kb/best-astro-i18n-library`);
     expect(files.get("ja/index.md")).toContain(`Source: ${SITE}/ja\n`);
@@ -247,12 +260,6 @@ describe("agent Markdown export", () => {
   });
 
   it("serves the same source links and canonical headers in development", async () => {
-    const options = {
-      repoRoot,
-      siteUrl: `${SITE}/`,
-      fetch: vi.fn(async () => new Response("# Example\n\nMirrored content")) as unknown as typeof globalThis.fetch,
-    };
-    const files = await buildAgentMarkdownFiles(options);
     const server = await createServer({
       configFile: false,
       root: join(repoRoot, "website"),
@@ -292,7 +299,10 @@ describe("agent Markdown export", () => {
     const fetch = vi.fn(
       async () => new Response("nope", { status: 503 })
     ) as unknown as typeof globalThis.fetch;
-    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch, warn });
+    const siteUrl = "https://handbook.example";
+    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl, fetch, warn });
+    expect(files.get("fr/basics.md")).toContain(`Source: ${siteUrl}/fr/basics`);
+    expect(files.get("_headers")).toContain(`/fr/*.md\n  X-Markdown-Origin: ${siteUrl}\n`);
 
     expect(files.has("tanstack-start.md")).toBe(false);
     expect(files.has("basics.md")).toBe(true);

@@ -128,7 +128,9 @@ async function markdownAsset(request: Request, url: URL, env: Env) {
   const canonical = url.pathname === `/${locale}/index.md` ? `/${locale}` : url.pathname.slice(0, -3);
   const headers = new Headers(response.headers);
   headers.set("Content-Type", "text/markdown; charset=utf-8");
-  headers.set("Link", `<${DEFAULT_SITE_URL}${canonical}>; rel="canonical"`);
+  const origin = headers.get("X-Markdown-Origin") ?? DEFAULT_SITE_URL;
+  headers.delete("X-Markdown-Origin");
+  headers.set("Link", `<${origin}${canonical}>; rel="canonical"`);
   return new Response(response.body, { status: response.status, headers });
 }
 

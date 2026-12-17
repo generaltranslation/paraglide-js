@@ -14,6 +14,13 @@ it.each([
   ["text/html, text/markdown;q=0.8", false],
   ["Text/Markdown; charset=utf-8", true],
   ["text/markdown, */*", true],
+  ["text/markdown;charset=utf-8;q=0, text/markdown, text/html;q=0.8", false],
+  ["text/markdown, text/markdown;charset=utf-8;q=0, text/html;q=0.8", false],
+  ['text/markdown; charset="UTF-8";q=1, text/markdown;q=0', true],
+  ["text/markdown;charset=iso-8859-1", false],
+  ["text/markdown;variant=other", false],
+  ["text/html;charset=utf-8, text/html;q=0, text/markdown;q=0.8", false],
+  ["text/markdown;q=0, text/markdown", false],
   ["text/markdown, text/html;q=0.7", true],
 ])("negotiates %s", (value, expected) => {
   expect(prefersMarkdown(value)).toBe(expected);
@@ -24,6 +31,7 @@ async function request(
   accept: string,
   method = "GET",
   missing = false,
+  origin?: string,
 ) {
   const assets = {
     async fetch(req: Request) {
@@ -34,6 +42,7 @@ async function request(
         headers: {
           "Content-Type": markdown ? "text/markdown" : "text/html",
           Vary: "Accept-Encoding",
+          ...(origin ? { "X-Markdown-Origin": origin } : {}),
         },
       });
     },
@@ -72,6 +81,17 @@ it("keeps default HTML separate from a negotiated Markdown response", async () =
   expect(
     await (await request("/fr/basics", "text/markdown", "GET", true)).text(),
   ).toBe("/fr/basics");
+});
+
+it.each([
+  ["/fr", "/fr"],
+  ["/fr/basics.md", "/fr/basics"],
+  ["/ja/kb/guide", "/ja/kb/guide"],
+])("uses the configured build origin for %s", async (path, canonical) => {
+  const origin = "https://handbook.example";
+  const response = await request(path, "text/markdown", "GET", false, origin);
+  expect(response.headers.get("link")).toBe(`<${origin}${canonical}>; rel="canonical"`);
+  expect(response.headers.has("x-markdown-origin")).toBe(false);
 });
 
 it("uses the localized home canonical and preserves legacy English URLs", async () => {
