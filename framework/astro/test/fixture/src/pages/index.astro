@@ -1,0 +1,10 @@
+---
+import { m } from "../paraglide/messages.js";
+import { getLocale } from "../paraglide/runtime.js";
+---
+
+<html lang={getLocale()}>
+  <body>
+    <h1>{m.greeting()}</h1>
+  </body>
+</html>

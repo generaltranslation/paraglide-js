@@ -1,0 +1,15 @@
+---
+import { getLocale } from "../../paraglide/runtime.js";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+  return ["one", "two", "three"].map((slug) => ({ params: { slug } }));
+}
+---
+
+<html lang={getLocale()}>
+  <body>
+    <h1>Post {Astro.params.slug}</h1>
+  </body>
+</html>
