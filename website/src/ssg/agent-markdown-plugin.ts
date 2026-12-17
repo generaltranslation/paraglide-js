@@ -5,6 +5,7 @@ import { parse } from "@opral/markdown-wc";
 import type { Plugin } from "vite";
 import {
   LLMS_FULL_FILE,
+  agentSourceUrl,
   buildLlmsFullText,
   listMarkdownPageSources,
   markdownPathForRoute,
@@ -14,7 +15,8 @@ import {
   type MarkdownPageSource,
 } from "../docs/agent-markdown";
 
-import { DEFAULT_LOCALE, withLocalePrefix } from "../i18n/config";
+import blogToc from "../../../blog/table_of_contents.json";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES, extractLocaleFromPathname, type SupportedLocale } from "../i18n/config";
 import { isKbArticleNoindex } from "./static-pages";
 
 type AgentMarkdownOptions = {
@@ -51,38 +53,50 @@ export async function listKbMarkdownPageSources(
   );
 }
 
-async function listAllAgentMarkdownSources(
+export async function listAllAgentMarkdownSources(
   repoRoot: string,
 ): Promise<MarkdownPageSource[]> {
   return [
     ...listMarkdownPageSources(),
     ...(await listKbMarkdownPageSources(repoRoot)),
+    ...blogToc.map(({ slug, path }) => ({
+      route: `/blog/${slug}`,
+      source: "blog/" + path.replace(/^\.\//, ""),
+      mirrored: false,
+    })),
   ];
 }
 
-async function withKbTitleAndSummary(rawMarkdown: string): Promise<string> {
+async function withArticleHeading(rawMarkdown: string): Promise<string> {
   const parsed = await parse(rawMarkdown);
   const fm = parsed.frontmatter as Record<string, unknown> | undefined;
-  const title = typeof fm?.title === "string" ? fm.title.trim() : "";
+
+  const body = rawMarkdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "").trimStart();
+  if (body.startsWith("# ")) return rawMarkdown;
+  const heading = fm?.title ?? fm?.["og:title"];
+  const title = typeof heading === "string" ? heading.trim() : "";
   const summary = typeof fm?.summary === "string" ? fm.summary.trim() : "";
   const headerParts: string[] = [];
   if (title) headerParts.push(`# ${title}`);
   if (summary) headerParts.push(summary);
   if (headerParts.length === 0) return rawMarkdown;
-  const body = rawMarkdown
-    .replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, "")
-    .trimStart();
   return `${headerParts.join("\n\n")}\n\n${body}`;
 }
 
-/** Loads every docs and KB page as agent-ready Markdown, in navigation order. */
+/** Loads every docs, KB and blog page as agent-ready Markdown, in navigation order. */
 export async function loadAgentMarkdownPages({
   repoRoot,
   siteUrl,
   fetch = globalThis.fetch,
   warn = console.warn,
   pages: providedSources,
-}: AgentMarkdownOptions & { pages?: MarkdownPageSource[] }): Promise<
+  locale = DEFAULT_LOCALE,
+  mirrors = new Map<string, string | undefined>(),
+}: AgentMarkdownOptions & {
+  pages?: MarkdownPageSource[];
+  locale?: SupportedLocale;
+  mirrors?: Map<string, string | undefined>;
+}): Promise<
   AgentMarkdownPage[]
 > {
   const sources =
@@ -93,55 +107,65 @@ export async function loadAgentMarkdownPages({
       if (page.mirrored) {
         // The site falls back to a redirect when GitHub is unreachable, so skip
         // the page here too rather than failing the deploy.
-        const response = await fetch(page.source).catch(() => undefined);
-        if (!response?.ok) {
-          warn(`Skipping ${page.route} in agent Markdown: could not fetch ${page.source}`);
-          return undefined;
+        if (!mirrors.has(page.route)) {
+          const response = await fetch(page.source).catch(() => undefined);
+          if (!response?.ok) warn(`Skipping ${page.route} in agent Markdown: could not fetch ${page.source}`);
+          mirrors.set(page.route, response?.ok ? mirrorMarkdownForRoute(page.route, await response.text()) : undefined);
         }
-        markdown = mirrorMarkdownForRoute(page.route, await response.text());
+        const mirror = mirrors.get(page.route);
+        if (mirror === undefined) return undefined;
+        markdown = mirror;
       } else {
-        markdown = await readFile(join(repoRoot, page.source), "utf8");
-        if (page.route.startsWith("/kb/")) {
-          markdown = await withKbTitleAndSummary(markdown);
+        const localized = join(repoRoot, "website/content-i18n", locale, page.source);
+        const source = locale !== DEFAULT_LOCALE && existsSync(localized)
+          ? localized : join(repoRoot, page.source);
+        markdown = await readFile(source, "utf8");
+        if (page.route.startsWith("/kb/") || page.route.startsWith("/blog/")) {
+          markdown = await withArticleHeading(markdown);
         }
       }
-      return { route: page.route, markdown: toAgentMarkdown(markdown, page, siteUrl) };
+      return {
+        route: page.route,
+        markdown: toAgentMarkdown(markdown, page, siteUrl, { locale }),
+      };
     })
   );
   return pages.filter((page): page is AgentMarkdownPage => Boolean(page));
 }
 
-function sourceUrlForPage(page: { route: string }, siteUrl: string) {
-  return `${siteUrl.replace(/\/+$/, "")}${page.route === "/" ? "" : page.route}`;
-}
-
-function canonicalUrlForPage(page: { route: string }, siteUrl: string) {
-  return `${siteUrl.replace(/\/+$/, "")}${withLocalePrefix(page.route, DEFAULT_LOCALE)}`;
-}
-
-function markdownWithSource(page: AgentMarkdownPage, siteUrl: string) {
-  return `Source: ${sourceUrlForPage(page, siteUrl)}\n\n${page.markdown}\n`;
+function markdownWithSource(page: AgentMarkdownPage, siteUrl: string, locale: SupportedLocale) {
+  return `Source: ${agentSourceUrl(page.route, siteUrl, locale)}\n\n${page.markdown}\n`;
 }
 
 /** Maps Markdown assets and Cloudflare's `_headers` file to their contents. */
 export async function buildAgentMarkdownFiles(options: AgentMarkdownOptions) {
-  const pages = await loadAgentMarkdownPages(options);
+  const sources = await listAllAgentMarkdownSources(options.repoRoot);
+  const mirrors = new Map<string, string | undefined>();
   const files = new Map<string, string>();
   const headers: string[] = [];
-  files.set(LLMS_FULL_FILE, buildLlmsFullText(pages, options.siteUrl));
-  for (const page of pages) {
-    const path = markdownPathForRoute(page.route);
-    files.set(path.slice(1), markdownWithSource(page, options.siteUrl));
-    headers.push(
-      `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrlForPage(page, options.siteUrl)}>; rel="canonical"`
-    );
+  for (const locale of SUPPORTED_LOCALES) {
+    const pages = await loadAgentMarkdownPages({ ...options, pages: sources, locale, mirrors });
+    if (locale === DEFAULT_LOCALE) {
+      files.set(LLMS_FULL_FILE, buildLlmsFullText(pages, options.siteUrl));
+    } else {
+      // Share SITE_URL with the Worker using one rule per locale.
+      // Per-file rules for every translation would exceed the static header limit.
+      headers.push(`/${locale}/*.md\n  X-Markdown-Origin: ${new URL(options.siteUrl).origin}`);
+    }
+    for (const page of pages) {
+      const path = markdownPathForRoute(page.route, locale);
+      files.set(path.slice(1), markdownWithSource(page, options.siteUrl, locale));
+      if (locale === DEFAULT_LOCALE) headers.push(
+        `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${agentSourceUrl(page.route, options.siteUrl)}>; rel="canonical"`
+      );
+    }
   }
   files.set("_headers", `${headers.join("\n\n")}\n`);
   return files;
 }
 
 /**
- * Emits `/llms-full.txt` and `/<route>.md` into the client build and serves
+ * Emits `/llms-full.txt` and localized Markdown pages into the client build and serves
  * them from the dev server.
  */
 export function agentMarkdownPlugin(
@@ -152,33 +176,31 @@ export function agentMarkdownPlugin(
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const path = request.url?.split("?")[0];
+        if (!path || (!path.endsWith(".md") && path !== "/llms-full.txt")) return next();
+        const locale = extractLocaleFromPathname(path).locale ?? DEFAULT_LOCALE;
         const isLlmsFull = path === `/${LLMS_FULL_FILE}`;
-        const page = (await listAllAgentMarkdownSources(options.repoRoot)).find(
-          (entry) => markdownPathForRoute(entry.route) === path
-        );
-        if (!isLlmsFull && !page) return next();
         try {
           const warn = (message: string) => server.config.logger.warn(message);
-          const content = isLlmsFull
-            ? (await buildAgentMarkdownFiles({ ...options, warn })).get(LLMS_FULL_FILE)
-            : (await loadAgentMarkdownPages({ ...options, warn, pages: [page!] }))[0]
-                ?.markdown;
-          if (content === undefined) return next();
-          response.setHeader(
-            "Content-Type",
-            isLlmsFull ? "text/plain; charset=utf-8" : "text/markdown; charset=utf-8"
-          );
-          if (!isLlmsFull) {
-            response.setHeader(
-              "Link",
-              `<${canonicalUrlForPage(page!, options.siteUrl)}>; rel="canonical"`
-            );
+          const sources = await listAllAgentMarkdownSources(options.repoRoot);
+          if (isLlmsFull) {
+            const pages = await loadAgentMarkdownPages({ ...options, warn, pages: sources });
+            response.setHeader("Content-Type", "text/plain; charset=utf-8");
+            response.end(buildLlmsFullText(pages, options.siteUrl));
+            return;
           }
-          response.end(
-            isLlmsFull
-              ? content
-              : markdownWithSource({ route: page!.route, markdown: content }, options.siteUrl)
+
+          const source = sources.find(
+            (entry) => markdownPathForRoute(entry.route, locale) === path
           );
+          if (!source) return next();
+          const [page] = await loadAgentMarkdownPages({ ...options, warn, locale, pages: [source] });
+          if (!page) return next();
+          response.setHeader("Content-Type", "text/markdown; charset=utf-8");
+          response.setHeader(
+            "Link",
+            `<${agentSourceUrl(page.route, options.siteUrl, locale)}>; rel="canonical"`
+          );
+          response.end(markdownWithSource(page, options.siteUrl, locale));
         } catch (error) {
           next(error);
         }

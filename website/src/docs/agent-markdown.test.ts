@@ -1,6 +1,9 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { SUPPORTED_LOCALES } from "../i18n/config";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { createServer } from "vite";
 import {
   buildLlmsFullText,
@@ -12,7 +15,8 @@ import { getDocsSections } from "./data";
 import {
   agentMarkdownPlugin,
   buildAgentMarkdownFiles,
-  listKbMarkdownPageSources,
+  listAllAgentMarkdownSources,
+  loadAgentMarkdownPages,
 } from "../ssg/agent-markdown-plugin";
 
 const SITE = "https://paraglidejs.com";
@@ -60,6 +64,22 @@ describe("agent Markdown export", () => {
       mirrored: true,
       source: expect.stringContaining("raw.githubusercontent.com/TanStack/router"),
     });
+  });
+
+  it("uses translated source and localized links when available", async () => {
+    const root = mkdtempSync(join(tmpdir(), "pg-markdown-"));
+    try {
+      const dir = join(root, "website/content-i18n/fr/docs");
+      mkdirSync(dir, { recursive: true });
+      writeFileSync(join(dir, "basics.md"), "# Bonjour\n\n[Erreurs](/errors)");
+      const [page] = await loadAgentMarkdownPages({
+        repoRoot: root, siteUrl: SITE, locale: "fr",
+        pages: [localPage("docs/basics.md", "/basics")],
+      });
+      expect(page?.markdown).toBe(`# Bonjour\n\n[Erreurs](${SITE}/fr/errors)`);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("maps routes to Markdown paths", () => {
@@ -173,27 +193,43 @@ describe("agent Markdown export", () => {
 
     expect(text).toMatch(/^# Paraglide JS documentation\n/);
     expect(text).toContain(`${SITE}/llms.txt`);
-    expect(text).toContain(`${SITE}/translating-messages`);
+    expect(text).toContain(`${SITE}/en/translating-messages`);
     expect(text).toContain("utm_source=paraglidejs");
-    expect(text.indexOf(`Source: ${SITE}/\n`)).toBeLessThan(
-      text.indexOf(`Source: ${SITE}/basics\n`)
+    expect(text.indexOf(`Source: ${SITE}/en\n`)).toBeLessThan(
+      text.indexOf(`Source: ${SITE}/en/basics\n`)
     );
     expect(text.endsWith("Hello\n")).toBe(true);
   });
 
-  it("builds llms-full.txt and one Markdown file per docs page", async () => {
-    const fetch = vi.fn(async (url: string) =>
-      new Response(`# Example\n\nMirrored from ${url}`)
-    ) as unknown as typeof globalThis.fetch;
-    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch });
-    const pages = [
-      ...listMarkdownPageSources(),
-      ...(await listKbMarkdownPageSources(repoRoot)),
-    ];
+  const mirrorFetch = vi.fn(async (url: string) =>
+    new Response(`# Example\n\nMirrored from ${url}`)
+  );
+  const options = {
+    repoRoot,
+    siteUrl: `${SITE}/`,
+    fetch: mirrorFetch as unknown as typeof globalThis.fetch,
+  };
+  let files: Map<string, string>;
+  beforeAll(async () => {
+    files = await buildAgentMarkdownFiles(options);
+    expect(mirrorFetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("builds the English aggregate and localized files for docs, articles and posts", async () => {
+    const pages = await listAllAgentMarkdownSources(repoRoot);
+    expect(files.get("tanstack-start.md")).toContain(`(${SITE}/en/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("fr/tanstack-start.md")).toContain(`(${SITE}/fr/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("llms-full.txt")).toContain(`(${SITE}/en/kb/best-tanstack-start-i18n-library)`);
+    expect(files.get("_headers")).toContain(`/fr/*.md\n  X-Markdown-Origin: ${SITE}\n`);
+    expect(files.get("fr/blog/v3.md")).toContain(`Source: ${SITE}/fr/blog/v3`);
+    expect(files.get("es/astro.md")).toContain(`${SITE}/es/kb/best-astro-i18n-library`);
+    expect(files.get("ja/index.md")).toContain(`Source: ${SITE}/ja\n`);
 
     expect([...files.keys()]).toEqual([
       "llms-full.txt",
-      ...pages.map((page) => markdownPathForRoute(page.route).slice(1)),
+      ...SUPPORTED_LOCALES.flatMap((locale) =>
+        pages.map((page) => markdownPathForRoute(page.route, locale).slice(1)),
+      ),
       "_headers",
     ]);
     expect(files.get("translating-messages.md")).toContain("General Translation");
@@ -206,32 +242,24 @@ describe("agent Markdown export", () => {
       "Choose Paraglide JS for most TanStack Start apps.",
     );
 
+    expect(files.get("kb/best-astro-i18n-library.md")).toContain(`(${SITE}/en/astro)`);
     const full = files.get("llms-full.txt")!;
     const headers = files.get("_headers")!;
     let previous = -1;
     for (const page of pages) {
-      const sourceUrl = `${SITE}${page.route === "/" ? "" : page.route}`;
       const canonicalUrl = `${SITE}/en${page.route === "/" ? "" : page.route}`;
       const path = markdownPathForRoute(page.route);
-      expect(files.get(path.slice(1))?.startsWith(`Source: ${sourceUrl}\n\n`), page.route).toBe(true);
+      expect(files.get(path.slice(1))?.startsWith(`Source: ${canonicalUrl}\n\n`), page.route).toBe(true);
       expect(headers).toContain(
         `${path}\n  Content-Type: text/markdown; charset=utf-8\n  Link: <${canonicalUrl}>; rel="canonical"\n`
       );
-      const index = full.indexOf(
-        `Source: ${SITE}${page.route === "/" ? "/" : page.route}\n`
-      );
+      const index = full.indexOf(`Source: ${canonicalUrl}\n`);
       expect(index, page.route).toBeGreaterThan(previous);
       previous = index;
     }
   });
 
   it("serves the same source links and canonical headers in development", async () => {
-    const options = {
-      repoRoot,
-      siteUrl: `${SITE}/`,
-      fetch: vi.fn(async () => new Response("# Example\n\nMirrored content")) as unknown as typeof globalThis.fetch,
-    };
-    const files = await buildAgentMarkdownFiles(options);
     const server = await createServer({
       configFile: false,
       root: join(repoRoot, "website"),
@@ -244,6 +272,10 @@ describe("agent Markdown export", () => {
       const baseUrl = server.resolvedUrls!.local[0]!;
       for (const [path, canonical] of [
         ["/index.md", `${SITE}/en`],
+        ["/fr/index.md", `${SITE}/fr`],
+        ["/ja/blog/v3.md", `${SITE}/ja/blog/v3`],
+        ["/it/kb/best-astro-i18n-library.md", `${SITE}/it/kb/best-astro-i18n-library`],
+        ["/kb/best-astro-i18n-library.md", `${SITE}/en/kb/best-astro-i18n-library`],
         ["/basics.md", `${SITE}/en/basics`],
         ["/tanstack-start.md", `${SITE}/en/tanstack-start`],
       ]) {
@@ -267,7 +299,10 @@ describe("agent Markdown export", () => {
     const fetch = vi.fn(
       async () => new Response("nope", { status: 503 })
     ) as unknown as typeof globalThis.fetch;
-    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl: SITE, fetch, warn });
+    const siteUrl = "https://handbook.example";
+    const files = await buildAgentMarkdownFiles({ repoRoot, siteUrl, fetch, warn });
+    expect(files.get("fr/basics.md")).toContain(`Source: ${siteUrl}/fr/basics`);
+    expect(files.get("_headers")).toContain(`/fr/*.md\n  X-Markdown-Origin: ${siteUrl}\n`);
 
     expect(files.has("tanstack-start.md")).toBe(false);
     expect(files.has("basics.md")).toBe(true);

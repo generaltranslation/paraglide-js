@@ -15,7 +15,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 - Works with SSR and static output
 - Sets `<html lang>` per request and supports `hreflang` alternates for SEO
 
-[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/astro)
+[Source code](https://github.com/generaltranslation/paraglide-js/tree/main/examples/astro) · [Compare Astro i18n libraries](https://paraglidejs.com/kb/best-astro-i18n-library)
 
 > [!NOTE]
 > This example uses Astro's server output and Paraglide's server middleware.

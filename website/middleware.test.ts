@@ -103,6 +103,7 @@ describe("Vercel routing middleware", () => {
       "/llms-full.txt",
       "/robots.txt",
       "/sitemap.xml",
+      "/sitemap-kb.xml",
       "/ingest/e",
     ]) {
       const res = middleware(new Request(`https://paraglidejs.com${path}`));

@@ -1,6 +1,9 @@
 // Proxies /ingest/* to PostHog, handles always-prefixed locale routing, serves
 // static prerendered assets, and logs search/AI bot requests to PostHog.
+import { prefersMarkdown, withAccept } from "./markdown-response";
+import { markdownPathForRoute } from "../src/docs/markdown-path";
 import {
+  DEFAULT_SITE_URL,
   DEFAULT_LOCALE,
   extractLocaleFromPathname,
   getCookieLocale,
@@ -41,6 +44,12 @@ async function route(
   url: URL,
   env: Env,
 ): Promise<Response> {
+  const { locale: pathLocale, pathWithoutLocale } = extractLocaleFromPathname(url.pathname);
+  const read = request.method === "GET" || request.method === "HEAD";
+  if (read && pathLocale && isMirrorPath(pathWithoutLocale)) {
+    return markdownAsset(request, url, env);
+  }
+
   // Agent markdown (`/*.md`), `llms*.txt`, `robots.txt`, `sitemap.xml`, and
   // static assets stay unprefixed.
   if (isNonLocalizedPath(url.pathname)) {
@@ -56,7 +65,6 @@ async function route(
   }
 
   // Always-prefixed URLs: redirect unprefixed page requests to /:locale/...
-  const { locale: pathLocale } = extractLocaleFromPathname(url.pathname);
   if (!pathLocale && (request.method === "GET" || request.method === "HEAD")) {
     const preferredLocale =
       getCookieLocale(request) ??
@@ -74,6 +82,17 @@ async function route(
     });
   }
 
+  // /index.md represents the homepage, not a page at /index.
+  const canNegotiate = read && pathLocale && pathWithoutLocale !== "/index" &&
+    (pathWithoutLocale === "/" || isMirrorPath(pathWithoutLocale + ".md"));
+  if (canNegotiate && prefersMarkdown(request.headers.get("accept"))) {
+    const target = new URL(url);
+    target.pathname = markdownPathForRoute(pathWithoutLocale, pathLocale);
+    const mirror = await markdownAsset(new Request(target, request), target, env);
+    if (mirror.ok || mirror.status === 304) {
+      return withAccept(mirror, target.pathname);
+    }
+  }
   const assetResponse = await env.ASSETS.fetch(request);
   if (
     assetResponse.status === 404 &&
@@ -94,7 +113,25 @@ async function route(
     }
   }
 
-  return assetResponse;
+  return canNegotiate ? withAccept(assetResponse) : assetResponse;
+}
+
+function isMirrorPath(path: string) {
+  return /^\/(?:(?:blog|kb)\/)?[\w-]+\.md$/.test(path);
+}
+
+async function markdownAsset(request: Request, url: URL, env: Env) {
+  const response = await env.ASSETS.fetch(request);
+  if (!response.ok && response.status !== 304) return response;
+  const { locale } = extractLocaleFromPathname(url.pathname);
+  if (!locale) return response; // English files already have static headers.
+  const canonical = url.pathname === `/${locale}/index.md` ? `/${locale}` : url.pathname.slice(0, -3);
+  const headers = new Headers(response.headers);
+  headers.set("Content-Type", "text/markdown; charset=utf-8");
+  const origin = headers.get("X-Markdown-Origin") ?? DEFAULT_SITE_URL;
+  headers.delete("X-Markdown-Origin");
+  headers.set("Link", `<${origin}${canonical}>; rel="canonical"`);
+  return new Response(response.body, { status: response.status, headers });
 }
 
 function proxyPosthog(request: Request, url: URL) {
@@ -124,7 +161,7 @@ const BOT =
   /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider/;
 
 // Bots don't run the client-side analytics, so their requests for pages, `.md`
-// files, robots.txt and llms*.txt are sent as the same `$http_log` event that
+// files, sitemaps, robots.txt and llms*.txt are sent as the same `$http_log` event that
 // generaltranslation.com's Vercel log drain sends.
 async function logBotRequest(
   request: Request,
@@ -138,7 +175,9 @@ async function logBotRequest(
     url.hostname !== "paraglidejs.com" ||
     !BOT.test(userAgent.toLowerCase()) ||
     (file.includes(".") &&
-      !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file))
+      !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file) &&
+      url.pathname !== "/sitemap.xml" &&
+      url.pathname !== "/sitemap-kb.xml")
   ) {
     return;
   }

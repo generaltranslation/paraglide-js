@@ -110,7 +110,7 @@ export function DocsPageActions({
   const toggleRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const markdownPath = markdownPathForRoute(pagePath);
+  const markdownPath = markdownPathForRoute(pagePath, locale);
 
   const cancelPendingFocus = () => {
     if (focusRafRef.current !== null) {
@@ -199,17 +199,9 @@ export function DocsPageActions({
     const pageSource = listMarkdownPageSources().find(
       (entry) => entry.route === pagePath,
     );
-    const sourceUrl =
-      locale === DEFAULT_LOCALE
-        ? `${origin}${pagePath === "/" ? "" : pagePath}`
-        : `${origin}${withLocalePrefix(pagePath, locale)}`;
+    const sourceUrl = `${origin}${withLocalePrefix(pagePath, locale)}`;
     const body = pageSource
-      ? toAgentMarkdown(
-          rawMarkdown,
-          pageSource,
-          origin,
-          locale === DEFAULT_LOCALE ? undefined : { locale },
-        )
+      ? toAgentMarkdown(rawMarkdown, pageSource, origin, { locale })
       : rawMarkdown.trim();
     return `Source: ${sourceUrl}\n\n${body}\n`;
   };
@@ -230,7 +222,7 @@ export function DocsPageActions({
   const copyMarkdown = async (generation: number) => {
     setCopying(true);
     try {
-      // Non-English locales already have localized markdown in memory, whereas `.md` endpoints are English-only.
+      // Localized source is already in memory, so copying needs no extra request.
       if (locale !== DEFAULT_LOCALE) {
         await navigator.clipboard.writeText(formatLocalMarkdown());
       } else if (

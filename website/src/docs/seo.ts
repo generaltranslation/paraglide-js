@@ -59,7 +59,7 @@ export function buildPageHead(data: DocsPageData) {
     {
       rel: "alternate",
       type: "text/markdown",
-      href: markdownPathForRoute(data.pagePath),
+      href: markdownPathForRoute(data.pagePath, locale),
     },
   ];
 
