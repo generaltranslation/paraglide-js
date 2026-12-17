@@ -31,7 +31,7 @@ export default {
 
     const response = await route(request, url, env);
     ctx.waitUntil(
-      logBotRequest(request, url, response.status, env).catch((error) =>
+      logBotRequest(request, url, response, env).catch((error) =>
         console.error("Failed to log bot request", error),
       ),
     );
@@ -158,7 +158,7 @@ function proxyPosthog(request: Request, url: URL) {
 
 // The bot filter of PostHog's "AI bot access" dashboards.
 const BOT =
-  /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider/;
+  /bot|crawl|spider|chatgpt-user|claude-user|perplexity-user|mistralai-user|meta-externalfetcher|meta-externalagent|gemini|oai-operator|google-extended|bytespider|claude-code|opencode|claude-web|anthropic-ai|cohere-ai/;
 
 // Bots don't run the client-side analytics, so their requests for pages, `.md`
 // files, sitemaps, robots.txt and llms*.txt are sent as the same `$http_log` event that
@@ -166,14 +166,16 @@ const BOT =
 async function logBotRequest(
   request: Request,
   url: URL,
-  status: number,
+  served: Response,
   env: Env,
 ) {
   const userAgent = request.headers.get("user-agent") ?? "";
   const file = url.pathname.split("/").pop()!;
+  const markdown = /\.mdx?$/i.test(file);
   if (
     url.hostname !== "paraglidejs.com" ||
     !BOT.test(userAgent.toLowerCase()) ||
+    !markdown &&
     (file.includes(".") &&
       !/\.(html|md)$|^(robots|llms(-[a-z]+)?)\.txt$/.test(file) &&
       url.pathname !== "/sitemap.xml" &&
@@ -181,6 +183,22 @@ async function logBotRequest(
   ) {
     return;
   }
+  const accept = request.headers.get("accept");
+  const contentType = served.headers.get("content-type");
+  // The Worker sets Content-Location when it selects a Markdown asset.
+  // Check the actual media type and request too, including revalidation.
+  const negotiated =
+    (served.ok || served.status === 304) &&
+    served.headers.get("content-location")?.endsWith(".md") &&
+    contentType?.split(";", 1)[0]?.trim().toLowerCase() === "text/markdown" &&
+    accept?.split(",").some((range) => {
+      const [type, ...params] = range.toLowerCase().split(";");
+      if (type?.trim() !== "text/markdown") return false;
+      const q = params.find((part) => /^\s*q\s*=/.test(part));
+      if (!q) return true;
+      const weight = Number(q.slice(q.indexOf("=") + 1));
+      return weight > 0 && weight <= 1;
+    });
   const response = await fetch("https://us.i.posthog.com/i/v0/e/", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -196,7 +214,12 @@ async function logBotRequest(
         // Otherwise PostHog geolocates Cloudflare's IP.
         $geoip_disable: true,
         method: request.method,
-        status_code: status,
+        status_code: served.status,
+        accept: accept?.slice(0, 1024) ?? null,
+        response_content_type: contentType,
+        markdown_reason: markdown
+          ? "explicit_url"
+          : negotiated ? "accept_header" : "none",
         tracking_source: "cloudflare_paraglide_worker",
         is_tracking_test: false,
       },

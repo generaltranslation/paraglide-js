@@ -54,6 +54,165 @@ it("serves a localized bot page request and logs it to PostHog", async () => {
   });
 });
 
+it.each([
+  ["/en/basics", "text/html; charset=utf-8", "none"],
+  ["/basics.md", "text/markdown; charset=utf-8", "explicit_url"],
+  ["/missing.mdx", "text/html", "explicit_url"],
+])(
+  "logs format independently of the URL and Accept on %s",
+  async (path, contentType, reason) => {
+    const { response, posthog } = await visit(
+      `https://paraglidejs.com${path}?ignored=1`,
+      "OAI-SearchBot/1.0",
+      { accept: "text/markdown, text/html;q=0.9", cookie: "private=yes" },
+      async () =>
+        new Response("original", {
+          status: path === "/missing.mdx" ? 404 : 200,
+          headers: { "content-type": contentType },
+        })
+    );
+    expect(await response.text()).toBe("original");
+    expect(posthog).toHaveBeenCalledOnce();
+    const body = posthog.mock.calls[0]![1].body as string;
+    expect(body).not.toContain("private=yes");
+    expect(JSON.parse(body).properties).toMatchObject({
+      $pathname: path,
+      accept: "text/markdown, text/html;q=0.9",
+      response_content_type: contentType,
+      markdown_reason: reason,
+      status_code: path === "/missing.mdx" ? 404 : 200,
+    });
+  }
+);
+
+it("records negotiated Markdown at the original HTML URL", async () => {
+  const { posthog } = await visit(
+    "https://paraglidejs.com/fr/basics",
+    GPTBOT,
+    { accept: "text/markdown" },
+    async () => new Response("# Basics", {
+      headers: {
+        "Content-Location": "/fr/basics.md",
+        "Content-Type": "text/markdown; charset=utf-8",
+      },
+    }),
+  );
+  expect(JSON.parse(posthog.mock.calls[0]![1].body as string).properties).toMatchObject({
+    $pathname: "/fr/basics",
+    markdown_reason: "accept_header",
+  });
+});
+
+it.each([
+  ["text/markdown", "Text/Markdown; charset=utf-8", 200, "accept_header"],
+  ["text/markdown", "text/markdown", 304, "accept_header"],
+  ["text/markdown", "text/markdown-extra", 200, "none"],
+  ["text/markdown", "text/markdown", 503, "none"],
+  ["text/html", "text/markdown", 200, "none"],
+  ["*/*", "text/markdown", 200, "none"],
+  ["text/markdown;q=0", "text/markdown", 200, "none"],
+  ["text/markdown;q=2", "text/markdown", 200, "none"],
+  ["text/html;q=0.5, Text/Markdown;q=1", "text/markdown", 200, "accept_header"],
+])(
+  "classifies HEAD with %s returning %s (%i)",
+  async (accept, type, status, reason) => {
+    const posthog = vi.fn(
+      async (_url: string, _init: RequestInit) => new Response("ok"),
+    );
+    vi.stubGlobal("fetch", posthog);
+    const pending: Promise<unknown>[] = [];
+    const env = {
+      POSTHOG_KEY: "phc_test",
+      ASSETS: {
+        fetch: async () =>
+          new Response(null, {
+            status,
+            headers: { "Content-Location": "/basics.md", "Content-Type": type },
+          }),
+      },
+    };
+    const response = await worker.fetch(
+      new Request("https://paraglidejs.com/en/basics?private=query", {
+        method: "HEAD",
+        headers: {
+          accept,
+          "user-agent": "Claude-SearchBot",
+          cookie: "private=cookie",
+        },
+      }),
+      env,
+      { waitUntil: (promise) => pending.push(promise) },
+    );
+    await Promise.all(pending);
+    expect(response.status).toBe(status);
+    expect(response.body).toBeNull();
+    expect(posthog).toHaveBeenCalledOnce();
+    const body = posthog.mock.calls[0]![1].body as string;
+    expect(body).not.toContain("private=");
+    expect(JSON.parse(body).properties).toMatchObject({
+      $pathname: "/en/basics",
+      method: "HEAD",
+      status_code: status,
+      response_content_type: type,
+      markdown_reason: reason,
+    });
+  },
+);
+
+it("caps Accept and keeps the page readable when PostHog fails", async () => {
+  const accept = "text/html," + "x".repeat(1100);
+  const logError = vi.spyOn(console, "error").mockImplementation(() => {});
+  const posthog = vi.fn(
+    async (_url: string, _init: RequestInit) =>
+      new Response(null, { status: 503 }),
+  );
+  vi.stubGlobal("fetch", posthog);
+  const pending: Promise<unknown>[] = [];
+  try {
+    const response = await worker.fetch(
+      new Request("https://paraglidejs.com/en/basics", {
+        headers: { accept, "user-agent": "OpenCode/1.0" },
+      }),
+      {
+        ASSETS: { fetch: async () => new Response("page") },
+        POSTHOG_KEY: "phc_test",
+      },
+      { waitUntil: (promise) => pending.push(promise) },
+    );
+    await Promise.all(pending);
+    expect(await response.text()).toBe("page");
+    expect(posthog).toHaveBeenCalledOnce();
+    expect(
+      JSON.parse(posthog.mock.calls[0]![1].body as string).properties.accept,
+    ).toBe(accept.slice(0, 1024));
+    expect(logError).toHaveBeenCalledOnce();
+  } finally {
+    logError.mockRestore();
+  }
+});
+
+it("observes a coding agent without forcing a Markdown response", async () => {
+  const { response, posthog } = await visit(
+    "https://paraglidejs.com/en/basics",
+    "Claude-Code/2.0",
+    { accept: "text/markdown" },
+  );
+  expect(await response.text()).toBe("page");
+  expect(posthog).toHaveBeenCalledOnce();
+});
+
+it("keeps missing request and response headers null on a redirect", async () => {
+  const { posthog } = await visit("https://paraglidejs.com/basics");
+  expect(
+    JSON.parse(posthog.mock.calls[0]![1].body as string).properties
+  ).toMatchObject({
+    status_code: 307,
+    accept: null,
+    response_content_type: null,
+    markdown_reason: "none",
+  });
+});
+
 it("redirects unprefixed pages to the preferred locale with Vary and no-store", async () => {
   const { response: defaultRes } = await visit(
     "https://paraglidejs.com/basics?tab=1",
