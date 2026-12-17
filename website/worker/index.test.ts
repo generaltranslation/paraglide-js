@@ -85,6 +85,24 @@ it.each([
   }
 );
 
+it("records negotiated Markdown at the original HTML URL", async () => {
+  const { posthog } = await visit(
+    "https://paraglidejs.com/fr/basics",
+    GPTBOT,
+    { accept: "text/markdown" },
+    async () => new Response("# Basics", {
+      headers: {
+        "Content-Location": "/fr/basics.md",
+        "Content-Type": "text/markdown; charset=utf-8",
+      },
+    }),
+  );
+  expect(JSON.parse(posthog.mock.calls[0]![1].body as string).properties).toMatchObject({
+    $pathname: "/fr/basics",
+    markdown_reason: "accept_header",
+  });
+});
+
 it("observes a coding agent without forcing a Markdown response", async () => {
   const { response, posthog } = await visit(
     "https://paraglidejs.com/en/basics",
