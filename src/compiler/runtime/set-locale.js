@@ -165,15 +165,15 @@ export let setLocale = (newLocale, options) => {
     } else if (isCustomStrategy(strat) && customClientStrategies.has(strat)) {
       const handler = customClientStrategies.get(strat);
       if (handler) {
-        let result = handler.setLocale(newLocale);
-        // Handle async setLocale
-        if (result instanceof Promise) {
-          result = result.catch((error) => {
+        const result = handler.setLocale(newLocale);
+        // A promise from another realm has a different Promise constructor.
+        if (result && typeof result.then === "function") {
+          const promise = Promise.resolve(result).catch((error) => {
             throw new Error(`Custom strategy "${strat}" setLocale failed.`, {
               cause: error,
             });
           });
-          customSetLocalePromises.push(result);
+          customSetLocalePromises.push(promise);
         }
       }
     }

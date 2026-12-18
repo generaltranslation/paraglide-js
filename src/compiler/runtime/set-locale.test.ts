@@ -1,3 +1,4 @@
+import { runInNewContext } from "node:vm";
 import { newProject } from "@inlang/sdk";
 import { expect, test, vi } from "vitest";
 import { createParaglide } from "../create-paraglide.js";
@@ -711,6 +712,40 @@ test("awaits async setLocale functions to resolve in custom strategy", async () 
   // Verify that setLocale resolved before reload was called
   expect(window.location.reload).toHaveBeenCalledTimes(1);
   expect(customLocale1).toBe("de");
+});
+
+test("waits for a custom setLocale promise from another realm before reloading", async () => {
+  let locale = "en";
+  const reload = vi.fn(() => expect(locale).toBe("de"));
+  globalThis.window = { location: { reload } } as any;
+
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["custom-iframe", "baseLocale"],
+    isServer: "false",
+  });
+
+  const persistAsync: (persist: () => void) => Promise<void> = runInNewContext(
+    "(persist) => Promise.resolve().then(persist)"
+  );
+  runtime.defineCustomClientStrategy("custom-iframe", {
+    getLocale: () => locale,
+    setLocale: (newLocale) =>
+      persistAsync(() => {
+        locale = newLocale;
+      }),
+  });
+
+  const result = runtime.setLocale("de");
+  expect(result).toBeInstanceOf(Promise);
+  expect(reload).not.toHaveBeenCalled();
+  await result;
+  expect(reload).toHaveBeenCalledTimes(1);
 });
 
 test("awaits async setLocale functions to resolve in multiple custom strategies", async () => {
