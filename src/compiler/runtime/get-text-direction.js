@@ -1,5 +1,46 @@
 import { getLocale } from "./get-locale.js";
 
+// https://github.com/unicode-org/cldr/blob/main/common/properties/scriptMetadata.txt
+const rtlScripts = new Set([
+  "Adlm",
+  "Arab",
+  "Armi",
+  "Avst",
+  "Chrs",
+  "Cprt",
+  "Elym",
+  "Gara",
+  "Hatr",
+  "Hebr",
+  "Hung",
+  "Khar",
+  "Lydi",
+  "Mand",
+  "Mani",
+  "Mend",
+  "Merc",
+  "Mero",
+  "Narb",
+  "Nbat",
+  "Nkoo",
+  "Orkh",
+  "Ougr",
+  "Palm",
+  "Phli",
+  "Phlp",
+  "Phnx",
+  "Prti",
+  "Rohg",
+  "Samr",
+  "Sarb",
+  "Sidt",
+  "Sogd",
+  "Sogo",
+  "Syrc",
+  "Thaa",
+  "Yezi",
+]);
+
 const rtlLanguages = new Set([
   "ar",
   "dv",
@@ -17,8 +58,8 @@ const rtlLanguages = new Set([
 /**
  * Get writing direction for a locale.
  *
- * Uses `Intl.Locale` text info when available and falls back to a
- * language-based RTL check for runtimes without `getTextInfo()`.
+ * Uses `Intl.Locale` text info when available, then checks the explicit or
+ * inferred script. A language-based check remains available without script data.
  *
  * @example
  *   getTextDirection(); // "ltr" or "rtl" for current locale
@@ -39,6 +80,11 @@ export function getTextDirection(locale = getLocale()) {
 
     if (direction === "ltr" || direction === "rtl") {
       return direction;
+    }
+
+    const script = intlLocale.script ?? intlLocale.maximize?.().script;
+    if (script) {
+      return rtlScripts.has(script) ? "rtl" : "ltr";
     }
   } catch {
     // Ignore Intl.Locale parsing/runtime errors and use fallback below.
