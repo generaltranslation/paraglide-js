@@ -479,11 +479,43 @@ describe("ICU MessageFormat 1 styles, as imported by the ICU1 plugin", () => {
     expect((await run("number", "percent", 0.256)).output).toBe("26%");
   });
 
+  test("keeps style=unit when a unit option is provided", async () => {
+    const { code } = compilePattern({
+      pattern: [
+        {
+          type: "expression",
+          arg: { type: "variable-reference", name: "value" },
+          annotation: {
+            type: "function-reference",
+            name: "number",
+            options: [
+              { name: "style", value: { type: "literal", value: "unit" } },
+              { name: "unit", value: { type: "literal", value: "kilometer" } },
+            ],
+          },
+        },
+      ],
+      declarations: [{ type: "input-variable", name: "value" }],
+      locale: "en",
+    });
+    const { format } = await import(
+      "data:text/javascript;base64," +
+        btoa(
+          createRegistry() +
+            `export const format = (i) => ${code.replaceAll("__paraglideRegistry.", "")};`
+        )
+    );
+    expect(code).toContain('style: "unit", unit: "kilometer"');
+    expect(format({ value: 1234.5 })).toBe("1,234.5 km");
+  });
+
   test.each([
     // ICU number skeletons
     ["number", "::currency/EUR", 1234.5, "1,234.5"],
     // "currency" needs a "currency" option
     ["number", "currency", 1234.5, "1,234.5"],
+    // "unit" needs a "unit" option
+    ["number", "unit", 1234.5, "1,234.5"],
     // ICU time skeletons format like {d, time}
     [
       "time",
