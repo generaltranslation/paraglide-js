@@ -42,20 +42,33 @@ export function findMatchingRouteStrategy(url) {
     new URL(urlString, "http://example.com")
   );
   const canonicalUrl = deLocalizeUrl(publicUrl);
-  const candidateUrls =
+  const publicCandidates = getRouteStrategyCandidates(publicUrl);
+  const canonicalCandidates =
     canonicalUrl.href === publicUrl.href
-      ? [publicUrl]
-      : [publicUrl, canonicalUrl];
+      ? undefined
+      : new Set(getRouteStrategyCandidates(canonicalUrl));
+  const publicCandidateSet = canonicalCandidates
+    ? new Set(publicCandidates)
+    : undefined;
+  // Declaration order takes precedence across both URL forms.
+  const candidates = canonicalCandidates ? routeStrategies : publicCandidates;
   let match;
-  for (const candidateUrl of candidateUrls) {
-    for (const routeStrategy of getRouteStrategyCandidates(candidateUrl)) {
-      const pattern = getUrlPattern(routeStrategy.match, candidateUrl);
-      if (execUrlPattern(pattern, candidateUrl)) {
-        match = routeStrategy;
-        break;
-      }
+  for (const routeStrategy of candidates) {
+    if (
+      ((!publicCandidateSet || publicCandidateSet.has(routeStrategy)) &&
+        execUrlPattern(
+          getUrlPattern(routeStrategy.match, publicUrl),
+          publicUrl
+        )) ||
+      (canonicalCandidates?.has(routeStrategy) &&
+        execUrlPattern(
+          getUrlPattern(routeStrategy.match, canonicalUrl),
+          canonicalUrl
+        ))
+    ) {
+      match = routeStrategy;
+      break;
     }
-    if (match) break;
   }
 
   cachedRouteConfigVersion = configVersion;
