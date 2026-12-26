@@ -15,6 +15,18 @@ import {
 import { paraglideStaticPages } from "../ssg/static-pages";
 
 describe("Paraglide docs data helpers", () => {
+  it("reserves space for homepage badges and logos before they load", async () => {
+    const page = await loadDocsPage("/");
+    const intro = page.markdown.split("<h2")[0]!;
+    const images = intro.match(/<img\b[^>]*>/g) ?? [];
+
+    expect(images.length).toBeGreaterThan(0);
+    for (const image of images) {
+      expect(image).toMatch(/\swidth="[1-9]\d*"/);
+      expect(image).toMatch(/\sheight="[1-9]\d*"/);
+    }
+  });
+
   it("attributes the rendered homepage credit to the website without changing the README", async () => {
     const page = await loadDocsPage("/", "es");
 
