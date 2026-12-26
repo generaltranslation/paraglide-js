@@ -144,6 +144,9 @@ export default defineConfig(async ({ mode, command }: ConfigEnv) => {
     : [];
 
   return {
+    define: {
+      "import.meta.env.BUILD_YEAR": JSON.stringify(new Date().getUTCFullYear()),
+    },
     plugins: [
       paraglideVitePlugin({
         project: "./project.inlang",

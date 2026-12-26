@@ -1,3 +1,4 @@
+import { useHydrated } from "@tanstack/react-router";
 import { DISCORD_URL, GITHUB_REPOSITORY, NPM_URL } from "../site";
 import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
@@ -12,6 +13,11 @@ const GENERAL_TRANSLATION_FOOTER_URL =
   "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=footer";
 
 export function Footer() {
+  // Match prerendered HTML first, even when the build predates New Year's Day.
+  const currentYear = new Date().getFullYear();
+  const year = useHydrated()
+    ? currentYear
+    : (import.meta.env.BUILD_YEAR ?? currentYear);
   const currentLocale = getLocale();
   const activeLocale = isSupportedLocale(currentLocale)
     ? currentLocale
@@ -33,6 +39,7 @@ export function Footer() {
             </a>
             {m.footer_maintained_by_suffix()}
           </p>
+          <p>{m.footer_license({ year })}</p>
           <div>
             <a
               href={withLocalePrefix("/kb", activeLocale)}
