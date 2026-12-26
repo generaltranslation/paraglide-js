@@ -1,4 +1,3 @@
-import { useHydrated } from "@tanstack/react-router";
 import { DISCORD_URL, GITHUB_REPOSITORY, NPM_URL } from "../site";
 import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
@@ -13,11 +12,6 @@ const GENERAL_TRANSLATION_FOOTER_URL =
   "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=footer";
 
 export function Footer() {
-  // Match prerendered HTML first, even when the build predates New Year's Day.
-  const currentYear = new Date().getFullYear();
-  const year = useHydrated()
-    ? currentYear
-    : (import.meta.env.BUILD_YEAR ?? currentYear);
   const currentLocale = getLocale();
   const activeLocale = isSupportedLocale(currentLocale)
     ? currentLocale
@@ -25,7 +19,7 @@ export function Footer() {
 
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
-      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-slate-600 md:flex-row md:items-center md:justify-between">
+      <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-slate-600 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="flex flex-col gap-1.5">
           <p>
             {m.footer_maintained_by_prefix()}
@@ -37,9 +31,16 @@ export function Footer() {
             >
               General Translation
             </a>
-            {m.footer_maintained_by_suffix()}
+            {m.footer_maintained_by_suffix()}{" "}
+            <a
+              href={`${GITHUB_REPOSITORY}/blob/main/LICENSE`}
+              target="_blank"
+              rel="noreferrer"
+              className="whitespace-nowrap underline decoration-slate-300 underline-offset-2 hover:text-slate-950"
+            >
+              {m.footer_license()}
+            </a>
           </p>
-          <p>{m.footer_license({ year })}</p>
           <div>
             <a
               href={withLocalePrefix("/kb", activeLocale)}
