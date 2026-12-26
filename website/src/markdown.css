@@ -674,6 +674,11 @@
   background-color: transparent;
 }
 
+/* Badge counts can change width inside their reserved space. */
+.marketplace-markdown img[src^="https://img.shields.io/"] {
+  object-fit: contain;
+}
+
 /* Links containing images - inline with spacing */
 .marketplace-markdown a:has(> img) {
   display: inline-block;

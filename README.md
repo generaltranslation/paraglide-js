@@ -1,7 +1,9 @@
-[![NPM Downloads](https://img.shields.io/npm/dw/%40inlang%2Fparaglide-js?logo=npm&logoColor=red&label=npm%20downloads)](https://www.npmjs.com/package/@inlang/paraglide-js)
-[![GitHub Issues](https://img.shields.io/github/issues-closed/generaltranslation/paraglide-js?logo=github&color=purple)](https://github.com/generaltranslation/paraglide-js/issues)
-[![Contributors](https://img.shields.io/github/contributors/generaltranslation/paraglide-js?logo=github)](https://github.com/generaltranslation/paraglide-js/graphs/contributors)
-[![Discord](https://img.shields.io/discord/897438559458430986?logo=discord&logoColor=white&label=discord)](https://discord.gg/gdMPPWy57R)
+<p>
+  <a href="https://www.npmjs.com/package/@inlang/paraglide-js"><img src="https://img.shields.io/npm/dw/%40inlang%2Fparaglide-js?logo=npm&amp;logoColor=red&amp;label=npm%20downloads" alt="NPM Downloads" width="185" height="20"></a>
+  <a href="https://github.com/generaltranslation/paraglide-js/issues"><img src="https://img.shields.io/github/issues-closed/generaltranslation/paraglide-js?logo=github&amp;color=purple" alt="GitHub Issues" width="129" height="20"></a>
+  <a href="https://github.com/generaltranslation/paraglide-js/graphs/contributors"><img src="https://img.shields.io/github/contributors/generaltranslation/paraglide-js?logo=github" alt="Contributors" width="117" height="20"></a>
+  <a href="https://discord.gg/gdMPPWy57R"><img src="https://img.shields.io/discord/897438559458430986?logo=discord&amp;logoColor=white&amp;label=discord" alt="Discord" width="135" height="20"></a>
+</p>
 
 <h1 align="center">🪂 Paraglide JS</h1>
 <p align="center">
@@ -20,24 +22,24 @@
 
 <p align="center">
   <sub>Used in production by</sub><br/><br/>
-  <a href="https://www.starbucks.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/starbucks.svg?raw=true" alt="Starbucks" height="24"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.kraftheinz.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/kraft-heinz.png?raw=true" alt="Kraft Heinz" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.bose.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/bose.svg?raw=true" alt="Bose" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.disney.co.jp/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/disney.svg?raw=true" alt="Disney" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://ethz.ch/de.html"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/eth-zurich.svg?raw=true" alt="ETH Zurich" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://brave.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/brave.svg?raw=true" alt="Brave" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.michelin.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/michelin.svg?raw=true" alt="Michelin" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.idealista.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/idealista.svg?raw=true" alt="idealista" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.architonic.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/architonic.png?raw=true" alt="Architonic" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://lovable.dev/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/lovable.svg?raw=true" alt="Lovable" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://www.klaviyo.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/klaviyo.svg?raw=true" alt="Klaviyo" height="18"></a>&nbsp;&nbsp;&nbsp;
-  <a href="https://reland.com.br/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/reland.svg?raw=true" alt="Reland" height="18"></a>
+  <a href="https://www.starbucks.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/starbucks.svg?raw=true" alt="Starbucks" width="148" height="24"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.kraftheinz.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/kraft-heinz.png?raw=true" alt="Kraft Heinz" width="106" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.bose.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/bose.svg?raw=true" alt="Bose" width="153" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.disney.co.jp/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/disney.svg?raw=true" alt="Disney" width="42" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://ethz.ch/de.html"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/eth-zurich.svg?raw=true" alt="ETH Zurich" width="108" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://brave.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/brave.svg?raw=true" alt="Brave" width="58" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.michelin.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/michelin.svg?raw=true" alt="Michelin" width="99" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.idealista.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/idealista.svg?raw=true" alt="idealista" width="95" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.architonic.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/architonic.png?raw=true" alt="Architonic" width="17" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://lovable.dev/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/lovable.svg?raw=true" alt="Lovable" width="106" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.klaviyo.com/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/klaviyo.svg?raw=true" alt="Klaviyo" width="61" height="18"></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://reland.com.br/"><img src="https://github.com/generaltranslation/paraglide-js/blob/main/assets/used-by/reland.svg?raw=true" alt="Reland" width="126" height="18"></a>
 </p>
 
 <p align="center">
   <sub>Framework-authored and framework-tested</sub><br/><br/>
-  <a href="https://svelte.dev/docs/cli/paraglide"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" height="14" /> SvelteKit's official i18n integration</a><br/>
-  <a href="https://paraglidejs.com/blog/tanstack-ci"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" height="14" /> TanStack Router's e2e-tested i18n example</a>
+  <a href="https://svelte.dev/docs/cli/paraglide"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" width="14" height="14" /> SvelteKit's official i18n integration</a><br/>
+  <a href="https://paraglidejs.com/blog/tanstack-ci"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="14" height="14" /> TanStack Router's e2e-tested i18n example</a>
 </p>
 
 ## Code Preview

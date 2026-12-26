@@ -159,6 +159,11 @@ export default defineConfig(async ({ mode, command }: ConfigEnv) => {
         viteStaticCopy({
           targets: [
             ...getBlogAssetCopyTargets(),
+            {
+              src: join(websiteDir, "node_modules/inter-ui/LICENSE.txt"),
+              dest: "../client/assets",
+              rename: "inter-license.txt",
+            },
             ...["summary.csv", "results.json"].map((file) => ({
               src: join(websiteDir, "../benchmark/results", file),
               dest: "../client/benchmark-data",
