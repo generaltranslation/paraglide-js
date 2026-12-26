@@ -16,22 +16,26 @@ export function Footer() {
   const activeLocale = isSupportedLocale(currentLocale)
     ? currentLocale
     : DEFAULT_LOCALE;
+  const maintainer = "General Translation";
+  const [beforeMaintainer, afterMaintainer] = m
+    .footer_maintained_by({ maintainer })
+    .split(maintainer);
 
   return (
     <footer className="border-t border-slate-200 bg-slate-50">
       <div className="mx-auto flex max-w-7xl flex-col gap-4 px-6 py-10 text-sm text-slate-600 md:flex-row md:flex-wrap md:items-center md:justify-between">
         <div className="flex flex-col gap-1.5">
           <p>
-            {m.footer_maintained_by_prefix()}
+            {beforeMaintainer}
             <a
               href={GENERAL_TRANSLATION_FOOTER_URL}
               target="_blank"
               rel="noreferrer"
               className="underline decoration-slate-300 underline-offset-2 hover:text-slate-950"
             >
-              General Translation
+              {maintainer}
             </a>
-            {m.footer_maintained_by_suffix()}{" "}
+            {afterMaintainer}{" "}
             <a
               href={`${GITHUB_REPOSITORY}/blob/main/LICENSE`}
               target="_blank"
