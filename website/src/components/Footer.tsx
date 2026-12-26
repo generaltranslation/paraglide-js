@@ -55,7 +55,7 @@ export function Footer() {
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <LanguageSwitcher dropdownPosition="above" align="end" />
+          <LanguageSwitcher dropdownPosition="above" align="start" />
           <a href={GITHUB_REPOSITORY} target="_blank" rel="noreferrer" className="hover:text-slate-950">
             GitHub
           </a>
