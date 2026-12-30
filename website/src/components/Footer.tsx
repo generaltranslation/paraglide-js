@@ -68,9 +68,6 @@ export function Footer() {
           <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
             LinkedIn
           </a>
-          <a href="https://inlang.com" target="_blank" rel="noreferrer" className="hover:text-slate-950">
-            inlang
-          </a>
         </div>
       </div>
     </footer>

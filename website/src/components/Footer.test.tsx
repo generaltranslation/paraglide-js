@@ -30,13 +30,16 @@ describe("Footer", () => {
     expect(kbLink?.getAttribute("href")).toBe("/en/kb");
   });
 
-  it.each(SUPPORTED_LOCALES)("links to LinkedIn in %s", (locale) => {
+  it.each(SUPPORTED_LOCALES)("links to LinkedIn without promoting inlang in %s", (locale) => {
     const originalUrl = window.location.pathname + window.location.search;
     try {
       window.history.replaceState(null, "", `/${locale}`);
       expect(getLocale()).toBe(locale);
       const html = renderToStaticMarkup(<Footer />);
       const document = new DOMParser().parseFromString(html, "text/html");
+      expect(document.querySelector("footer")?.textContent).not.toMatch(/\binlang\b/i);
+      expect(document.querySelector('footer a[href^="https://inlang.com"]')).toBeNull();
+
       const links = Array.from(document.querySelectorAll("footer a")).filter(
         (link) => link.textContent?.trim() === "LinkedIn"
       );
