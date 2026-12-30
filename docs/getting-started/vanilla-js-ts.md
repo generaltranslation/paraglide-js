@@ -147,15 +147,13 @@ If you publish components that other apps use, compile messages into your packag
 
 ## Translate your messages
 
-Before you run this command, unset `INLANG_MACHINE_TRANSLATE_PROVIDER` or set it to `gt` in your shell. This variable overrides `--provider`.
-
 The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=vanilla-js-ts). It saves the translations in your files so you can review the changes in Git.
 
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, provider settings, coding agents, CI and other options.
 
 ## Next steps
 

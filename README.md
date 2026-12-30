@@ -9,7 +9,7 @@
 <p align="center">
   <strong>Build multilingual apps with type-safe messages.</strong>
   <br/>
-  Keep your translations in Git. Paraglide JS compiles them into functions for JavaScript and TypeScript.
+  Keep your translations in Git. Paraglide JS compiles them into functions for React, TanStack Start, SvelteKit, and any Vite app.
   <br/>
   <sub>Maintained by <a href="https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=hero">General Translation</a>. Created by <a href="https://inlang.com">inlang</a>.</sub>
 </p>
@@ -239,13 +239,11 @@ setLocale("de"); // Switch to German
 
 The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start). The command sends messages and any available code snippets to the selected provider. It saves translations in your files for review in Git.
 
-If your shell or CI sets `INLANG_MACHINE_TRANSLATE_PROVIDER`, it overrides `--provider`. For General Translation, unset the variable or set it to `gt` before running the command.
-
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-Sign in when prompted. See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, usage pricing and CI. You can also edit files by hand.
+Sign in when prompted. See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, provider settings, usage pricing and CI. You can also edit files by hand.
 
 To [check your translations](https://paraglidejs.com/checking-translations) locally, run `npx @inlang/cli check --project ./project.inlang`. Add the same command to your pull request workflow to check changes in CI.
 
@@ -341,7 +339,7 @@ Yes. Add the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messag
 
 ### What about dynamic or CMS-driven keys?
 
-Paraglide needs message keys at build time. For a dynamic menu, map each menu ID to a message function. For content you publish after the build, ask your CMS for the text in the active language.
+Paraglide needs message keys at build time. For a dynamic menu, map each menu ID to a message function. For content you publish after the build, ask your CMS for the text in the active language. If most of your translations are only known at runtime, a runtime i18n library may be a better fit.
 
 ### Can I migrate from i18next?
 

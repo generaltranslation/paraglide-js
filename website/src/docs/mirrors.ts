@@ -19,15 +19,13 @@ const translateMessagesOutro = (content: string) =>
   [
     "## Translate your messages",
     "",
-    "Before you run this command, unset `INLANG_MACHINE_TRANSLATE_PROVIDER` or set it to `gt` in your shell. This variable overrides `--provider`.",
-    "",
     `The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=${content}). It saves the translations in your files so you can review the changes in Git.`,
     "",
     "```bash",
     "npx @inlang/cli machine translate --project ./project.inlang --provider gt",
     "```",
     "",
-    "See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, usage pricing and CI.",
+    "See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, provider settings, usage pricing and CI.",
   ].join("\n");
 
 export const mirrorPages: Record<string, MirrorSpec> = {
