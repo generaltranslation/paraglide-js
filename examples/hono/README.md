@@ -248,7 +248,7 @@ The [example's smoke test](https://github.com/generaltranslation/paraglide-js/tr
 
 ## Translate your messages
 
-The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono). It saves the translations in your files so you can review the changes in Git.
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.
 
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang --provider gt

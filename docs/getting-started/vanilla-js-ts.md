@@ -147,7 +147,7 @@ If you publish components that other apps use, compile messages into your packag
 
 ## Translate your messages
 
-The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=vanilla-js-ts). It saves the translations in your files so you can review the changes in Git.
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=vanilla-js-ts). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.
 
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang --provider gt
