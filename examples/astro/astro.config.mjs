@@ -22,6 +22,9 @@ export default defineConfig({
     ],
   },
   output: "server",
+  // Astro 7 strips line breaks between inline elements by default, which joins
+  // adjacent links and buttons. `true` keeps the space between them.
+  compressHTML: true,
   security: {
     // Astro only trusts the Host header of listed domains. Form posts to any
     // other host fail the CSRF origin check. Add your production domain here.

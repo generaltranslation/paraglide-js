@@ -32,6 +32,9 @@ try {
   assert.match(en, /hreflang="de" href="https:\/\/example\.com\/de\/?"/);
   assert.match(en, /hreflang="x-default" href="https:\/\/example\.com\/"/);
 
+  // Adjacent inline elements keep the whitespace between them.
+  assert.match(en, /<\/button>\s+<button/);
+
   const de = await get("/de/");
   assert.match(de, /<html lang="de" dir="ltr"/);
   assert.match(de, /Hallo, Astronaut!/);
