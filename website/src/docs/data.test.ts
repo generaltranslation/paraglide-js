@@ -15,6 +15,29 @@ import {
 import { paraglideStaticPages } from "../ssg/static-pages";
 
 describe("Paraglide docs data helpers", () => {
+  it("renders videos and diagram sources without external component scripts", async () => {
+    const architecture = await loadDocsPage("/architecture");
+    expect(architecture.imports).toBeUndefined();
+    expect(architecture.markdown).toContain(
+      'src="https://www.youtube-nocookie.com/embed/PBhdb5AS0mk"'
+    );
+    expect(architecture.markdown).toContain("language-mermaid");
+    expect(architecture.markdown).toContain('data-mwc-alert="tip"');
+  });
+
+  it("includes both local example guides on the Next.js page", async () => {
+    const next = await loadDocsPage("/next-js");
+    expect(next.imports).toBeUndefined();
+    expect(next.headings).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ level: 2, text: "Next.js SSR example" }),
+        expect.objectContaining({ level: 2, text: "Next.js SSG example" }),
+      ])
+    );
+    expect(next.markdown).toContain("language-tsx");
+    expect(next.markdown).not.toContain("<!-- embed -->");
+  });
+
   it("reserves space for homepage badges and logos before they load", async () => {
     const page = await loadDocsPage("/");
     const intro = page.markdown.split("<h2")[0]!;

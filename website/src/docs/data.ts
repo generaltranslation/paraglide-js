@@ -1,4 +1,4 @@
-import { parse } from "@opral/markdown-wc";
+import { parse } from "../markdown";
 import { notFound, redirect } from "@tanstack/react-router";
 import manifestJson from "../../../marketplace-manifest.json";
 import {
@@ -8,6 +8,7 @@ import {
   SITE_URL,
 } from "../site";
 import { buildMirrorMarkdown, mirrorPages, type MirrorSpec } from "./mirrors";
+import { embedExampleReadmes } from "./agent-markdown";
 import {
   DEFAULT_LOCALE,
   isSupportedLocale,
@@ -323,7 +324,10 @@ async function loadMarkdownSource(source: string, locale: SupportedLocale) {
     return response.text();
   }
 
-  return getLocalizedDocMarkdown(source, locale);
+  const markdown = await getLocalizedDocMarkdown(source, locale);
+  return embedExampleReadmes(markdown, (path) =>
+    getLocalizedDocMarkdown(path, locale),
+  );
 }
 
 async function loadMirrorMarkdown(spec: MirrorSpec) {

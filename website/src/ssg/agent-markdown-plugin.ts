@@ -1,12 +1,13 @@
 import { existsSync, readdirSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import { parse } from "@opral/markdown-wc";
+import { parse } from "../markdown";
 import type { Plugin } from "vite";
 import {
   LLMS_FULL_FILE,
   agentSourceUrl,
   buildLlmsFullText,
+  embedExampleReadmes,
   listMarkdownPageSources,
   markdownPathForRoute,
   mirrorMarkdownForRoute,
@@ -119,7 +120,9 @@ export async function loadAgentMarkdownPages({
         const localized = join(repoRoot, "website/content-i18n", locale, page.source);
         const source = locale !== DEFAULT_LOCALE && existsSync(localized)
           ? localized : join(repoRoot, page.source);
-        markdown = await readFile(source, "utf8");
+        markdown = await embedExampleReadmes(await readFile(source, "utf8"), (path) =>
+          readFile(join(repoRoot, path), "utf8"),
+        );
         if (page.route.startsWith("/kb/") || page.route.startsWith("/blog/")) {
           markdown = await withArticleHeading(markdown);
         }

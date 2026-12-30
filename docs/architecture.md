@@ -2,13 +2,11 @@
 title: Architecture
 og:title: How It Works
 description: How Paraglide JS works - a compiler that generates tree-shakable translation functions for any JavaScript framework.
-imports:
-  - https://cdn.jsdelivr.net/npm/@opral/markdown-wc-doc-elements/dist/doc-video.js
 ---
 
 # Architecture
 
-<doc-video src="https://youtu.be/PBhdb5AS0mk"></doc-video>
+<iframe src="https://www.youtube-nocookie.com/embed/PBhdb5AS0mk" title="How Paraglide JS works" loading="lazy" style="width: 100%; aspect-ratio: 16 / 9;" allowfullscreen></iframe>
 
 Paraglide is a compiler-based i18n library. It compiles your translation files into JavaScript functions that you import and call like any other code.
 

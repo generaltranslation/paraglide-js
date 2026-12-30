@@ -66,6 +66,23 @@ export function mirrorMarkdownForRoute(route: string, exampleMarkdown: string) {
   return buildMirrorMarkdown(spec, exampleMarkdown);
 }
 
+// Marked links still work on GitHub. Inline the checked-in examples on the
+// site and in Markdown downloads, nesting their headings under the guide.
+export async function embedExampleReadmes(
+  markdown: string,
+  load: (path: string) => Promise<string>,
+) {
+  const pattern = /^<!-- embed -->\s*\[.*?\]\(\.\.\/\.\.\/(examples\/[\w-]+\/README\.md)\)$/gm;
+  for (const [link, path] of markdown.matchAll(pattern)) {
+    const example = stripFrontmatter(await load(path!));
+    const nested = mapOutsideCodeFences(example, (text) =>
+      text.replace(/^(#{1,5}) /gm, "#$1 "),
+    );
+    markdown = markdown.replace(link, () => nested.trimEnd());
+  }
+  return markdown;
+}
+
 /**
  * Prepares a page's source Markdown for readers outside the site: drops
  * frontmatter and makes links absolute, pointing at paraglidejs.com where the
