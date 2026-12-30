@@ -1,34 +1,16 @@
 /**
  * Interactive features for markdown content
- * - Mermaid diagrams and copy buttons for code blocks
+ * - Copy buttons for code blocks
  */
 import { m } from "../paraglide/messages";
 
 const COPY_BUTTON_CLASS = "mwc-copy-button";
 
-async function renderDiagram(pre: Element) {
-  const { default: mermaid } = await import("mermaid");
-  // Hydration or navigation may have replaced this block while loading Mermaid.
-  if (!pre.isConnected) return;
-
-  const diagram = document.createElement("div");
-  diagram.textContent = pre.textContent;
-  pre.replaceWith(diagram);
-  mermaid.initialize({ startOnLoad: false });
-  await mermaid.run({ nodes: [diagram] });
-}
-
-function enhanceCodeBlocks(root: Document | Element = document) {
+function ensureCopyButtons(root: Document | Element = document) {
   // Target all pre elements within marketplace-markdown that have code children
   const blocks = root.querySelectorAll(".marketplace-markdown pre:has(> code)");
   for (const pre of blocks) {
     if (pre.querySelector(`.${COPY_BUTTON_CLASS}`)) continue;
-    if (pre.querySelector("code.language-mermaid")) {
-      renderDiagram(pre).catch((error) =>
-        console.error("Failed to render diagram", error),
-      );
-      continue;
-    }
 
     const button = document.createElement("button");
     button.type = "button";
@@ -69,10 +51,10 @@ export function initMarkdownInteractive() {
   if (window.__inlangMarkdownInteractiveInitialized) return;
   window.__inlangMarkdownInteractiveInitialized = true;
 
-  enhanceCodeBlocks();
+  ensureCopyButtons();
   document.addEventListener("click", handleCopyClick);
 
   // Watch for new code blocks added to the DOM
-  const observer = new MutationObserver(() => enhanceCodeBlocks());
+  const observer = new MutationObserver(() => ensureCopyButtons());
   observer.observe(document.body, { childList: true, subtree: true });
 }

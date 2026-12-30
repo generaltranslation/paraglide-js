@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { parse } from "../markdown";
+import { parse } from "@opral/markdown-wc";
 import manifest from "../../../marketplace-manifest.json";
 import blogToc from "../../../blog/table_of_contents.json";
 import { SUPPORTED_LOCALES, withLocalePrefix } from "../i18n/config";

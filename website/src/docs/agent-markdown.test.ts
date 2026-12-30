@@ -233,8 +233,6 @@ describe("agent Markdown export", () => {
       "_headers",
     ]);
     expect(files.get("translating-messages.md")).toContain("General Translation");
-    expect(files.get("next-js.md")).toContain("## Next.js SSR example");
-    expect(files.get("next-js.md")).toContain("## Next.js SSG example");
     expect(files.get("tanstack-start.md")).toContain("# Paraglide JS for TanStack Start");
     expect(files.get("tanstack-start.md")).toContain("## Translate your messages");
     expect(files.get("kb/best-tanstack-start-i18n-library.md")).toContain(

@@ -1,6 +1,8 @@
 ---
 title: Server-Side Rendering
 description: Server-side rendering with Paraglide JS - AsyncLocalStorage, streaming SSR, hydration, and framework integration.
+imports:
+  - https://cdn.jsdelivr.net/npm/@opral/markdown-wc-doc-elements/dist/doc-video.js
 ---
 
 # Server-Side Rendering (SSR)
@@ -22,7 +24,7 @@ app.get("*", async (request) => {
 });
 ```
 
-<iframe src="https://www.youtube-nocookie.com/embed/RO_pMjSHgpI" title="How Paraglide's SSR middleware works" loading="lazy" style="width: 100%; aspect-ratio: 16 / 9;" allowfullscreen></iframe>
+<doc-video src="https://youtu.be/RO_pMjSHgpI"></doc-video>
 
 *Video: How Paraglide's SSR middleware works with locale detection and request isolation.*
 

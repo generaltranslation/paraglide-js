@@ -1,6 +1,6 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
-import { parse, parseMarkdown } from "../markdown";
+import { parse, parseMarkdown } from "@opral/markdown-wc";
 import manifest from "../../../marketplace-manifest.json";
 import blogToc from "../../../blog/table_of_contents.json";
 import { extractHeadingsAndInjectIds } from "../docs/data";
@@ -315,6 +315,38 @@ function findLineNumber(
   return fromStart !== -1 ? fromStart : bodyStartLine;
 }
 
+function sanitizeForMarkdownAst(body: string): string {
+  const lines = body.split("\n");
+  let fenceChar = "";
+  let fenceLen = 0;
+  return lines
+    .map((line) => {
+      const fenceMatch = line.match(/^\s*(`{3,}|~{3,})/);
+      if (fenceMatch) {
+        const marker = fenceMatch[1] ?? "";
+        const char = marker[0] ?? "";
+        if (!fenceChar) {
+          fenceChar = char;
+          fenceLen = marker.length;
+          return line;
+        }
+        if (char === fenceChar && marker.length >= fenceLen && /^\s*(`{3,}|~{3,})\s*$/.test(line)) {
+          fenceChar = "";
+          fenceLen = 0;
+          return line;
+        }
+      }
+      if (fenceChar) return "";
+      // Neutralize inline code spans (ignored by link extraction anyway) and
+      // self-closing HTML tags like <br /> or `<Trans />` that markdown-wc's
+      // strict AST pre-check rejects.
+      return line
+        .replace(/`+[^`]*`+/g, " ")
+        .replace(/<([A-Za-z][\w-]*)(\s[^<>]*?)?\/>/g, "<$1$2>");
+    })
+    .join("\n");
+}
+
 export function extractMarkdownLinks(
   body: string,
   bodyStartLine: number,
@@ -322,7 +354,7 @@ export function extractMarkdownLinks(
   const links: { href: string; line: number }[] = [];
   const lines = body.split("\n");
   const cursor = { index: 0 };
-  const ast = parseMarkdown(body) as MdastNode;
+  const ast = parseMarkdown(sanitizeForMarkdownAst(body)) as MdastNode;
 
   const definitions = new Map<string, string>();
   const collectDefinitions = (node: MdastNode) => {

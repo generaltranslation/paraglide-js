@@ -1,6 +1,8 @@
 ---
 title: Next.js
 description: Add i18n to Next.js with Paraglide JS - App Router, server components, SSR, SSG, and type-safe translations.
+imports:
+  - https://cdn.jsdelivr.net/npm/@opral/markdown-wc/dist/markdown-wc-embed.js
 ---
 
 <img src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/docs/getting-started/next-js-banner.png" alt="i18n library for next js" width="10000000px" />
@@ -16,11 +18,9 @@ Choose the setup that matches your application:
 
 Both setups use a `[locale]` root layout, await route parameters, and pass the locale explicitly to message functions and client components. This keeps server rendering, hydration, and client locale navigation consistent. The Webpack plugin requires `--webpack` for development and builds.
 
-<!-- embed -->
-[Next.js SSR example](../../examples/next-js-ssr/README.md)
+<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/next-js-ssr/README.md"></markdown-wc-embed>
 
-<!-- embed -->
-[Next.js SSG example](../../examples/next-js-ssg/README.md)
+<markdown-wc-embed src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/next-js-ssg/README.md"></markdown-wc-embed>
 
 ## Usage
 

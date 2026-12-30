@@ -1,4 +1,4 @@
-import { parse } from "../markdown";
+import { parse } from "@opral/markdown-wc";
 import { notFound } from "@tanstack/react-router";
 import categoriesJson from "../../../kb/categories.json";
 import { SITE_NAME, SITE_URL } from "../site";

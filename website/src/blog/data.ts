@@ -1,5 +1,5 @@
 import { markdownPathForRoute } from "../docs/agent-markdown";
-import { parse } from "../markdown";
+import { parse } from "@opral/markdown-wc";
 import { notFound } from "@tanstack/react-router";
 import authorsJson from "../../../blog/authors.json";
 import tocJson from "../../../blog/table_of_contents.json";
