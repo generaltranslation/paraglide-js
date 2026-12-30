@@ -430,6 +430,7 @@ We welcome contributions! See [CONTRIBUTING.md](https://github.com/generaltransl
 
 - [GitHub Issues](https://github.com/generaltranslation/paraglide-js/issues)
 - [Discord Community](https://discord.gg/gdMPPWy57R)
+- [LinkedIn](https://www.linkedin.com/company/paraglidejs/)
 
 ## License
 

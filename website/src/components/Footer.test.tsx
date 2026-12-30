@@ -2,6 +2,8 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { Footer } from "./Footer";
+import { getLocale } from "../paraglide/runtime";
+import { SUPPORTED_LOCALES } from "../i18n/config";
 
 describe("Footer", () => {
   it("links the maintainer and MIT license in the same paragraph", () => {
@@ -26,5 +28,34 @@ describe("Footer", () => {
       (link) => link.textContent?.trim() === "Knowledge Base"
     );
     expect(kbLink?.getAttribute("href")).toBe("/en/kb");
+  });
+
+  it.each(SUPPORTED_LOCALES)("links to LinkedIn in %s", (locale) => {
+    const originalUrl = window.location.pathname + window.location.search;
+    try {
+      window.history.replaceState(null, "", `/${locale}`);
+      expect(getLocale()).toBe(locale);
+      const html = renderToStaticMarkup(<Footer />);
+      const document = new DOMParser().parseFromString(html, "text/html");
+      const links = Array.from(document.querySelectorAll("footer a")).filter(
+        (link) => link.textContent?.trim() === "LinkedIn"
+      );
+
+      expect(
+        links.map((link) => ({
+          href: link.getAttribute("href"),
+          target: link.getAttribute("target"),
+          rel: link.getAttribute("rel"),
+        }))
+      ).toEqual([
+        {
+          href: "https://www.linkedin.com/company/paraglidejs/",
+          target: "_blank",
+          rel: "noreferrer",
+        },
+      ]);
+    } finally {
+      window.history.replaceState(null, "", originalUrl);
+    }
   });
 });

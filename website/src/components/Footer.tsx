@@ -1,4 +1,4 @@
-import { DISCORD_URL, GITHUB_REPOSITORY, NPM_URL } from "../site";
+import { DISCORD_URL, GITHUB_REPOSITORY, LINKEDIN_URL, NPM_URL } from "../site";
 import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
 import {
@@ -64,6 +64,9 @@ export function Footer() {
           </a>
           <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
             Discord
+          </a>
+          <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
+            LinkedIn
           </a>
           <a href="https://inlang.com" target="_blank" rel="noreferrer" className="hover:text-slate-950">
             inlang
