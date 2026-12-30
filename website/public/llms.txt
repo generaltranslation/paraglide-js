@@ -2,6 +2,8 @@
 
 Paraglide JS is a compiler-first internationalization library for React + Vite, TanStack Start, SvelteKit, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.
 
+[General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=llms-txt) maintains Paraglide JS and inlang. The inlang CLI can translate missing messages with General Translation and write the results to the files that Paraglide JS compiles.
+
 ## Documentation
 
 - [Full documentation as one Markdown file](https://paraglidejs.com/llms-full.txt): documentation, Knowledge Base articles and blog posts in English. English Markdown files use unprefixed paths such as https://paraglidejs.com/basics.md. Other languages use a locale prefix such as https://paraglidejs.com/fr/basics.md.
@@ -34,7 +36,9 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 - [Framework guides and library comparisons](https://paraglidejs.com/en/kb)
 - [All indexed Knowledge Base pages by language](https://paraglidejs.com/sitemap-kb.xml)
 
-## Source
+## Source and community
 
 - [Repository](https://github.com/generaltranslation/paraglide-js)
 - [npm package](https://www.npmjs.com/package/@inlang/paraglide-js)
+- [LinkedIn](https://www.linkedin.com/company/paraglidejs/)
+- [X](https://x.com/paraglidejs)

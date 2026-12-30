@@ -101,6 +101,10 @@ Second line.
     };
 
     expect(jsonLd["@type"]).toBe("SoftwareSourceCode");
+    expect(jsonLd.sameAs).toEqual(expect.arrayContaining([
+      "https://www.linkedin.com/company/paraglidejs/",
+      "https://x.com/paraglidejs",
+    ]));
     expect(jsonLd.maintainer).toEqual(generalTranslation);
     expect(jsonLd.publisher).toEqual(generalTranslation);
     expect(jsonLd.creator).toMatchObject({

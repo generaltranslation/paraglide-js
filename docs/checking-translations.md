@@ -35,7 +35,7 @@ missing-variable (2)
 
 All checks run by default. Pass one or more check flags, such as `--missing-translations` or `--unused-messages`, to run only those. See the [CLI documentation](https://inlang.com/m/2qj2w8pu/app-inlang-cli#check) for every check and option.
 
-`check` needs `@inlang/cli` 3.4.0 or later. If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest check`.
+`check` needs `@inlang/cli` 3.4.0 or later. If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest check --project ./project.inlang`.
 
 To translate your message files, use [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=checking-translations) through the inlang CLI (`npx @inlang/cli machine translate --project ./project.inlang`). See [Translating messages](./translating-messages) for setup and other options.
 

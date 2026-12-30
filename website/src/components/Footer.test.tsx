@@ -17,7 +17,7 @@ describe("Footer", () => {
     const [maintainerLink, licenseLink] = document.querySelectorAll("footer p a");
     expect(maintainerLink?.textContent).toBe("General Translation");
     expect(maintainerLink?.getAttribute("href")).toBe(
-      "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=footer"
+      "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=footer"
     );
     expect(licenseLink?.textContent).toBe("MIT License.");
     expect(licenseLink?.getAttribute("href")).toBe(
@@ -30,7 +30,7 @@ describe("Footer", () => {
     expect(kbLink?.getAttribute("href")).toBe("/en/kb");
   });
 
-  it.each(SUPPORTED_LOCALES)("links to LinkedIn without promoting inlang in %s", (locale) => {
+  it.each(SUPPORTED_LOCALES)("shows Paraglide social links in %s", (locale) => {
     const originalUrl = window.location.pathname + window.location.search;
     try {
       window.history.replaceState(null, "", `/${locale}`);
@@ -41,18 +41,26 @@ describe("Footer", () => {
       expect(document.querySelector('footer a[href^="https://inlang.com"]')).toBeNull();
 
       const links = Array.from(document.querySelectorAll("footer a")).filter(
-        (link) => link.textContent?.trim() === "LinkedIn"
+        (link) => ["LinkedIn", "X"].includes(link.textContent?.trim() ?? "")
       );
 
       expect(
         links.map((link) => ({
+          label: link.textContent?.trim(),
           href: link.getAttribute("href"),
           target: link.getAttribute("target"),
           rel: link.getAttribute("rel"),
         }))
       ).toEqual([
         {
+          label: "LinkedIn",
           href: "https://www.linkedin.com/company/paraglidejs/",
+          target: "_blank",
+          rel: "noreferrer",
+        },
+        {
+          label: "X",
+          href: "https://x.com/paraglidejs",
           target: "_blank",
           rel: "noreferrer",
         },
