@@ -222,22 +222,24 @@ to avoid locale-prefixed 404s (see
 [paraglide-js#503](https://github.com/generaltranslation/paraglide-js/issues/503)):
 
 ```diff
-// svelte.config.js
+// vite.config.ts
 import adapter from '@sveltejs/adapter-static';
-import { vitePreprocess } from '@sveltejs/vite-plugin-svelte';
+import { sveltekit } from '@sveltejs/kit/vite';
+import { defineConfig } from 'vite';
 
-const config = {
-  preprocess: vitePreprocess(),
-  kit: {
-    adapter: adapter(),
-+		paths: {
-+			relative: false
-+		}
-  }
-};
-
-export default config;
+export default defineConfig({
+  plugins: [
+    sveltekit({
+      adapter: adapter({ fallback: '200.html' }),
++			paths: {
++				relative: false
++			}
+    })
+  ]
+});
 ```
+
+In SvelteKit 2, set the same `paths` option under `kit` in `svelte.config.js`.
 
 ## Translate your messages
 

@@ -12,11 +12,11 @@
     "@inlang/paraglide-js": "workspace:*",
     "@inlang/plugin-i18next": "6.4.0",
     "typescript": "^5.7.2",
-    "vite": "^6.0.7"
+    "vite": "^6.4.6"
   },
   "dependencies": {
-    "i18next": "^24.2.2",
-    "i18next-fs-backend": "^2.6.0",
-    "i18next-http-backend": "^3.0.2"
+    "i18next": "^26.3.4",
+    "i18next-fs-backend": "^2.6.6",
+    "i18next-http-backend": "^4.0.4"
   }
 }

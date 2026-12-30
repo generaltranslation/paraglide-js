@@ -2,6 +2,7 @@
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
+/** @param {string} file */
 const page = (file) => readFileSync(new URL(`./build/${file}`, import.meta.url), 'utf8');
 
 const en = page('index.html');

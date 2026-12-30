@@ -6,3 +6,15 @@ packages:
   - "!examples/next-js-ssg"
   - "!examples/next-js-ssr"
   - "benchmark"
+
+# Security floors for indirect dependencies whose parents still cap below the
+# patched release. Remove an entry once its parent allows the fixed version.
+# Keep in sync with "pnpm.overrides" in package.json: pnpm 9 only reads that
+# one, and pnpm 11+ only reads this one.
+overrides:
+  "css-what@<8.1.0": "^8.1.0"
+  "domutils@<4.1.0": "^4.1.0"
+  "katex@<0.18.2": "^0.18.2"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  "parse5@>=7.0.0 <8.1.1": "^8.1.1"
+  "uuid@<11.1.1": "^11.1.1"

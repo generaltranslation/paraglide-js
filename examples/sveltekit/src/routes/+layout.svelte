@@ -1,7 +1,7 @@
 <script lang="ts">
   import { resolve } from '$app/paths';
   import { page } from '$app/state';
-  import { baseLocale, locales, localizeHref } from '$lib/paraglide/runtime';
+  import { baseLocale, locales, localizeHref } from '#lib/paraglide/runtime.js';
 
   let { children } = $props();
 

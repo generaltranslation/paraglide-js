@@ -22,5 +22,14 @@ export default defineConfig({
     ],
   },
   output: "server",
+  security: {
+    // Astro only trusts the Host header of listed domains. Form posts to any
+    // other host fail the CSRF origin check. Add your production domain here.
+    allowedDomains: [
+      { protocol: "https", hostname: "example.com" },
+      { hostname: "localhost" },
+      { hostname: "127.0.0.1" },
+    ],
+  },
   adapter: node({ mode: "standalone" }),
 });

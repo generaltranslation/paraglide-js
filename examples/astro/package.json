@@ -13,9 +13,9 @@
     "test": "astro sync && tsc --noEmit && node ./smoke-test.js"
   },
   "dependencies": {
-    "@astrojs/node": "^9.5.1",
-    "@astrojs/svelte": "^7.2.5",
-    "astro": "^5.16.8",
+    "@astrojs/node": "^11.2.0",
+    "@astrojs/svelte": "^9.1.7",
+    "astro": "^7.5.0",
     "svelte": "^5.46.1",
     "typescript": "^5.9.3"
   },

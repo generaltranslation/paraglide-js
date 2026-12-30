@@ -26,6 +26,6 @@
     "solid-js": "^1.9.10",
     "tailwindcss": "^4.3.2",
     "typescript": "^5.9.2",
-    "vite": "^8.1.4"
+    "vite": "^8.1.7"
   }
 }
