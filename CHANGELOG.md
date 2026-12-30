@@ -1,5 +1,11 @@
 # @inlang/paraglide-js
 
+## 3.5.2
+
+### Patch Changes
+
+- d07f967: Require `semver` 7.8.6 or later, which includes the fix for a published security advisory.
+
 ## 3.5.1
 
 ### Patch Changes
