@@ -1,8 +1,11 @@
 # Paraglide JS
 
-Paraglide JS is a compiler-first internationalization library for React + Vite, TanStack Start, SvelteKit, Vite, React Router, Next.js, Astro, and vanilla JavaScript or TypeScript apps.
+Paraglide JS compiles translations into type-safe functions. Use them in JavaScript or TypeScript. Your bundler can remove unused messages. Paraglide supports localized routes and server-side rendering.
 
-[General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=llms-txt) maintains Paraglide JS and inlang. The inlang CLI can translate missing messages with General Translation and write the results to the files that Paraglide JS compiles.
+[General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=llms-txt) maintains Paraglide JS and inlang. The inlang CLI can fill in missing messages with General Translation. Review the changes in Git before you ship.
+
+- Run `npx @inlang/cli check --project ./project.inlang` locally. The check requires no account. Add the same command to your pull request workflow for CI. Finding unused keys requires the message matcher.
+- Before translating, confirm which service should receive messages and any available code snippets. For General Translation, use `npx @inlang/cli machine translate --project ./project.inlang --provider gt --no-browser`. Follow the sign-in instructions if prompted. See the translation guide for project selection and credentials.
 
 ## Documentation
 
@@ -20,7 +23,7 @@ Paraglide JS is a compiler-first internationalization library for React + Vite, 
 - [Benchmark and reproduction](https://paraglidejs.com/en/benchmark)
 - [Quick Start](https://paraglidejs.com/en/basics)
 - [Translating messages: General Translation through the inlang CLI (recommended), Fink, or by hand](https://paraglidejs.com/en/translating-messages)
-- [Checking translations: find unused translation keys, missing translations and missing variables, and fail CI](https://paraglidejs.com/en/checking-translations)
+- [Checking translations locally and in CI](https://paraglidejs.com/en/checking-translations)
 - [React + Vite](https://paraglidejs.com/en/react)
 - [SvelteKit](https://paraglidejs.com/en/sveltekit)
 - [TanStack Router](https://paraglidejs.com/en/tanstack-router)

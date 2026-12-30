@@ -12,7 +12,7 @@ describe("Footer", () => {
 
     const credit = document.querySelector("footer p");
     expect(credit?.textContent).toBe(
-      "Paraglide JS is maintained by General Translation. MIT License."
+      "General Translation maintains Paraglide JS. MIT License."
     );
     const [maintainerLink, licenseLink] = document.querySelectorAll("footer p a");
     expect(maintainerLink?.textContent).toBe("General Translation");

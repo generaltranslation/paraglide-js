@@ -1,18 +1,13 @@
 ---
 title: "Checking Translations: Find Missing and Unused Translation Keys"
-description: Find unused translation keys, missing translations and missing variables in a Paraglide JS project with one command, and fail CI when a translation is missing.
+description: Check Paraglide JS messages for missing translations and variables. Find unused keys with the message matcher and run the checks in CI.
 ---
 
 # Checking Translations
 
-Use `inlang check` to find unused translation keys, find missing translations and fail CI when a translation is missing. It works in any Paraglide JS project, such as SvelteKit, React, TanStack Start, Next.js and Astro.
+Use the [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) to check translations locally without an account. Add the same command to your pull request workflow to catch issues in CI.
 
-The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli)'s `check` command finds problems in your translations before they ship:
-
-- missing and empty translations and forms
-- missing or unknown variables, and missing markup
-- missing plural or select forms and selectors
-- messages your source code no longer uses
+The CLI checks for missing or empty translations, missing or unknown variables, missing markup and incomplete plural or select forms. With the [message matcher](#unused-messages), it also finds unused keys.
 
 ```sh
 npx @inlang/cli check --project ./project.inlang
@@ -33,11 +28,11 @@ missing-variable (2)
   missing-variable     2
 ```
 
-All checks run by default. Pass one or more check flags, such as `--missing-translations` or `--unused-messages`, to run only those. See the [CLI documentation](https://inlang.com/m/2qj2w8pu/app-inlang-cli#check) for every check and option.
+All available checks run by default. Pass one or more check flags, such as `--missing-translations` or `--unused-messages`, to run only those. See the [CLI documentation](https://inlang.com/m/2qj2w8pu/app-inlang-cli#check) for every check and option.
 
 `check` needs `@inlang/cli` 3.4.0 or later. If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest check --project ./project.inlang`.
 
-To translate your message files, use [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=checking-translations) through the inlang CLI (`npx @inlang/cli machine translate --project ./project.inlang`). See [Translating messages](./translating-messages) for setup and other options.
+To translate your message files, use [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=checking-translations) through the inlang CLI (`npx @inlang/cli machine translate --project ./project.inlang --provider gt`). See [Translating messages](./translating-messages) for setup and other options.
 
 > [!NOTE]
 > `inlang validate` and `inlang lint` are deprecated. `inlang lint` does nothing and exits with `0`, so replace it with `inlang check` in your scripts and CI.

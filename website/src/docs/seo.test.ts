@@ -70,7 +70,7 @@ Second line.
         pagePath: "/",
         rawMarkdown: "[![NPM Downloads](https://example.com)](https://example.com)",
       })
-    ).toContain("Compiler-first i18n");
+    ).toContain("Paraglide JS compiles translations");
   });
 
   it("uses route-specific descriptions for API reference pages", () => {

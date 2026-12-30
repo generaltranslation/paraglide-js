@@ -248,10 +248,10 @@ The [example's smoke test](https://github.com/generaltranslation/paraglide-js/tr
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono). It saves the translations in your files so you can review the changes in Git.
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
 See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.

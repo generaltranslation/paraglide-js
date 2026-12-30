@@ -48,6 +48,10 @@ export function buildPageHead(data: DocsPageData) {
   const description = getDescription(data);
   const canonicalUrl = canonicalUrlForPath(data.pagePath, locale);
   const image = getImage(data);
+  const imageAlt =
+    image === DEFAULT_OG_IMAGE
+      ? m.seo_twitter_image_alt({}, { locale })
+      : pageTitle;
   const subpageTitle = getSubpageTitle(data);
   const links: Array<{
     rel: string;
@@ -121,12 +125,10 @@ export function buildPageHead(data: DocsPageData) {
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: OG_LOCALE_MAP[locale] },
       { property: "og:image", content: image },
+      { property: "og:image:alt", content: imageAlt },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: image },
-      {
-        name: "twitter:image:alt",
-        content: m.seo_twitter_image_alt({}, { locale }),
-      },
+      { name: "twitter:image:alt", content: imageAlt },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: description },
       { name: "twitter:site", content: "@paraglidejs" },
