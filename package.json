@@ -41,7 +41,7 @@
     "build": "npm run env-variables && tsc --build && node ./scripts/copy-declaration-templates.js && npm run generate-api-docs",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "generate-api-docs": "typedoc",
+    "generate-api-docs": "node --import ./scripts/typedoc-minimatch-compat.js ./node_modules/typedoc/bin/typedoc",
     "test:framework": "pnpm -r --filter \"./framework/**\" --if-present --workspace-concurrency=1 test",
     "test:examples": "pnpm -r --filter \"./examples/**\" --if-present test",
     "test:website": "pnpm --filter @inlang/paraglide-js-website test",
@@ -92,6 +92,7 @@
     "eslint": "10.17.0",
     "eslint9": "npm:eslint@^9.39.5",
     "memfs": "4.17.0",
+    "minimatch": "^11.0.8",
     "oxlint": "^1.88.0",
     "prettier": "^3.4.2",
     "rolldown": "1.0.0-beta.1",
@@ -101,6 +102,16 @@
     "typescript": "5.9.2",
     "vite": "8.1.7",
     "vitest": "4.1.12"
+  },
+  "pnpm": {
+    "overrides": {
+      "css-what@<8.1.0": "^8.1.0",
+      "domutils@<4.1.0": "^4.1.0",
+      "katex@<0.18.2": "^0.18.2",
+      "minimatch@>=7.0.0 <11.0.8": "^11.0.8",
+      "parse5@>=7.0.0 <8.1.1": "^8.1.1",
+      "uuid@<11.1.1": "^11.1.1"
+    }
   },
   "keywords": [
     "inlang",
