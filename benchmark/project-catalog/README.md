@@ -51,7 +51,7 @@ been written, so these are warm filesystem-cache measurements.
 The baseline compiler was built at `7a72c0cf95b5f3e527ecfc3350903ba559e4a797`
 (its compiler source matches the current main base `239411bb`); the candidate
 uses this PR and SDK commit `1102ccee29024d0598f46007cbaddbf7797efce5`
-([SDK PR #4501](https://github.com/opral/inlang/pull/4501)). These totals compare
+([SDK PR #4501](https://github.com/generaltranslation/inlang/pull/4501)). These totals compare
 the installed stacks. The SDK PR separately compares both loader APIs from the
 same SDK build, reporting settings plus nested bundles ready in 3.20 s → 0.25 s
 and 5.96 s → 0.51 s for the two sizes.

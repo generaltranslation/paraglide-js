@@ -356,7 +356,7 @@ test("redirects to localized URL when non-URL strategy determines locale", async
   });
 
   expect(response instanceof Response).toBe(true);
-  // needs to be 307 status code https://github.com/opral/inlang-paraglide-js/issues/416
+  // needs to be 307 status code https://github.com/generaltranslation/paraglide-js/issues/416
   expect(response.status).toBe(307); // Redirect status code
   expect(response.headers.get("Location")).toBe(
     "https://example.com/fr/some-path"
@@ -408,7 +408,7 @@ test("call onRedirect callback when redirecting to new url", async () => {
   );
 
   expect(response instanceof Response).toBe(true);
-  // needs to be 307 status code https://github.com/opral/inlang-paraglide-js/issues/416
+  // needs to be 307 status code https://github.com/generaltranslation/paraglide-js/issues/416
   expect(response.status).toBe(307); // Redirect status code
   expect(response.headers.get("Location")).toBe(
     "https://example.com/fr/some-path"
@@ -1173,7 +1173,7 @@ test("works with sequential parallel requests using disableAsyncLocalStorage", a
   expect(runtime.getLocale()).toBe("fr");
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/442
+// https://github.com/generaltranslation/paraglide-js/issues/442
 test("falls back to next strategy when cookie contains invalid locale", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -1315,7 +1315,7 @@ test("prevents redirect loops by normalizing URLs with trailing slashes in diffe
   );
 });
 
-// https://github.com/opral/paraglide-js/issues/473
+// https://github.com/generaltranslation/paraglide-js/issues/473
 test("canonicalizes translated pathnames with the configured trailing slash policy", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -1956,7 +1956,7 @@ test.each(
   }
 );
 
-// https://github.com/opral/inlang-paraglide-js/issues/477
+// https://github.com/generaltranslation/paraglide-js/issues/477
 test("does not catch errors thrown by downstream resolve call", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -2124,7 +2124,7 @@ test("middleware handles async custom strategy errors gracefully", async () => {
   ).rejects.toThrow("Database connection failed");
 });
 
-// https://github.com/opral/paraglide-js/issues/573
+// https://github.com/generaltranslation/paraglide-js/issues/573
 test("falls back to original request when cloning fails (e.g., TanStack Start custom Request)", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -2159,7 +2159,7 @@ test("falls back to original request when cloning fails (e.g., TanStack Start cu
   expect(await response.text()).toBe("Success");
 });
 
-// https://github.com/opral/paraglide-js/issues/652
+// https://github.com/generaltranslation/paraglide-js/issues/652
 test("falls back to original request when cloning a rewritten request fails", async () => {
   const runtime = await createParaglide({
     blob: await newProject({

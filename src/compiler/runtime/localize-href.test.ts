@@ -404,7 +404,7 @@ test("returns an absolute href if the provided href is relative but the origin o
   );
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/362
+// https://github.com/generaltranslation/paraglide-js/issues/362
 test("adding a base path", async () => {
   const base = "shop";
 

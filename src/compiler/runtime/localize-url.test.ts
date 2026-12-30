@@ -136,7 +136,7 @@ test("pathname based localization", async () => {
   );
 });
 
-// https://github.com/opral/paraglide-js/issues/473
+// https://github.com/generaltranslation/paraglide-js/issues/473
 test("normalizes trailing slashes before matching translated pathnames", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -679,7 +679,7 @@ test("normalizes mixed-case explicit locales for custom url patterns", async () 
   ).toBe("https://example.com/about");
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/381
+// https://github.com/generaltranslation/paraglide-js/issues/381
 test.each([
   // empty url pattern will set TREE_SHAKE_DEFAULT_ULR_PATTERN_USED to true
   {},
@@ -806,7 +806,7 @@ test("auto fills the url base path", async () => {
   );
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/454
+// https://github.com/generaltranslation/paraglide-js/issues/454
 test("works with no trailing slash at the end", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -836,7 +836,7 @@ test("works with no trailing slash at the end", async () => {
   );
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/452#issuecomment-2715761308
+// https://github.com/generaltranslation/paraglide-js/issues/452#issuecomment-2715761308
 test("falls through if no match is found", async () => {
   const runtime = await createParaglide({
     blob: await newProject({
@@ -928,7 +928,7 @@ test("does not cache base-relative patterns containing protocol syntax", async (
   ).toBe("https://example.com/de/specific-path");
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/456
+// https://github.com/generaltranslation/paraglide-js/issues/456
 test("routing to a 404 page", async () => {
   const runtime = await createParaglide({
     blob: await newProject({

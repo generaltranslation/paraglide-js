@@ -341,7 +341,7 @@ test("routeStrategies can override strategy order for matching routes", async ()
   expect(runtime.extractLocaleFromRequest(request)).toBe("de");
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/436
+// https://github.com/generaltranslation/paraglide-js/issues/436
 test("preferredLanguage precedence over url", async () => {
   const runtime = await createParaglide({
     blob: await newProject({

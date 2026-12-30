@@ -78,7 +78,7 @@ export let setLocale = (newLocale, options) => {
     optionsWithDefaults.reload = true;
   }
   // locale is already set
-  // https://github.com/opral/inlang-paraglide-js/issues/430
+  // https://github.com/generaltranslation/paraglide-js/issues/430
   /** @type {Locale | undefined} */
   let currentLocale;
   try {

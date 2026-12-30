@@ -101,7 +101,7 @@ Give independently evolving messages their own IDs, even when their current sour
 }
 ```
 
-See the [message reuse rationale](https://github.com/opral/inlang/issues/4032) for a concrete example.
+See the [message reuse rationale](https://github.com/generaltranslation/inlang/issues/4032) for a concrete example.
 
 ## Flat vs nested key structure
 

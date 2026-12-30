@@ -144,7 +144,7 @@ export function localizeUrl(url, options) {
 }
 
 /**
- * https://github.com/opral/inlang-paraglide-js/issues/381
+ * https://github.com/generaltranslation/paraglide-js/issues/381
  *
  * @param {string | { readonly href: string }} url
  * @param {Locale} locale

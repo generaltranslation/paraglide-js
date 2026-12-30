@@ -92,8 +92,8 @@ export async function writeOutput(args: {
 
   // clear the output directory
   //
-  // disabled because of https://github.com/opral/inlang-paraglide-js/issues/350
-  // and re-enabled because of https://github.com/opral/inlang-paraglide-js/issues/420
+  // disabled because of https://github.com/generaltranslation/paraglide-js/issues/350
+  // and re-enabled because of https://github.com/generaltranslation/paraglide-js/issues/420
   if (args.cleanDirectory) {
     await args.fs.rm(args.directory, { recursive: true, force: true });
   }

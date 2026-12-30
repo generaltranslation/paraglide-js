@@ -1,7 +1,7 @@
 /**
  * Turns an unsafe module id like `helloWorld🍌` into a safe one like `helloworld__`.
  *
- * Mainly exists to support https://github.com/opral/inlang-paraglide-js/issues/285
+ * Mainly exists to support https://github.com/generaltranslation/paraglide-js/issues/285
  */
 export function toSafeModuleId(id: string): string {
   // Most catalog keys already are module identifiers. Avoid a lowercase copy,
@@ -154,6 +154,6 @@ const reservedJsKeywords = [
   "protected",
   "public",
 
-  // https://github.com/opral/inlang-paraglide-js/issues/331
+  // https://github.com/generaltranslation/paraglide-js/issues/331
   "then",
 ];

@@ -13,7 +13,7 @@ import { extractLocaleForStrategy } from "./extract-locale-from-request.js";
  * The function goes through the strategies in the order they are defined, awaiting
  * custom server strategies and resolving built-in strategies like `extractLocaleFromRequest`.
  *
- * @see {@link https://github.com/opral/inlang-paraglide-js/issues/527#issuecomment-2978151022}
+ * @see {@link https://github.com/generaltranslation/paraglide-js/issues/527#issuecomment-2978151022}
  *
  * @example
  *   // Basic usage

@@ -185,7 +185,7 @@ test("evaluates formatter options that reference earlier local variables", async
 });
 
 test("compiles pattern-level annotations to registry calls", async () => {
-  // https://github.com/opral/paraglide-js/issues/694
+  // https://github.com/generaltranslation/paraglide-js/issues/694
   // i18next's `{{count, number}}` imports as an expression with a
   // function-reference annotation directly on the pattern.
   const declarations: Declaration[] = [
@@ -532,7 +532,7 @@ test("numeric literal matches accept number and string inputs without loose coer
   expect(numeric_select_message({ input: true })).toBe("Fallback");
 });
 
-// https://github.com/opral/paraglide-js/issues/682
+// https://github.com/generaltranslation/paraglide-js/issues/682
 test("infinity input matches accept number and string inputs", async () => {
   const declarations: Declaration[] = [
     { type: "input-variable", name: "capacity" },
@@ -629,7 +629,7 @@ test("infinity input matches accept number and string inputs", async () => {
   );
 });
 
-// https://github.com/opral/paraglide-js/issues/571
+// https://github.com/generaltranslation/paraglide-js/issues/571
 test("compiles a message that can be parsed as JSON", async () => {
   const declarations: Declaration[] = [];
   const message: Message = {
@@ -846,7 +846,7 @@ test("only emits input arguments when inputs exist", async () => {
   );
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/379
+// https://github.com/generaltranslation/paraglide-js/issues/379
 test("compiles messages that use plural()", async () => {
   const declarations: Declaration[] = [
     { type: "input-variable", name: "count" },

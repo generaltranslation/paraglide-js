@@ -104,7 +104,7 @@ export async function createParaglide(
 			if (typeof prop === 'string' && prop !== 'then') {
 				throw new Error(
 					"Message functions are not available in createParaglideModule. " +
-					"Upvote and explain your use case in https://github.com/opral/inlang-paraglide-js/issues/471"
+					"Upvote and explain your use case in https://github.com/generaltranslation/paraglide-js/issues/471"
 				);
 			}
 			return undefined;

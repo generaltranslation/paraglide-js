@@ -402,7 +402,7 @@ Yes. Paraglide can compile existing i18next translation files through the [i18ne
 
 ## Ecosystem
 
-Paraglide compiles messages from [inlang](https://github.com/opral/inlang), the open project file format for localization. In concrete terms, `project.inlang/settings.json` defines your locales, plugins, and translation file patterns; your translations stay as version-controlled files in your repo, such as `messages/en.json`, `locales/en.json`, or XLIFF files. Existing formats can be imported/exported through plugins. No account required; inlang tools are optional:
+Paraglide compiles messages from [inlang](https://github.com/generaltranslation/inlang), the open project file format for localization. In concrete terms, `project.inlang/settings.json` defines your locales, plugins, and translation file patterns; your translations stay as version-controlled files in your repo, such as `messages/en.json`, `locales/en.json`, or XLIFF files. Existing formats can be imported/exported through plugins. No account required; inlang tools are optional:
 
 | Tool                                                                    | Description                                      |
 | ----------------------------------------------------------------------- | ------------------------------------------------ |

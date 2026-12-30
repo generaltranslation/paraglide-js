@@ -10,7 +10,7 @@ Servers send text too: API error messages, validation errors, emails, push notif
 
 This guide builds one Hono app that runs on both Node.js and Cloudflare Workers. It detects each request's locale from a cookie or the `Accept-Language` header and renders emails in the recipient's language.
 
-**[Runnable Hono example](https://github.com/opral/paraglide-js/tree/main/examples/hono)** · **[Middleware reference](https://paraglidejs.com/middleware)** · **[Express, Fastify and Elysia](https://paraglidejs.com/standalone-servers)**
+**[Runnable Hono example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/hono)** · **[Middleware reference](https://paraglidejs.com/middleware)** · **[Express, Fastify and Elysia](https://paraglidejs.com/standalone-servers)**
 
 ## 1. Install
 
@@ -244,7 +244,7 @@ const response = await app.request("/", {
 console.log(await response.json()); // { locale: "de", message: "Hallo World!" }
 ```
 
-The [example's smoke test](https://github.com/opral/paraglide-js/tree/main/examples/hono/scripts/smoke.js) also checks that concurrent requests keep their own locale.
+The [example's smoke test](https://github.com/generaltranslation/paraglide-js/tree/main/examples/hono/scripts/smoke.js) also checks that concurrent requests keep their own locale.
 
 ## Translate your messages
 

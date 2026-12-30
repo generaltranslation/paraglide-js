@@ -82,7 +82,7 @@ export let getLocale = () => {
   if (resolved) {
     if (!localeInitiallySet) {
       _locale = resolved;
-      // https://github.com/opral/inlang-paraglide-js/issues/455
+      // https://github.com/generaltranslation/paraglide-js/issues/455
       localeInitiallySet = true;
       setLocale(resolved, { reload: false });
     }

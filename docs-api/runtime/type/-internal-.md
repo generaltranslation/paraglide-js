@@ -805,7 +805,7 @@ The extracted locale.
 
 ### See
 
-[https://github.com/opral/inlang-paraglide-js/issues/527#issuecomment-2978151022](https://github.com/opral/inlang-paraglide-js/issues/527#issuecomment-2978151022)
+[https://github.com/generaltranslation/paraglide-js/issues/527#issuecomment-2978151022](https://github.com/generaltranslation/paraglide-js/issues/527#issuecomment-2978151022)
 
 ### Examples
 

@@ -188,7 +188,7 @@ export const compileCatalog = async (args: {
   // CommonJS in Node — even when the consuming project is `type: "module"`.
   // Without it, the generated ESM `.js` files in `messages/` would be treated
   // as CommonJS and fail to resolve.
-  // See https://github.com/opral/paraglide-js/issues/668
+  // See https://github.com/generaltranslation/paraglide-js/issues/668
   if (
     optionsWithDefaults.outputStructure === "message-modules" ||
     optionsWithDefaults.experimentalStaticLocale ===
