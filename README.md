@@ -325,44 +325,23 @@ Message format is **plugin-based**: prefer the familiar **ICU MessageFormat** sy
 
 ## Why Compiler-First?
 
-Runtime i18n libraries like i18next resolve message keys from dictionaries while your app runs. Paraglide compiles messages into typed ESM functions before your app ships.
+Paraglide turns each message into a function at build time. When you import a message, your bundler can see which parts of your app use it.
 
-Three distinct mechanisms can make translated UI appear sooner:
+- **Skip unused messages.** If you only use `m.greeting({ name: "Ada" })`, your bundler can leave out `m.farewell()`. Try the [tree shaking test](https://paraglidejs.com/build-workflow) in your own build.
+- **Load translations with the page.** Your bundler can include messages in the same download as the code that uses them. The browser can then [skip a separate request for translations](https://paraglidejs.com/blog/dont-lazy-load).
+- **Choose which languages to ship.** By default, each message you use includes all your languages. To send only the active language, try [experimental per-locale builds](https://paraglidejs.com/compiling-messages#experimental-per-locale-builds).
 
-1. **Remove unused messages.** Static ESM references let bundlers remove message functions your app never calls, reducing code to download and execute.
-2. **Avoid a translation request waterfall.** A deferred catalog can require `download app JS → execute/initialize app → discover and fetch catalog → render translated UI`. Bundlers discover Paraglide's statically imported messages at build time and can bundle or preload them with app code, removing that runtime catalog-discovery stage.
-3. **Ship only the active locale.** Opt-in [per-locale builds](https://paraglidejs.com/compiling-messages#experimental-per-locale-builds) remove other languages from each locale's client graph. Default output retains configured locales for every used message; unused-message tree-shaking alone does not remove inactive locales.
-
-**Loading order matters as well as bytes:** a smaller catalog can arrive later if its request starts later. Other libraries can also bundle or preload catalogs; compilation alone does not guarantee a faster page. See [Don't Lazy-Load Translations](https://paraglidejs.com/blog/dont-lazy-load) for the loading-waterfall rationale.
-
-The [published benchmark](https://paraglidejs.com/benchmark) compares default and per-locale Paraglide with bundled and HTTP-loaded i18next in a client-rendered Vite app. It uses real translations, five routes, one document reload when changing language, and medians of three runs. Complete tables retain default Paraglide's transfer-size losses alongside the per-locale results. Readiness is a translated-content DOM mark, not paint or React rendering time. The measurements do not isolate each mechanism's contribution or establish a ranking against unmeasured libraries.
-
-There is no fixed percentage saving for every app. The [build workflow](https://paraglidejs.com/build-workflow) includes a runnable probe that adds unused messages and verifies unchanged production JavaScript hashes.
-
-## Comparison
-
-| Feature                 | Paraglide                                                                        | Lingui                       | i18next              |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------- | -------------------- |
-| **Architecture**        | Compiler-first ESM message functions                                             | Extraction + compiled catalogs | Runtime dictionaries |
-| **i18n bundle size**    | Unused message functions removed; see benchmark                                  | Compiled catalogs            | Runtime dictionaries |
-| **Tree-shakable**       | ✅ Message functions                                                              | Catalog-based                | Loading is configured |
-| **Typesafe**            | ✅ Generated message functions                                                    | Macro/component workflow     | Typed resources and selector API |
-| **Framework support**   | TanStack Start, SvelteKit, React Router, Astro, Vue, Solid, vanilla JS/TS         | React, Vue, Astro, Svelte, Node.js, vanilla JS | Broad via wrappers |
-| **Routing + SSR**       | ✅ Middleware, request isolation, and URL helpers                                  | Use your framework/router    | Use your framework/router |
-| **Rich text**           | ✅ Typed markup adapters                                                          | ✅ Rich-text components       | Via framework wrappers |
-| **ICU MessageFormat 1** | ✅ [Via plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) | ✅                           | Via plugin           |
-
-**[Choose a React i18n library →](https://paraglidejs.com/react-i18next-alternatives)** · **[Full comparison →](https://paraglidejs.com/comparison)**
+How much you save depends on your app. The [benchmark](https://paraglidejs.com/benchmark) measures how long it takes for translated text to reach the DOM. It also tracks how many bytes the browser downloads. In some tests, the default build sends more data.
 
 ## FAQ
 
 ### Does Paraglide support ICU MessageFormat?
 
-Yes. Paraglide's message format is plugin-based. You can use the default inlang format, JSON, i18next, XLIFF, or ICU MessageFormat 1 via the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1).
+Yes. Add the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) to your inlang project. It supports ICU MessageFormat 1.
 
 ### What about dynamic or CMS-driven keys?
 
-Paraglide works best when message keys are known at build time, because that enables type safety and tree-shaking. For dynamic menus or CMS entries, use explicit mappings from CMS/content IDs to generated message functions, or let the CMS return already-localized content for the active locale. If most translations are only known at runtime, a runtime i18n library may be a better fit.
+Paraglide needs message keys at build time. For a dynamic menu, map each menu ID to a message function. For content you publish after the build, ask your CMS for the text in the active language.
 
 ### Can I migrate from i18next?
 
