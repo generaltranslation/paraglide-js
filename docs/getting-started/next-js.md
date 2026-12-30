@@ -28,6 +28,8 @@ Continue passing the resolved route locale with `m.example_message(inputs, { loc
 
 ## Translate your messages
 
+Before you run this command, unset `INLANG_MACHINE_TRANSLATE_PROVIDER` or set it to `gt` in your shell. This variable overrides `--provider`.
+
 The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=next-js). It saves the translations in your files so you can review the changes in Git.
 
 ```bash

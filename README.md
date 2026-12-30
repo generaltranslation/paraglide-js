@@ -221,7 +221,9 @@ npx @inlang/paraglide-js init --yes --outdir ./src/paraglide --lint eslint
 
 For a new project, the CLI creates your message files. It adds the Paraglide plugin to Vite projects or a compile step to the build script for other bundlers.
 
-Install dependencies with your package manager, then run your build. With the default starter messages, you can call the generated function from a file in `src/`:
+Install dependencies with your package manager, then run your build. The example below uses the starter messages and assumes `--outdir ./src/paraglide`. Put the example in a file inside `src/`.
+
+SvelteKit defaults to `src/lib/paraglide`. Follow the [SvelteKit guide](https://paraglidejs.com/sveltekit#manually) for the imports and hooks for your version.
 
 ```js
 import { m } from "./paraglide/messages.js";
@@ -235,7 +237,9 @@ setLocale("de"); // Switch to German
 
 ### Translate your messages
 
-The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start). The command sends messages and any available code snippets to General Translation. It saves translations in your files for review in Git.
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start). The command sends messages and any available code snippets to the selected provider. It saves translations in your files for review in Git.
+
+If your shell or CI sets `INLANG_MACHINE_TRANSLATE_PROVIDER`, it overrides `--provider`. For General Translation, unset the variable or set it to `gt` before running the command.
 
 ```bash
 npx @inlang/cli machine translate --project ./project.inlang --provider gt

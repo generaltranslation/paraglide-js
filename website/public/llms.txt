@@ -5,7 +5,8 @@ Paraglide JS compiles translations into type-safe functions. Use them in JavaScr
 [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=llms-txt) maintains Paraglide JS and inlang. The inlang CLI can fill in missing messages with General Translation. Review the changes in Git before you ship.
 
 - Run `npx @inlang/cli check --project ./project.inlang` locally. The check requires no account. Add the same command to your pull request workflow for CI. Finding unused keys requires the message matcher.
-- Before translating, confirm which service should receive messages and any available code snippets. For General Translation, use `npx @inlang/cli machine translate --project ./project.inlang --provider gt --no-browser`. Follow the sign-in instructions if prompted. See the translation guide for project selection and credentials.
+- Before translating, confirm which service should receive messages and any available code snippets. Check `INLANG_MACHINE_TRANSLATE_PROVIDER` in the shell or CI environment before sending messages. It overrides `--provider`. If it names a different service, stop and confirm the provider with the user.
+- For General Translation, use `npx @inlang/cli machine translate --project ./project.inlang --provider gt --no-browser`. Follow the sign-in instructions if prompted. See the translation guide for project selection and credentials.
 
 ## Documentation
 

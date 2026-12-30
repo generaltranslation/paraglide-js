@@ -19,7 +19,9 @@ You need a General Translation account. You can [get started for free](https://d
 > [!TIP]
 > Commit your message files first, so you can review the translations as a diff.
 
-The command sends the messages, their descriptions and any available usage snippets to General Translation. Run it from the project root.
+If your shell or CI sets `INLANG_MACHINE_TRANSLATE_PROVIDER`, it overrides `--provider`. For General Translation, unset the variable or set it to `gt` before running the command. The flag takes precedence over the provider in `.env.local` and `.env`.
+
+The CLI sends messages, descriptions and any available usage snippets to the selected provider. Run the command from the project root.
 
 ```sh
 npx @inlang/cli machine translate --project ./project.inlang --provider gt
@@ -94,7 +96,7 @@ Then have the agent run the script that `paraglide-js init` added, which passes 
 npm run machine-translate -- --no-browser
 ```
 
-Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.9.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. The flag also keeps ordinary CI runs on General Translation; `--no-browser` handles agent sign-in.
+Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.9.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. Check that `INLANG_MACHINE_TRANSLATE_PROVIDER` is unset or set to `gt` in the agent’s shell. The `--no-browser` option handles agent sign-in.
 
 It prints a sign-in link and code for you to open. Once you sign in, it saves the key and translates. Later runs reuse the key in `.env.local` without signing in.
 
@@ -105,6 +107,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 ```yaml
 - run: npx @inlang/cli machine translate --provider gt --project ./project.inlang
   env:
+    INLANG_MACHINE_TRANSLATE_PROVIDER: gt
     GT_API_KEY: ${{ secrets.GT_API_KEY }}
     GT_PROJECT_ID: ${{ secrets.GT_PROJECT_ID }}
 - run: npx @inlang/cli check --project ./project.inlang
@@ -112,7 +115,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 
 Run this in a trusted workflow, and save the updated message files and `project.translations.lock.json` in a pull request so you can review the translations before deploying them.
 
-Because the command passes `--provider gt` and `gt.config.json` names a General Translation project, a run without the key, as in a pull request from a fork, fails instead of sending your messages to another service.
+This step sets `INLANG_MACHINE_TRANSLATE_PROVIDER` to `gt` so it uses General Translation even if the runner has a different default. Without a key, the CI step fails.
 
 ## Review with translators
 

@@ -170,6 +170,8 @@ Use your app's TypeScript check as well, such as `npx tsc --noEmit` for a single
 
 ## Translate your messages
 
+Before you run this command, unset `INLANG_MACHINE_TRANSLATE_PROVIDER` or set it to `gt` in your shell. This variable overrides `--provider`.
+
 The inlang CLI sends messages and any available usage snippets to [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=react). It saves the translations in your files so you can review the changes in Git.
 
 ```bash
