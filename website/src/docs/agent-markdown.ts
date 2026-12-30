@@ -180,9 +180,9 @@ export function buildLlmsFullText(pages: AgentMarkdownPage[], siteUrl: string) {
   const header = [
     "# Paraglide JS documentation",
     "",
-    `> Paraglide JS is a compiler-first i18n library for JavaScript and TypeScript apps. This file contains the documentation, Knowledge Base articles and blog posts from ${siteUrl}. English Markdown files use unprefixed paths, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
+    `> Paraglide JS compiles translation files into type-safe functions for JavaScript and TypeScript. This file contains the documentation, Knowledge Base articles and blog posts from ${siteUrl}. English Markdown files use unprefixed paths, for example ${siteUrl}${markdownPathForRoute("/basics")}. A shorter index is at ${siteUrl}/llms.txt.`,
     "",
-    "Paraglide JS is maintained by General Translation (https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=llms-full). To translate your messages, see " +
+    "General Translation (https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=llms-full) maintains Paraglide JS and inlang. To translate messages with the inlang CLI, see " +
       `${agentSourceUrl("/translating-messages", siteUrl)}.`,
   ].join("\n");
 

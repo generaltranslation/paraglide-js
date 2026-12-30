@@ -170,13 +170,13 @@ Use your app's TypeScript check as well, such as `npx tsc --noEmit` for a single
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=react), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=react). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, provider settings, coding agents, CI and other options.
 
 ## Generated files and CI
 

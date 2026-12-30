@@ -10,7 +10,7 @@ Servers send text too: API error messages, validation errors, emails, push notif
 
 This guide builds one Hono app that runs on both Node.js and Cloudflare Workers. It detects each request's locale from a cookie or the `Accept-Language` header and renders emails in the recipient's language.
 
-**[Runnable Hono example](https://github.com/opral/paraglide-js/tree/main/examples/hono)** · **[Middleware reference](https://paraglidejs.com/middleware)** · **[Express, Fastify and Elysia](https://paraglidejs.com/standalone-servers)**
+**[Runnable Hono example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/hono)** · **[Middleware reference](https://paraglidejs.com/middleware)** · **[Express, Fastify and Elysia](https://paraglidejs.com/standalone-servers)**
 
 ## 1. Install
 
@@ -244,17 +244,17 @@ const response = await app.request("/", {
 console.log(await response.json()); // { locale: "de", message: "Hallo World!" }
 ```
 
-The [example's smoke test](https://github.com/opral/paraglide-js/tree/main/examples/hono/scripts/smoke.js) also checks that concurrent requests keep their own locale.
+The [example's smoke test](https://github.com/generaltranslation/paraglide-js/tree/main/examples/hono/scripts/smoke.js) also checks that concurrent requests keep their own locale.
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=hono). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, provider settings, coding agents, CI and other options.
 
 ## Share messages with your frontend
 

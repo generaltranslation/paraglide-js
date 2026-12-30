@@ -23,7 +23,7 @@ Paraglide JS (v3.5) and Lingui (v6) are both compiler-first JavaScript i18n libr
 | **Unused-message removal** | Bundler drops unreferenced message functions via standard ESM tree-shaking | Catalogs compile per locale module; unused entries are pruned during `lingui extract` rather than bundler tree-shaking |
 | **Framework reach** | Framework-agnostic (TanStack Start, SvelteKit, React, React Router, Astro, Solid, Hono, vanilla TS) with no provider wrapper | First-class React (including RSC) and JS/TS; requires `<I18nProvider>` in React trees |
 | **SSR and routing** | Built-in `paraglideMiddleware` (`AsyncLocalStorage`), locale strategies, and `localizeHref()` URL routing | You wire locale detection, URL routing, and per-request `i18n` activation yourself |
-| **Translation workflow** | [General Translation via the inlang CLI](/translating-messages) (`npx @inlang/cli machine translate --provider gt`), Fink, or manual editing | Manual PO editing, PO editors (Poedit), or a connected TMS such as Crowdin or Translation.io |
+| **Translation workflow** | [General Translation via the inlang CLI](/translating-messages) (`npx @inlang/cli machine translate --project ./project.inlang --provider gt`), Fink, or manual editing | Edit PO files directly or use a translation tool that supports PO files |
 
 ## Same component in Paraglide JS and Lingui
 

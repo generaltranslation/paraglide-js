@@ -9,7 +9,7 @@ og:image:alt: "Paraglide JS v3: 18× faster. First dev SSR with 10,000 keys × 1
 
 Paraglide JS v3 is up to 18× faster than v2 in development and in production builds. The optimizations are largely contributed by two new features: virtual message modules and direct `.d.ts` generation.
 
-A big thank you goes out to [Serghei Hmeli](https://github.com/xyrolle). Many of these optimizations were prototyped and contributed by him, including [#855](https://github.com/opral/paraglide-js/pull/855), [#858](https://github.com/opral/paraglide-js/pull/858), [#859](https://github.com/opral/paraglide-js/pull/859), [#860](https://github.com/opral/paraglide-js/pull/860) and [#861](https://github.com/opral/paraglide-js/pull/861).
+A big thank you goes out to [Serghei Hmeli](https://github.com/xyrolle). Many of these optimizations were prototyped and contributed by him, including [#855](https://github.com/generaltranslation/paraglide-js/pull/855), [#858](https://github.com/generaltranslation/paraglide-js/pull/858), [#859](https://github.com/generaltranslation/paraglide-js/pull/859), [#860](https://github.com/generaltranslation/paraglide-js/pull/860) and [#861](https://github.com/generaltranslation/paraglide-js/pull/861).
 
 ## Benchmarks
 
@@ -84,7 +84,7 @@ Compared to physical message modules in v3, virtual modules cut the first dev SS
 
 Paraglide compiles messages to JavaScript with JSDoc types. TypeScript types are optional: `.d.ts` files add message keys and input types for editors and `tsc`.
 
-Generating the `.d.ts` files was the slow part. v2 ran the TypeScript compiler over the generated JavaScript. TypeScript parsed every module, resolved imports and inferred the types again. A project with 6,000 messages in 3 locales took 30.1 s to compile with declarations and 3.6 s without ([#830](https://github.com/opral/paraglide-js/issues/830)). v3 writes both outputs in one pass:
+Generating the `.d.ts` files was the slow part. v2 ran the TypeScript compiler over the generated JavaScript. TypeScript parsed every module, resolved imports and inferred the types again. A project with 6,000 messages in 3 locales took 30.1 s to compile with declarations and 3.6 s without ([#830](https://github.com/generaltranslation/paraglide-js/issues/830)). v3 writes both outputs in one pass:
 
 ```text
 v2: messages -> JavaScript -> TypeScript compiler -> .d.ts

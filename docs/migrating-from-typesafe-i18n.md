@@ -313,10 +313,10 @@ When no `LL` calls remain:
 typesafe-i18n leaves translating to you or to a service you connect with its importer and exporter packages. Paraglide's message files work with the [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli), which fills every missing translation and updates translations whose source message changed. We recommend [General Translation](/translating-messages), the company that maintains Paraglide JS:
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-The first run asks which provider to use; choose **General Translation** and sign in through your browser. Plurals get every form the target language needs, and placeholders are kept. Review the result as a diff, then check it:
+Sign in to General Translation if prompted. Plurals get every form the target language needs, and placeholders are kept. Review the result as a diff, then check it:
 
 ```bash
 npx @inlang/cli check --project ./project.inlang

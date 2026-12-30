@@ -534,7 +534,7 @@ test("throws during compile for invalid routeStrategies match patterns", async (
   ).rejects.toThrow(`Invalid routeStrategies[0].match "/api/:path(.*"`);
 });
 
-// https://github.com/opral/paraglide-js/issues/539
+// https://github.com/generaltranslation/paraglide-js/issues/539
 test("omits async_hooks import when disableAsyncLocalStorage is true", async () => {
   const project = await loadProjectInMemory({
     blob: await newProject({
@@ -553,7 +553,7 @@ test("omits async_hooks import when disableAsyncLocalStorage is true", async () 
   expect(output["server.js"]).not.toContain('"async_hooks"');
 });
 
-// https://github.com/opral/paraglide-js/issues/544
+// https://github.com/generaltranslation/paraglide-js/issues/544
 test("fallback map should not create cycles for language-only + regional baseLocale", () => {
   const fallbackMap = getFallbackMap(["it", "it-IT", "fr", "fr-FR"], "it-IT");
 
@@ -811,7 +811,7 @@ test("emits .parts() on bundle functions for markup messages", async () => {
   ]);
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/347
+// https://github.com/generaltranslation/paraglide-js/issues/347
 test("can emit message bundles with more than 255 characters", async () => {
   const project = await loadProjectInMemory({
     blob: await newProject({
@@ -895,7 +895,7 @@ describe.each([
         expect(log).toHaveBeenCalledWith("A simple message.");
       });
 
-      // https://github.com/opral/inlang-paraglide-js/issues/345
+      // https://github.com/generaltranslation/paraglide-js/issues/345
       test("importing { m } works and tree-shakes unused messages", async () => {
         const code = await bundleCode(
           output,
@@ -947,7 +947,7 @@ describe.each([
       });
     });
 
-    // https://github.com/opral/inlang-paraglide-js/issues/379
+    // https://github.com/generaltranslation/paraglide-js/issues/379
     test("plurals work", async () => {
       const project = await loadProjectInMemory({
         blob: await newProject({

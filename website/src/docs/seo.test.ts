@@ -70,7 +70,7 @@ Second line.
         pagePath: "/",
         rawMarkdown: "[![NPM Downloads](https://example.com)](https://example.com)",
       })
-    ).toContain("Compiler-first i18n");
+    ).toContain("Paraglide JS compiles translations");
   });
 
   it("uses route-specific descriptions for API reference pages", () => {
@@ -101,6 +101,10 @@ Second line.
     };
 
     expect(jsonLd["@type"]).toBe("SoftwareSourceCode");
+    expect(jsonLd.sameAs).toEqual(expect.arrayContaining([
+      "https://www.linkedin.com/company/paraglidejs/",
+      "https://x.com/paraglidejs",
+    ]));
     expect(jsonLd.maintainer).toEqual(generalTranslation);
     expect(jsonLd.publisher).toEqual(generalTranslation);
     expect(jsonLd.creator).toMatchObject({

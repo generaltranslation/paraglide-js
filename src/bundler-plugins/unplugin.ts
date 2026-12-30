@@ -111,7 +111,7 @@ type PluginState = {
    * entirely — project loading and message compilation are expensive even
    * when `previousCompilation` dedupes the writes.
    *
-   * https://github.com/opral/paraglide-js/issues/693
+   * https://github.com/generaltranslation/paraglide-js/issues/693
    */
   previousInputsDigest: string | undefined;
   previousProject: string | undefined;
@@ -419,7 +419,7 @@ function rethrowUnlessEnoent(error: unknown): undefined {
 }
 
 // default to locale-modules for development to speed up the dev server
-// https://github.com/opral/inlang-paraglide-js/issues/486
+// https://github.com/generaltranslation/paraglide-js/issues/486
 function resolveOutputStructure(
   options: CompilerOptions
 ): NonNullable<CompilerOptions["outputStructure"]> {

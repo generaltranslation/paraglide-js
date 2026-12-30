@@ -74,7 +74,7 @@ test("cleans the output directory", async () => {
   expect(outputSubDir).toBe(false);
 });
 
-// Regression coverage for https://github.com/opral/paraglide-js/issues/581
+// Regression coverage for https://github.com/generaltranslation/paraglide-js/issues/581
 test("runtime output strips sourcemap references and omits middleware splitting artifacts", async () => {
   const fs = memfs().fs as unknown as typeof import("node:fs");
 

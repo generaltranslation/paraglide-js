@@ -1,4 +1,4 @@
-Svelte component for rendering [Paraglide JS](https://github.com/opral/paraglide-js) messages that contain markup.
+Svelte component for rendering [Paraglide JS](https://github.com/generaltranslation/paraglide-js) messages that contain markup.
 
 Given this message in your source file (for example `messages/en.json`):
 

@@ -187,7 +187,7 @@ describe("DocsPageActions", () => {
       .toBe("/fr/basics.md");
   });
 
-  it("opens the menu with links for Markdown, LLMs.txt, LLMs full, Claude, and ChatGPT", () => {
+  it("opens the menu with links for Markdown, LLMs.txt, the full documentation, Claude, and ChatGPT", () => {
     render(<DocsPageActions pagePath="/" rawMarkdown="# Paraglide JS" />);
 
     const toggle = screen.getByRole("button", {
@@ -206,7 +206,7 @@ describe("DocsPageActions", () => {
     const llmsTxt = screen.getByRole("menuitem", { name: /LLMs\.txt/i });
     expect(llmsTxt.getAttribute("href")).toBe("/llms.txt");
 
-    const llmsFull = screen.getByRole("menuitem", { name: /LLMs full/i });
+    const llmsFull = screen.getByRole("menuitem", { name: /Full documentation/i });
     expect(llmsFull.getAttribute("href")).toBe("/llms-full.txt");
 
     fireEvent.click(screen.getByRole("menuitem", { name: /Open in Claude/i }));

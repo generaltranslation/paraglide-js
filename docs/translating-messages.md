@@ -1,23 +1,14 @@
 ---
 title: Translating Messages
 "og:title": "Paraglide JS translation — General Translation, inlang CLI, and Fink"
-description: "Translate Paraglide JS message files with General Translation through the inlang CLI, in your terminal, with coding agents and in CI. Or review in Fink, or edit by hand."
+description: "Translate messages with General Translation through the inlang CLI. Review changes in Git or Fink and set up translation in CI."
 ---
 
 # Translating Messages
 
-We recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages), the company that maintains Paraglide JS, to translate your message files. The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) offers it as its recommended provider: one command fills every missing translation in `messages/{locale}.json` and updates the ones whose source message changed, and Paraglide compiles the result into the same type-safe message functions you already use. Your translations stay in your repository.
+The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) can use [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages) to fill in missing messages and update translations when the source changes. The CLI writes the results to your message files. Paraglide JS compiles those files into type-safe functions.
 
-You can also translate without a General Translation account: the inlang CLI works with your own DeepL, Google or OpenAI key, or with the free community translation service. See [Other providers](#other-providers).
-
-| Workflow                                                                     | When to use it                                                     |
-| ---------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| **[General Translation](#translate-with-general-translation) (recommended)** | Keep translations up to date with the inlang CLI, locally or in CI |
-| [Fink](#review-with-translators)                                             | Have translators or reviewers edit messages through a browser      |
-| [By hand](#translate-by-hand)                                                | Translate or adjust a small number of messages directly            |
-| [Other providers](#other-translation-options)                                | Use your own DeepL, Google or OpenAI key, or the community service |
-
-These workflows can be combined. For example, translate with General Translation, then review the results in Fink.
+Review the changes in Git or [open them in Fink](#review-with-translators). You can also [edit the files by hand](#translate-by-hand) or [configure another provider](#other-providers).
 
 ## Translate with General Translation
 
@@ -28,13 +19,15 @@ You need a General Translation account. You can [get started for free](https://d
 > [!TIP]
 > Commit your message files first, so you can review the translations as a diff.
 
-In your project's root, run:
+If your shell or CI sets `INLANG_MACHINE_TRANSLATE_PROVIDER`, it overrides `--provider`. For General Translation, unset the variable or set it to `gt` before running the command. The flag takes precedence over the provider in `.env.local` and `.env`.
+
+The CLI sends messages, descriptions and any available usage snippets to the selected provider. Run the command from the project root.
 
 ```sh
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-The first time, the command asks which translation provider the project should use. Choose **General Translation**. It signs you in through your browser, asks which of your General Translation projects to use or creates one, and then translates.
+The `--provider gt` flag selects General Translation. If prompted, sign in through your browser and choose or create a project.
 
 It translates from `baseLocale` into every other locale in `project.inlang/settings.json`. To translate only some, add `--targetLocales de,fr`.
 
@@ -43,7 +36,7 @@ Sign-in saves two files next to `project.inlang`:
 - `.env.local` gets a development key that can only translate. The command adds `.env.local` to `.gitignore` unless git already ignores it.
 - `gt.config.json` gets the project ID. Commit it, so teammates who sign in use the same project instead of creating their own.
 
-To make General Translation the provider for everyone who runs the command, including CI, pass `--provider gt`, for example in a `package.json` script:
+To share the command with your team and CI, add it to `package.json`.
 
 ```json
 {
@@ -53,9 +46,9 @@ To make General Translation the provider for everyone who runs the command, incl
 }
 ```
 
-`npx @inlang/paraglide-js init` adds this script when you choose General Translation. Without `--provider gt` or a committed `gt.config.json`, a run with no key and no terminal, as in CI, uses the community service instead.
+`npx @inlang/paraglide-js init` adds this script when you choose General Translation. Keep `--provider gt` in the script. Without a configured provider or credentials, an unattended CI run can send messages to the community service.
 
-If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest machine translate --project ./project.inlang`.
+If your project has an older `@inlang/cli` in its `devDependencies`, `npx` runs that one: update it, or run `npx @inlang/cli@latest machine translate --project ./project.inlang --provider gt`.
 
 ### 2. Review
 
@@ -92,7 +85,7 @@ Review the new translations as a diff, as after the first run.
 
 A coding agent can't choose a General Translation project for you. If your project doesn't have a `gt.config.json` with a project ID yet, first do one of these:
 
-- Run `npx @inlang/cli machine translate --project ./project.inlang` once in your own terminal and choose or create the project there.
+- Run `npx @inlang/cli machine translate --project ./project.inlang --provider gt` once in your own terminal and choose or create the project there.
 - Set `GT_PROJECT_ID` in `.env.local` to a project ID from the [General Translation dashboard](https://dash.generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages).
 
 Without either, the command creates a project only if your account has none and belongs to one organization; otherwise it stops after sign-in.
@@ -103,7 +96,7 @@ Then have the agent run the script that `paraglide-js init` added, which passes 
 npm run machine-translate -- --no-browser
 ```
 
-Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.9.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. The flag also keeps ordinary CI runs on General Translation; `--no-browser` handles agent sign-in.
+Check that the script includes `--provider gt`: `init` leaves it out when the project's `@inlang/cli` is older than 3.8.0, so update it to `^3.9.0` and add the flag. Without that script, have the agent run `npx @inlang/cli machine translate --provider gt --project ./project.inlang --no-browser`. Check that `INLANG_MACHINE_TRANSLATE_PROVIDER` is unset or set to `gt` in the agent’s shell. The `--no-browser` option handles agent sign-in.
 
 It prints a sign-in link and code for you to open. Once you sign in, it saves the key and translates. Later runs reuse the key in `.env.local` without signing in.
 
@@ -114,6 +107,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 ```yaml
 - run: npx @inlang/cli machine translate --provider gt --project ./project.inlang
   env:
+    INLANG_MACHINE_TRANSLATE_PROVIDER: gt
     GT_API_KEY: ${{ secrets.GT_API_KEY }}
     GT_PROJECT_ID: ${{ secrets.GT_PROJECT_ID }}
 - run: npx @inlang/cli check --project ./project.inlang
@@ -121,7 +115,7 @@ Add two secrets: `GT_API_KEY`, an API key from the [General Translation dashboar
 
 Run this in a trusted workflow, and save the updated message files and `project.translations.lock.json` in a pull request so you can review the translations before deploying them.
 
-Because the command passes `--provider gt` and `gt.config.json` names a General Translation project, a run without the key, as in a pull request from a fork, fails instead of sending your messages to another service.
+This step sets `INLANG_MACHINE_TRANSLATE_PROVIDER` to `gt` so it uses General Translation even if the runner has a different default. Without a key, the CI step fails.
 
 ## Review with translators
 
@@ -133,7 +127,7 @@ Paraglide compiles message files regardless of how they were translated.
 
 ### Other providers
 
-The inlang CLI can also translate with your own DeepL, Google or OpenAI key; see [bring your own key](https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok). Or choose the **community translation service** at the first run's question: it needs no account, but it's operated independently of inlang and its availability isn't guaranteed. Review the results before shipping.
+To use an existing provider account, see [Bring your own key](https://inlang.com/m/2qj2w8pu/app-inlang-cli/byok). Check which service will receive your messages before you run the command.
 
 ### The gt CLI
 

@@ -142,7 +142,7 @@ test("should handle case sensitivity in message IDs correctly", () => {
 });
 
 test("prefixes locale imports to avoid message name collisions", () => {
-  // https://github.com/opral/paraglide-js/issues/492
+  // https://github.com/generaltranslation/paraglide-js/issues/492
   const bundles: CompiledBundleWithMessages[] = [
     {
       bundle: {

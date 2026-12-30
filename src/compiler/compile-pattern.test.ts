@@ -164,7 +164,7 @@ test("keeps a dollar sign before an expression literal", () => {
 });
 
 test("compiles a pattern expression annotation to a registry call", () => {
-  // https://github.com/opral/paraglide-js/issues/694
+  // https://github.com/generaltranslation/paraglide-js/issues/694
   const pattern: Pattern = [
     {
       type: "expression",

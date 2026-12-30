@@ -114,7 +114,7 @@ JSON.parse(m.features())
 
 i18next's `returnObjects` treats arrays in translation files as JavaScript code. This creates problems for translators.
 
-Translation tools like Crowdin, Phrase, and Lokalise expect simple key-value strings:
+Many translation editors show each key alongside its text.
 
 ```
 ┌─────────────────┬─────────────────────┐

@@ -845,7 +845,7 @@ test("vite plugin throws on compilation errors at build time", async () => {
   expect(send).not.toHaveBeenCalled();
 });
 
-// Regression test for https://github.com/opral/inlang-paraglide-js/issues/659:
+// Regression test for https://github.com/generaltranslation/paraglide-js/issues/659:
 // the bundler plugins used to wipe `outdir` on every fresh process, racing
 // concurrent reads (SSR/prerender modules, sibling Vite processes, the
 // config-watcher reload) and producing ENOENT/MISSING_EXPORT/ERR_LOAD_URL.
@@ -980,7 +980,7 @@ test("watchChange before buildStart writes nothing when inputs unchanged", async
   expect(await outputMtimes()).toEqual(before);
 });
 
-// Regression test for https://github.com/opral/paraglide-js/issues/741:
+// Regression test for https://github.com/generaltranslation/paraglide-js/issues/741:
 // a new Vite process should validate the persisted inputs and output instead
 // of loading the project and compiling every message again.
 test("vite plugin skips compile on an unchanged fresh process (#741)", async () => {
@@ -1077,7 +1077,7 @@ test("vite plugin skips compile on an unchanged fresh process (#741)", async () 
   }
 });
 
-// Regression test for https://github.com/opral/paraglide-js/issues/693:
+// Regression test for https://github.com/generaltranslation/paraglide-js/issues/693:
 // `vite build` fires buildStart once per environment (client, ssr) and each
 // run used to do a full compile() even though the inputs hadn't changed.
 test("vite plugin skips compile() when buildStart fires again with unchanged inputs (#693)", async () => {

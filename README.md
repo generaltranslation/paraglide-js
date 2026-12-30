@@ -7,9 +7,9 @@
 
 <h1 align="center">🪂 Paraglide JS</h1>
 <p align="center">
-  <strong>Compiler-first i18n for React, TanStack Start, SvelteKit, and any Vite app.</strong>
+  <strong>Build multilingual apps with type-safe messages.</strong>
   <br/>
-  Type-safe message functions, tree-shakable translations, and first-class SSR.
+  Keep your translations in Git. Paraglide JS compiles them into functions for React, TanStack Start, SvelteKit, and any Vite app.
   <br/>
   <sub>Maintained by <a href="https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=hero">General Translation</a>. Created by <a href="https://inlang.com">inlang</a>.</sub>
 </p>
@@ -37,9 +37,9 @@
 </p>
 
 <p align="center">
-  <sub>Framework-authored and framework-tested</sub><br/><br/>
+  <sub>Framework integrations</sub><br/><br/>
   <a href="https://svelte.dev/docs/cli/paraglide"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" width="14" height="14" /> SvelteKit's official i18n integration</a><br/>
-  <a href="https://paraglidejs.com/blog/tanstack-ci"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="14" height="14" /> TanStack Router's e2e-tested i18n example</a>
+  <a href="https://paraglidejs.com/blog/tanstack-ci"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="14" height="14" /> Tested in TanStack’s CI</a>
 </p>
 
 ## Code Preview
@@ -72,25 +72,25 @@ export function Greeting() {
 }
 ```
 
-The compiler turns your messages into typed ESM functions. Modern bundlers can remove unused message functions before they reach the browser. The [benchmark](https://paraglidejs.com/benchmark) compares translated DOM readiness and Brotli transfer against bundled and HTTP-loaded i18next, including scenarios where HTTP i18next transfers fewer bytes. See the [build workflow](https://paraglidejs.com/build-workflow) for generated files, Git, CI, and a tree-shaking reproduction.
+Your editor can suggest message names and show which arguments each one needs. In this example, TypeScript checks that you pass a `name` to `m.greeting`.
 
 ## Why Paraglide?
 
-|                           |                                                                                                                                                                                                                |
-| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Vite-Native**           | Designed for Vite and modern ESM bundlers. Works with React, TanStack Start, SvelteKit, React Router, Astro, Vue, Solid, and vanilla JS/TS.                                                                    |
-| **Production loading**   | Unused messages can be removed; compare total transfer and active-locale loading in the [benchmark](https://paraglidejs.com/benchmark).                                                                                                                                                |
-| **Tree-Shakable**         | Messages compile to ESM functions, so unused translations are eliminated by your bundler.                                                                                                                       |
-| **Fully Typesafe**        | Autocomplete for message keys and parameters. Typos become compile errors.                                                                                                                                     |
-| **Built-in i18n Routing** | URL-based locale detection and localized paths out of the box.                                                                                                                                                 |
-| **Open Localization Format** | Built on inlang: `project.inlang/settings.json` configures locales, plugins, and file patterns while translations stay in version-controlled files like `messages/en.json`. |
+| Feature | What it does |
+| --- | --- |
+| **Tree shaking** | Your bundler can leave unused messages out of the browser bundle. |
+| **Localized routing** | Detect the locale from the URL and give each language its own paths. |
+| **Server-side rendering** | Resolve the locale for each request and render the page in that language. |
+| **File formats** | Configure an inlang plugin to read your existing translations. Keep the files in Git alongside your code. |
+
+See the [benchmark](https://paraglidejs.com/benchmark) for load times and transfer sizes. The [build guide](https://paraglidejs.com/build-workflow) shows how to verify tree shaking and configure CI.
 
 ## Get Started With Your Framework
 
 <p>
   <a href="https://paraglidejs.com/react"><img src="https://cdn.simpleicons.org/react/61DAFB" alt="React" width="18" height="18" /> React</a> ·
   <a href="https://paraglidejs.com/vite"><img src="https://cdn.simpleicons.org/vuedotjs/4FC08D" alt="Vue" width="18" height="18" /> Vue</a> ·
-  <a href="https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="18" height="18" /> TanStack Start</a> ·
+  <a href="https://paraglidejs.com/tanstack-start"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="18" height="18" /> TanStack Start</a> ·
   <a href="https://paraglidejs.com/sveltekit"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" width="18" height="18" /> SvelteKit</a> ·
   <a href="https://paraglidejs.com/react-router"><img src="https://cdn.simpleicons.org/reactrouter/CA4245" alt="React Router" width="18" height="18" /> React Router</a> ·
   <a href="https://paraglidejs.com/astro"><img src="https://cdn.simpleicons.org/astro/FF5D01" alt="Astro" width="18" height="18" /> Astro</a> ·
@@ -98,7 +98,7 @@ The compiler turns your messages into typed ESM functions. Modern bundlers can r
 </p>
 
 - **[React + Vite guide](https://paraglidejs.com/react)** — plain React SPA with the Vite plugin, messages, and a language switcher.
-- **[TanStack Start example](https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide)** — SSR, localized routing, and TanStack Router integration.
+- **[TanStack Start guide](https://paraglidejs.com/tanstack-start)** — SSR, localized routing, and TanStack Router integration.
 - **[SvelteKit guide](https://paraglidejs.com/sveltekit)** — SvelteKit's official i18n integration.
 - **[React Router guide](https://paraglidejs.com/react-router)** — SSR and client routing.
 - **[Astro guide](https://paraglidejs.com/astro)** — static and server-rendered sites.
@@ -187,7 +187,7 @@ For routers with rewrite hooks, call `deLocalizeUrl()` on incoming URLs and `loc
 
 ### TanStack Start
 
-TanStack Start uses the same boundary pattern: TanStack Router owns the route tree, loaders, navigation, and typed links. Paraglide handles locale detection, localized URL mapping, and message functions.
+TanStack Router handles routes, loaders and navigation. Paraglide detects the locale, maps localized URLs and supplies the message functions.
 
 ```ts
 import { paraglideMiddleware } from "./paraglide/server.js";
@@ -200,9 +200,9 @@ export default {
 };
 ```
 
-Route code stays TanStack-native: TanStack Router owns route trees, loaders, server functions, navigation, and typed links. TanStack runs Paraglide in e2e tests on every router commit, and the guide covers router rewrites, localized links, prerendering, and SSR behavior.
+The guide shows how to localize links, rewrite URLs and render pages on the server.
 
-**[TanStack Start i18n guide →](https://github.com/TanStack/router/tree/main/examples/react/start-i18n-paraglide)**
+**[TanStack Start i18n guide →](https://paraglidejs.com/tanstack-start)**
 
 ## Quick Start
 
@@ -217,42 +217,37 @@ npx @inlang/paraglide-js init --yes --outdir ./src/paraglide --lint eslint
 # Or choose --lint oxlint; omit --lint to skip lint setup.
 ```
 
-`--non-interactive` is an alias for `--yes`. Existing inlang projects are reused, and optional editor recommendations and machine translation are skipped unless explicitly enabled. Dirty git trees require `--allow-dirty`. Use `--no-compile` to stage setup before installing dependencies; then run your build. Run `init --help` for the other options. See [optional lint setup](https://paraglidejs.com/basics#eslint-and-oxlint).
+`--non-interactive` is an alias for `--yes`. In this mode, init reuses an existing inlang project and skips optional editor recommendations and machine translation unless you enable them. If you have uncommitted changes, commit them first or pass `--allow-dirty`. Use `--no-compile` to postpone compilation. See [optional lint setup](https://paraglidejs.com/basics#eslint-and-oxlint) or run `npx @inlang/paraglide-js init --help`.
 
-Stable and production-ready — `@inlang/paraglide-js` is on v2 (MIT-licensed), with framework adapters like `@inlang/paraglide-js-react` at v1.
+For a new project, the CLI creates your message files. It adds the Paraglide plugin to Vite projects or a compile step to the build script for other bundlers.
 
-The CLI sets up everything:
+Install dependencies with your package manager, then run your build. The example below uses the starter messages and assumes `--outdir ./src/paraglide`. Put the example in a file inside `src/`.
 
-- Creates your message files
-- Configures your bundler (Vite, Webpack, etc.)
-- Generates typesafe message functions
-
-Then use your messages:
+SvelteKit defaults to `src/lib/paraglide`. Follow the [SvelteKit guide](https://paraglidejs.com/sveltekit#manually) for the imports and hooks for your version.
 
 ```js
 import { m } from "./paraglide/messages.js";
 import { setLocale, getLocale } from "./paraglide/runtime.js";
 
-// Use messages (typesafe, with autocomplete)
-m.hello_world();
-m.greeting({ name: "Ada" });
+m.example_message({ username: "Ada" });
 
-// Get/set locale
-getLocale(); // "en"
-setLocale("de"); // loads the German document
+getLocale(); // "en" in the English locale
+setLocale("de"); // Switch to German
 ```
 
 ### Translate your messages
 
-Need translations for your message files? [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start), which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=quick-start). The command sends messages and any available code snippets to the selected provider. It saves translations in your files for review in Git.
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-See [Translate Paraglide messages with General Translation](https://paraglidejs.com/translating-messages#translate-with-general-translation) for account setup, usage pricing, coding agents, and CI. General Translation is optional; the guide also covers other providers and editing messages by hand.
+Sign in when prompted. See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, provider settings, usage pricing and CI. You can also edit files by hand.
 
-**[Full Getting Started Guide →](https://paraglidejs.com)**
+To [check your translations](https://paraglidejs.com/checking-translations) locally, run `npx @inlang/cli check --project ./project.inlang`. Add the same command to your pull request workflow to check changes in CI.
+
+**[Getting started guide →](https://paraglidejs.com/basics)**
 
 ## Rich Text
 
@@ -328,44 +323,23 @@ Message format is **plugin-based**: prefer the familiar **ICU MessageFormat** sy
 
 ## Why Compiler-First?
 
-Runtime i18n libraries like i18next resolve message keys from dictionaries while your app runs. Paraglide compiles messages into typed ESM functions before your app ships.
+Paraglide turns each message into a function at build time. When you import a message, your bundler can see which parts of your app use it.
 
-Three distinct mechanisms can make translated UI appear sooner:
+- **Skip unused messages.** If you only use `m.greeting({ name: "Ada" })`, your bundler can leave out `m.farewell()`. Try the [tree shaking test](https://paraglidejs.com/build-workflow) in your own build.
+- **Load translations with the page.** Your bundler can include messages in the same download as the code that uses them. The browser can then [skip a separate request for translations](https://paraglidejs.com/blog/dont-lazy-load).
+- **Choose which languages to ship.** By default, each message you use includes all your languages. To send only the active language, try [experimental per-locale builds](https://paraglidejs.com/compiling-messages#experimental-per-locale-builds).
 
-1. **Remove unused messages.** Static ESM references let bundlers remove message functions your app never calls, reducing code to download and execute.
-2. **Avoid a translation request waterfall.** A deferred catalog can require `download app JS → execute/initialize app → discover and fetch catalog → render translated UI`. Bundlers discover Paraglide's statically imported messages at build time and can bundle or preload them with app code, removing that runtime catalog-discovery stage.
-3. **Ship only the active locale.** Opt-in [per-locale builds](https://paraglidejs.com/compiling-messages#experimental-per-locale-builds) remove other languages from each locale's client graph. Default output retains configured locales for every used message; unused-message tree-shaking alone does not remove inactive locales.
-
-**Loading order matters as well as bytes:** a smaller catalog can arrive later if its request starts later. Other libraries can also bundle or preload catalogs; compilation alone does not guarantee a faster page. See [Don't Lazy-Load Translations](https://paraglidejs.com/blog/dont-lazy-load) for the loading-waterfall rationale.
-
-The [published benchmark](https://paraglidejs.com/benchmark) compares default and per-locale Paraglide with bundled and HTTP-loaded i18next in a client-rendered Vite app. It uses real translations, five routes, one document reload when changing language, and medians of three runs. Complete tables retain default Paraglide's transfer-size losses alongside the per-locale results. Readiness is a translated-content DOM mark, not paint or React rendering time. The measurements do not isolate each mechanism's contribution or establish a ranking against unmeasured libraries.
-
-There is no fixed percentage saving for every app. The [build workflow](https://paraglidejs.com/build-workflow) includes a runnable probe that adds unused messages and verifies unchanged production JavaScript hashes.
-
-## Comparison
-
-| Feature                 | Paraglide                                                                        | Lingui                       | i18next              |
-| ----------------------- | -------------------------------------------------------------------------------- | ---------------------------- | -------------------- |
-| **Architecture**        | Compiler-first ESM message functions                                             | Extraction + compiled catalogs | Runtime dictionaries |
-| **i18n bundle size**    | Unused message functions removed; see benchmark                                  | Compiled catalogs            | Runtime dictionaries |
-| **Tree-shakable**       | ✅ Message functions                                                              | Catalog-based                | Loading is configured |
-| **Typesafe**            | ✅ Generated message functions                                                    | Macro/component workflow     | Typed resources and selector API |
-| **Framework support**   | TanStack Start, SvelteKit, React Router, Astro, Vue, Solid, vanilla JS/TS         | React, Vue, Astro, Svelte, Node.js, vanilla JS | Broad via wrappers |
-| **Routing + SSR**       | ✅ Middleware, request isolation, and URL helpers                                  | Use your framework/router    | Use your framework/router |
-| **Rich text**           | ✅ Typed markup adapters                                                          | ✅ Rich-text components       | Via framework wrappers |
-| **ICU MessageFormat 1** | ✅ [Via plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) | ✅                           | Via plugin           |
-
-**[Choose a React i18n library →](https://paraglidejs.com/react-i18next-alternatives)** · **[Full comparison →](https://paraglidejs.com/comparison)**
+How much you save depends on your app. The [benchmark](https://paraglidejs.com/benchmark) measures how long it takes for translated text to reach the DOM. It also tracks how many bytes the browser downloads. In some tests, the default build sends more data.
 
 ## FAQ
 
 ### Does Paraglide support ICU MessageFormat?
 
-Yes. Paraglide's message format is plugin-based. You can use the default inlang format, JSON, i18next, XLIFF, or ICU MessageFormat 1 via the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1).
+Yes. Add the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) to your inlang project. It supports ICU MessageFormat 1.
 
 ### What about dynamic or CMS-driven keys?
 
-Paraglide works best when message keys are known at build time, because that enables type safety and tree-shaking. For dynamic menus or CMS entries, use explicit mappings from CMS/content IDs to generated message functions, or let the CMS return already-localized content for the active locale. If most translations are only known at runtime, a runtime i18n library may be a better fit.
+Paraglide needs message keys at build time. For a dynamic menu, map each menu ID to a message function. For content you publish after the build, ask your CMS for the text in the active language. If most of your translations are only known at runtime, a runtime i18n library may be a better fit.
 
 ### Can I migrate from i18next?
 
@@ -402,27 +376,27 @@ Yes. Paraglide can compile existing i18next translation files through the [i18ne
 
 ## Ecosystem
 
-Paraglide compiles messages from [inlang](https://github.com/opral/inlang), the open project file format for localization. In concrete terms, `project.inlang/settings.json` defines your locales, plugins, and translation file patterns; your translations stay as version-controlled files in your repo, such as `messages/en.json`, `locales/en.json`, or XLIFF files. Existing formats can be imported/exported through plugins. No account required; inlang tools are optional:
+Paraglide reads your [inlang project](https://github.com/generaltranslation/inlang). Set your locales, plugins and file paths in `project.inlang/settings.json`. You can compile and check translations locally without an account. These tools work with the same files:
 
 | Tool                                                                    | Description                                      |
 | ----------------------------------------------------------------------- | ------------------------------------------------ |
 | [Sherlock](https://inlang.com/m/r7kp499g/app-inlang-ideExtension)       | VS Code extension for inline translation editing |
-| [CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli)                     | Machine translate and check translations in CI   |
-| [Fink](https://inlang.com/m/tdozzpar/app-inlang-finkLocalizationEditor) | Translation editor for non-developers            |
-| [Parrot](https://inlang.com/m/gkrpgoir/app-parrot-figmaPlugin)          | Manage translations in Figma                     |
+| [CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli)                     | Check files and translate missing messages   |
+| [Fink](https://fink.inlang.com) | Review translations in a browser and save changes to GitHub            |
+| [Parrot](https://www.figma.com/community/plugin/1205803482754362456/parrot-localization-language-translation-no-lorem-ipsum-translator-i18n-l10n-html-global)          | Manage translations in Figma                     |
 
-To translate your message files, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=ecosystem) through the inlang CLI. See [Translate Paraglide messages with General Translation](https://paraglidejs.com/translating-messages#translate-with-general-translation). The guide covers the inlang CLI workflow, account setup, usage pricing, and other providers.
+Use [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=readme&utm_content=ecosystem) through the inlang CLI, then review changes in Fink or in a pull request.
 
-**[Explore the inlang ecosystem →](https://inlang.com/c/apps)**
+**[Explore inlang tools →](https://inlang.com/c/tools)**
 
 ## Documentation
 
-- [Getting Started](https://paraglidejs.com)
+- [Getting Started](https://paraglidejs.com/basics)
 - [Framework Guides](https://paraglidejs.com/react-router) (React Router, SvelteKit, Astro, etc.)
 - [Message Syntax & Pluralization](https://paraglidejs.com/variants)
 - [Formatting (Number/Date/Relative Time)](https://paraglidejs.com/formatting)
 - [Routing & SSR](https://paraglidejs.com/server-side-rendering)
-- [API Reference](https://paraglidejs.com)
+- [Runtime API Reference](https://paraglidejs.com/runtime)
 
 ## Contributing
 
@@ -430,6 +404,8 @@ We welcome contributions! See [CONTRIBUTING.md](https://github.com/generaltransl
 
 - [GitHub Issues](https://github.com/generaltranslation/paraglide-js/issues)
 - [Discord Community](https://discord.gg/gdMPPWy57R)
+- [LinkedIn](https://www.linkedin.com/company/paraglidejs/)
+- [X](https://x.com/paraglidejs)
 
 ## License
 

@@ -1,4 +1,4 @@
-import { DISCORD_URL, GITHUB_REPOSITORY, NPM_URL } from "../site";
+import { DISCORD_URL, GITHUB_REPOSITORY, LINKEDIN_URL, NPM_URL, X_URL } from "../site";
 import { m } from "../paraglide/messages";
 import { getLocale } from "../paraglide/runtime";
 import {
@@ -9,7 +9,7 @@ import {
 import { LanguageSwitcher } from "./LanguageSwitcher";
 
 const GENERAL_TRANSLATION_FOOTER_URL =
-  "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=footer";
+  "https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=website&utm_content=footer";
 
 export function Footer() {
   const currentLocale = getLocale();
@@ -65,8 +65,11 @@ export function Footer() {
           <a href={DISCORD_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
             Discord
           </a>
-          <a href="https://inlang.com" target="_blank" rel="noreferrer" className="hover:text-slate-950">
-            inlang
+          <a href={LINKEDIN_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
+            LinkedIn
+          </a>
+          <a href={X_URL} target="_blank" rel="noreferrer" className="hover:text-slate-950">
+            X
           </a>
         </div>
       </div>

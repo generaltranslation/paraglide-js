@@ -10,7 +10,7 @@ Paraglide JS is a compiler-first internationalization library for SolidJS. It co
 
 This guide builds a client-rendered Solid app with JSON translation files, a language switcher, and a translated link.
 
-**[Runnable Solid example](https://github.com/opral/paraglide-js/tree/main/examples/solid)** · **[Bundle benchmark and methodology](https://paraglidejs.com/benchmark)**
+**[Runnable Solid example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/solid)** · **[Bundle benchmark and methodology](https://paraglidejs.com/benchmark)**
 
 ## 1. Create or open a Solid + Vite app
 
@@ -191,13 +191,13 @@ The template's `build` script runs `tsc -b` before `vite build`, so invalid mess
 
 ## Translate your messages
 
-Paraglide compiles whatever is in your message files, such as `messages/de.json`. To translate them, we recommend [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=solid), which maintains Paraglide JS. Choose it when the inlang CLI asks for a translation provider:
+The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=solid). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, coding agents, CI and other options.
+See [Translating messages](https://paraglidejs.com/translating-messages) for sign-in, provider settings, coding agents, CI and other options.
 
 ## Solid 1.x
 
@@ -206,7 +206,7 @@ On Solid 1.8 or later, everything above is the same except two imports:
 - `vite.config.ts`: `import solid from "vite-plugin-solid";`
 - `src/index.tsx`: `import { render } from "solid-js/web";`
 
-The [runnable example](https://github.com/opral/paraglide-js/tree/main/examples/solid) uses Solid 2.
+The [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/solid) uses Solid 2.
 
 ## Server rendering
 

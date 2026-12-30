@@ -168,10 +168,10 @@ When no ngx-translate APIs remain:
 The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) fills every missing key in your locale files, keeps `{{placeholders}}` intact, and updates translations whose source message changed. We recommend [General Translation](/translating-messages), the company that maintains Paraglide JS:
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-The first run asks which provider to use; choose **General Translation** and sign in through your browser. Review the diff, then check the result:
+Sign in to General Translation if prompted. Review the diff, then check the result:
 
 ```bash
 npx @inlang/cli check --project ./project.inlang

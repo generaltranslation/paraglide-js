@@ -258,7 +258,7 @@
 
 - d58a9d6: Import the registry only where a message calls it, and format ICU `#`.
   - A message file imported `registry.js` whenever its text contained `registry.`, including message text such as "Open the registry. Now.", which failed TypeScript's `noUnusedLocals` in checked projects. The compiler now records which registry functions each message calls and imports the registry only when one is called.
-  - ICU MessageFormat 1 `#` (imported as `{$count :icu:pound}`) was an unknown formatter and printed the raw value. It now displays the number formatted for the locale like `:number`, minus the plural `offset` when the import carries one (`{$count :icu:pound offset=1}`, see opral/inlang#4441). `{count, plural, offset:1 … other {You and # others}}` renders "You and 1,233 others" for `count` 1234 in English, instead of "You and 1234 others". Only numbers and numeric strings are formatted. Anything else is displayed as is, like `{count}`, without subtracting the offset: `"abc"`, `"1,234"` and `""` display unchanged, `null` and `undefined` display `"null"` and `"undefined"`, and a bigint displays its digits unformatted, so it keeps its precision. The plural category is still selected on `Number(count)` minus the offset, so without an offset `""` and `null` select the category of 0 (with `offset:1`, the category of -1), and a bigint beyond `Number.MAX_SAFE_INTEGER` loses precision there, as before.
+  - ICU MessageFormat 1 `#` (imported as `{$count :icu:pound}`) was an unknown formatter and printed the raw value. It now displays the number formatted for the locale like `:number`, minus the plural `offset` when the import carries one (`{$count :icu:pound offset=1}`, see generaltranslation/inlang#4441). `{count, plural, offset:1 … other {You and # others}}` renders "You and 1,233 others" for `count` 1234 in English, instead of "You and 1234 others". Only numbers and numeric strings are formatted. Anything else is displayed as is, like `{count}`, without subtracting the offset: `"abc"`, `"1,234"` and `""` display unchanged, `null` and `undefined` display `"null"` and `"undefined"`, and a bigint displays its digits unformatted, so it keeps its precision. The plural category is still selected on `Number(count)` minus the offset, so without an offset `""` and `null` select the category of 0 (with `offset:1`, the category of -1), and a bigint beyond `Number.MAX_SAFE_INTEGER` loses precision there, as before.
   - With `experimentalMiddlewareLocaleSplitting`, the messages the middleware injects into the page threw `ReferenceError: registry is not defined` on the client when they called a registry function (`:plural`, `:number`, `#`, …). The injected script now declares the registry functions those messages call.
   - An `offset` from a variable (`:plural offset=$offset`, `:icu:pound offset=$offset`) no longer fails `checkJs`. Both functions type it as `unknown` and convert it with `Number()`.
   - An unknown formatter on a local variable (`.local y = {$x :custom}`) compiled to `registry.custom(...)`, which failed `checkJs` and threw "registry.custom is not a function". It now interpolates the raw value with a warning, like an unknown formatter in a pattern.
@@ -421,7 +421,7 @@
 
 ### Minor Changes
 
-- ab5bfc7: fix `emitTsDeclarations` with TypeScript 7 https://github.com/opral/paraglide-js/issues/711
+- ab5bfc7: fix `emitTsDeclarations` with TypeScript 7 https://github.com/generaltranslation/paraglide-js/issues/711
 
   TypeScript 7 (the Go-based compiler) no longer ships the in-process compiler API that Paraglide used to generate `.d.ts` files, which made `paraglide-js compile --emit-ts-declarations` fail with `TypeError: Cannot read properties of undefined (reading 'ESNext')`. Paraglide now detects this and invokes TypeScript's `tsc` CLI instead. TypeScript 5 and 6 keep using the compiler API as before.
 
@@ -449,7 +449,7 @@
 
   The declaration is scoped to `messages/`, so `runtime.js` (which has real side effects) is unaffected. `type: "module"` is included because the package.json creates a new module scope for `messages/`; without it, the generated ESM files would default to CommonJS (a package.json without `type` is CJS in Node, even when the consuming project is `type: "module"`).
 
-  See https://github.com/opral/paraglide-js/issues/668
+  See https://github.com/generaltranslation/paraglide-js/issues/668
 
 ### Patch Changes
 
@@ -472,7 +472,7 @@
 
   Unknown formatter names fall back to plain interpolation with a compile-time warning instead of failing or staying silent. `compilePattern()` gained an optional `locale` parameter, required to compile annotations.
 
-  Fixes https://github.com/opral/paraglide-js/issues/694
+  Fixes https://github.com/generaltranslation/paraglide-js/issues/694
 
 - d57efa1: Skip recompilation when inputs are unchanged across bundler runs in the same process
 
@@ -493,7 +493,7 @@
   - A user-provided `fs` option silently bypassed the plugin's file-read tracking (the args spread overrode the tracked fs wrapper), which left file watching inert for custom-fs setups.
   - The watch-target filter ignored any path _containing_ the substring "cache" — a project under e.g. `/cachet-app/` had its inputs excluded from file watching. It now matches whole path segments only.
 
-  Fixes https://github.com/opral/paraglide-js/issues/693
+  Fixes https://github.com/generaltranslation/paraglide-js/issues/693
 
 ### Patch Changes
 
@@ -564,7 +564,7 @@
 
 ### Patch Changes
 
-- c716c6d: Fix proxy-aware URL handling in `paraglideMiddleware()`, `shouldRedirect()`, and locale extraction by adding an `effectiveRequestUrl` override for browser-facing URLs behind TLS-terminating proxies and load balancers. Addresses [#652](https://github.com/opral/paraglide-js/issues/652).
+- c716c6d: Fix proxy-aware URL handling in `paraglideMiddleware()`, `shouldRedirect()`, and locale extraction by adding an `effectiveRequestUrl` override for browser-facing URLs behind TLS-terminating proxies and load balancers. Addresses [#652](https://github.com/generaltranslation/paraglide-js/issues/652).
 
 ## 2.15.1
 
@@ -669,7 +669,7 @@
 
 ### Minor Changes
 
-- fc66ee1: Add type-safe literal unions for match variants in generated message typings https://github.com/opral/paraglide-js/issues/538.
+- fc66ee1: Add type-safe literal unions for match variants in generated message typings https://github.com/generaltranslation/paraglide-js/issues/538.
 
   For example, the following minimal message definition:
 
@@ -701,14 +701,14 @@
 
 ### Patch Changes
 
-- c43effb: Update `@inlang/sdk` to v2.6.2, which removes a file queue settlement that could prevent the compiler from exiting in some environments. See https://github.com/opral/paraglide-js/issues/598.
+- c43effb: Update `@inlang/sdk` to v2.6.2, which removes a file queue settlement that could prevent the compiler from exiting in some environments. See https://github.com/generaltranslation/paraglide-js/issues/598.
 
 ## 2.9.0
 
 ### Minor Changes
 
-- badca6a: Add the experimental `experimentalStaticLocale` compiler option for per-locale tree-shaking (see https://github.com/opral/paraglide-js/issues/88#issuecomment-3634754638).
-- a0c5665: Prune async_hooks import from generated server output when async local storage is disabled (fixes https://github.com/opral/paraglide-js/issues/539).
+- badca6a: Add the experimental `experimentalStaticLocale` compiler option for per-locale tree-shaking (see https://github.com/generaltranslation/paraglide-js/issues/88#issuecomment-3634754638).
+- a0c5665: Prune async_hooks import from generated server output when async local storage is disabled (fixes https://github.com/generaltranslation/paraglide-js/issues/539).
 
 ### Patch Changes
 
@@ -717,7 +717,7 @@
 
   Previously, a setup like `locales: ["it", "it-IT"]` with `baseLocale: "it-IT"` could create a fallback cycle (`it → it-IT → it`) and throw a runtime error. The compiler now breaks that cycle by making the `baseLocale` terminal, so `it-IT` no longer falls back to `it` while `it` still falls back to `it-IT`.
 
-  Issue: https://github.com/opral/paraglide-js/issues/544
+  Issue: https://github.com/generaltranslation/paraglide-js/issues/544
 
 - 3cbdd75: Fix message compilation for input names with non-identifier characters (like `half!`).
 
@@ -733,14 +733,14 @@
   +return `${i["half!"]} Half - Corner Handicap`
   ```
 
-  Issue: https://github.com/opral/paraglide-js/issues/514
+  Issue: https://github.com/generaltranslation/paraglide-js/issues/514
 
 - deb9877: Avoid locale/message name collisions in the locale-modules output structure by prefixing locale imports.
 
   Previously, a locale like `no` could collide with a message key `no`, causing duplicate symbol errors in the generated `messages/_index.js`.
   Now, locale imports are prefixed (e.g. `__no`), keeping message exports intact and avoiding the conflict.
 
-  Issue: https://github.com/opral/paraglide-js/issues/492
+  Issue: https://github.com/generaltranslation/paraglide-js/issues/492
 
 ## 2.8.0
 
@@ -779,7 +779,7 @@
 ### Patch Changes
 
 - ec7f3e3: Add a `--watch` flag to the CLI `compile` command to recompile on changes.
-- be10228: Strip sourcemap references from generated runtime and server outputs to avoid missing map warnings. (https://github.com/opral/paraglide-js/issues/581)
+- be10228: Strip sourcemap references from generated runtime and server outputs to avoid missing map warnings. (https://github.com/generaltranslation/paraglide-js/issues/581)
 - e75e2a3: Add documentation for avoiding redirect loops with frameworks that handle URL localization themselves (e.g., TanStack Router).
   - Added JSDoc example in `paraglideMiddleware()` explaining when to use the original request vs the modified request
   - Added troubleshooting section in SSR docs explaining the redirect loop issue and solution
@@ -789,13 +789,13 @@
 
 ### Patch Changes
 
-- 983d893: Added a defensive try catch request cloning in `paraglideMiddleware` for runtimes with custom `Request` wrappers (TanStack Start 1.143+: https://github.com/TanStack/router/issues/6089, https://github.com/opral/paraglide-js/issues/573).
+- 983d893: Added a defensive try catch request cloning in `paraglideMiddleware` for runtimes with custom `Request` wrappers (TanStack Start 1.143+: https://github.com/TanStack/router/issues/6089, https://github.com/generaltranslation/paraglide-js/issues/573).
 
 ## 2.7.1
 
 ### Patch Changes
 
-- update `@inlang/sdk` to `2.4.10` which contains a fix for dynamically loading plugins in bun https://github.com/opral/monorepo/pull/3787.
+- update `@inlang/sdk` to `2.4.10` which contains a fix for dynamically loading plugins in bun https://github.com/generaltranslation/inlang/pull/3787.
 
 ## 2.7.0
 
@@ -831,9 +831,9 @@
 
   **Note:** Enabling this option reduces compiler speed because TypeScript needs to generate declaration files for all output modules.
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/566
-  Closes https://github.com/opral/inlang-paraglide-js/issues/238
-  Closes https://github.com/opral/inlang-paraglide-js/issues/160
+  Closes https://github.com/generaltranslation/paraglide-js/issues/566
+  Closes https://github.com/generaltranslation/paraglide-js/issues/238
+  Closes https://github.com/generaltranslation/paraglide-js/issues/160
 
   Example output (locale-modules):
 
@@ -868,7 +868,7 @@
 
 - 4bde3eb: Add optional chaining to compiled message inputs so missing inputs no longer throw at runtime; include tests covering single- and multi-variant messages.
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/568
+  Closes https://github.com/generaltranslation/paraglide-js/issues/568
 
   Example:
 
@@ -889,11 +889,11 @@
 
 - 72d1c53: Ensure the CLI honours allowJs flags defined in extended or referenced tsconfig files instead of prompting unnecessarily.
 
-  Refs https://github.com/opral/inlang-paraglide-js/issues/560.
+  Refs https://github.com/generaltranslation/paraglide-js/issues/560.
 
 - c59da26: fix: make locale matching case-insensitive
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/549
+  Closes https://github.com/generaltranslation/paraglide-js/issues/549
 
   This fixes an issue that locales containing uppercase characters like `pt-BR` failed to load when using `extractLocaleFromNavigator` or `extractLocaleFromHeader`.
 
@@ -904,7 +904,7 @@
   - Made `assertIsLocale()` return the canonical-cased locale from `locales` instead of the raw input.
   - Added new test coverage for case-insensitive behavior in `assertIsLocale()` and `isLocale()`.
 
-- 9735b82: Fix fallback assignment generation so locale chains emit dependencies first and avoid "Block-scoped variable used before its declaration" errors. See https://github.com/opral/inlang-paraglide-js/issues/507 for details.
+- 9735b82: Fix fallback assignment generation so locale chains emit dependencies first and avoid "Block-scoped variable used before its declaration" errors. See https://github.com/generaltranslation/paraglide-js/issues/507 for details.
 
 ## 2.4.0
 
@@ -916,7 +916,7 @@
 
 - 4a48c07: fix: fix eslint incorrectly linting generated files
 
-  closes https://github.com/opral/inlang-paraglide-js/issues/558
+  closes https://github.com/generaltranslation/paraglide-js/issues/558
 
   eslint ignores single-line 'eslint-disable' comments at the start of a file.
   Using a block comment without a closing one instead will prompt eslint to ignore it.
@@ -940,7 +940,7 @@
 
 ### Patch Changes
 
-- 090964b: fix(runtime/set-locale.js): ensure reload waits for async custom setLocale funcs https://github.com/opral/monorepo/pull/3692
+- 090964b: fix(runtime/set-locale.js): ensure reload waits for async custom setLocale funcs https://github.com/generaltranslation/inlang/pull/3692
 
 ## 2.3.0
 
@@ -999,11 +999,11 @@
 
   The server middleware automatically uses the async version, so no changes are needed for standard middleware usage.
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/527
+  Closes https://github.com/generaltranslation/paraglide-js/issues/527
 
 ### Patch Changes
 
-- 5589e30: (likely) fix: handler is of type `unknown` ts error https://github.com/opral/inlang-paraglide-js/issues/529
+- 5589e30: (likely) fix: handler is of type `unknown` ts error https://github.com/generaltranslation/paraglide-js/issues/529
 - 3712f09: Fix cookieDomain default behavior for better server/client cookie compatibility.
 
   When `cookieDomain` is undefined or empty, cookies are now set without a domain attribute, scoping them to the exact current domain only (no subdomains). This fixes compatibility issues with server-side cookies that don't include a domain attribute.
@@ -1090,7 +1090,7 @@
 
   Paraglide middleware now automatically sets the `Vary: Accept-Language` header when performing redirects based on the `preferredLanguage` strategy. This indicates to clients (CDN cache, crawlers, etc.) that the response will be different depending on the `Accept-Language` header, ensuring proper caching behavior and SEO compliance.
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/522
+  Closes https://github.com/generaltranslation/paraglide-js/issues/522
 
 - Updated dependencies [22089a2]
   - @inlang/sdk@2.4.9
@@ -1130,7 +1130,7 @@
 
 ### Patch Changes
 
-- d16e853: fix: [2.0.8] Adds extra \*/ in generated .js files https://github.com/opral/inlang-paraglide-js/issues/493
+- d16e853: fix: [2.0.8] Adds extra \*/ in generated .js files https://github.com/generaltranslation/paraglide-js/issues/493
 
 ## 2.0.9
 
@@ -1143,7 +1143,7 @@
 
 ### Patch Changes
 
-- 5258af0: fix: compiling message bundles with case sensitive ids for the locale module output https://github.com/opral/inlang-paraglide-js/issues/490
+- 5258af0: fix: compiling message bundles with case sensitive ids for the locale module output https://github.com/generaltranslation/paraglide-js/issues/490
 
   Case sensitive ids led to duplicate exports in the locale module output. This has been fixed by adjusting the `toSafeModuleId()` used by the compiler internally to append a number of uppercase characters to de-duplicate the ids.
 
@@ -1160,7 +1160,7 @@
 
 ### Patch Changes
 
-- 48931f5: make `output-structure: locale-modules` the default for dev builds https://github.com/opral/inlang-paraglide-js/issues/486
+- 48931f5: make `output-structure: locale-modules` the default for dev builds https://github.com/generaltranslation/paraglide-js/issues/486
 - Updated dependencies [49a7880]
   - @inlang/sdk@2.4.6
 
@@ -1168,7 +1168,7 @@
 
 ### Patch Changes
 
-- 3fa27c0: fix: duplicate (case sensitive) message keys leading to compile error when using `output-structure: locale-modules`. closes https://github.com/opral/inlang-paraglide-js/issues/487
+- 3fa27c0: fix: duplicate (case sensitive) message keys leading to compile error when using `output-structure: locale-modules`. closes https://github.com/generaltranslation/paraglide-js/issues/487
 - 02c2d34: improve: compiler should log warnings when plugins can not be imported
 - Updated dependencies [083ff1f]
   - @inlang/sdk@2.4.5
@@ -1179,7 +1179,7 @@
 
 - 698b9a9: add `cookieMaxAge` option to compiler and runtime
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/483
+  Closes https://github.com/generaltranslation/paraglide-js/issues/483
   - Introduced `cookieMaxAge` option to `CompilerOptions`, allowing configuration of cookie expiration time.
   - Adjusted tests to verify `max-age` in cookies.
 
@@ -1193,7 +1193,7 @@
 
 ### Patch Changes
 
-- cf404e0: improve: handle duplicate inputs https://github.com/opral/inlang-paraglide-js/issues/479
+- cf404e0: improve: handle duplicate inputs https://github.com/generaltranslation/paraglide-js/issues/479
 
 ## 2.0.2
 
@@ -1212,8 +1212,8 @@
 
 Paraglide JS 2.0 had three main goals which have all been achieved:
 
-1. Use the new inlang SDK v2 which supports variants [#201](https://github.com/opral/inlang-paraglide-js/issues/201).
-2. Unify the API across any framework [#217](https://github.com/opral/inlang-paraglide-js/issues/217).
+1. Use the new inlang SDK v2 which supports variants [#201](https://github.com/generaltranslation/paraglide-js/issues/201).
+2. Unify the API across any framework [#217](https://github.com/generaltranslation/paraglide-js/issues/217).
 3. Support any i18n strategy (cookie, url, domain, session, etc).
 
 - 🌐 **Variants (pluralization) are now supported** [docs](https://paraglidejs.com/variants)
@@ -1238,7 +1238,7 @@ In addition, Paraglide JS 2.0 comes with:
 
 Check out the [benchmark](https://paraglidejs.com/benchmark) to see how Paraglide JS compares to other libraries like i18next.
 
-[![Benchmark Visualization](https://cdn.jsdelivr.net/gh/opral/paraglide-js@main/assets/interactive-benchmark.png)](https://paraglidejs.com/benchmark)
+[![Benchmark Visualization](https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@main/assets/interactive-benchmark.png)](https://paraglidejs.com/benchmark)
 
 #### No more adapters are needed
 
@@ -1430,7 +1430,7 @@ function App() {
 
 Paraglide JS 2.0 build output now defaults to [message-modules](https://paraglidejs.com/compiler-options#outputstructure) to improve tree-shaking. Some filesystem's limitations require key names to be shorter than 255 characters.
 
-Upvote [#423](https://github.com/opral/inlang-paraglide-js/issues/423) to remove this limitation.
+Upvote [#423](https://github.com/generaltranslation/paraglide-js/issues/423) to remove this limitation.
 
 ```diff
 - m.this_is_a_very_long_key_name_that_should_be_shortened()
@@ -1443,7 +1443,7 @@ Changing the locale works via `setLocale()` in any framework now.
 
 If you used an adapter in v1 like the SvelteKit one, this behavior is new. The new behaviour leads to a page reload. The reload is a deliberate design decision. Reloading the site eliminates the need for providers, adapters, and API differences between frameworks. Furthermore, optimizations like per-locale splitting is expected to be easier to implement.
 
-Read https://github.com/opral/inlang-paraglide-js/issues/438#issuecomment-2703733096 for more information.
+Read https://github.com/generaltranslation/paraglide-js/issues/438#issuecomment-2703733096 for more information.
 
 ```diff
 -<a href="/de">Deutsch</a>
@@ -1454,7 +1454,7 @@ Read https://github.com/opral/inlang-paraglide-js/issues/438#issuecomment-270373
 
 Remove lint rules from your project modules.
 
-We want to re-introduce lint rules in a better form in the future. Please upvote the [#239 lix validation rules](https://github.com/opral/lix-sdk/issues/239) proposal.
+We want to re-introduce lint rules in a better form in the future. Please upvote the Lix validation rules proposal (issue #239).
 
 ```diff
 modules: [
@@ -1497,9 +1497,9 @@ Some Paraglide adapters used AST transforms to automatically transform `<a>` int
   app.use(paraglide.paraglideMiddleware());
   ```
 
-- fix: `getLocale` returns correct value on SvelteKit server [#461](https://github.com/opral/inlang-paraglide-js/issues/461)
+- fix: `getLocale` returns correct value on SvelteKit server [#461](https://github.com/generaltranslation/paraglide-js/issues/461)
 
-- fix: Prevent redirect loops by normalizing URLs with trailing slashes [#408](https://github.com/opral/inlang-paraglide-js/issues/408)
+- fix: Prevent redirect loops by normalizing URLs with trailing slashes [#408](https://github.com/generaltranslation/paraglide-js/issues/408)
 
 - fix: Support for explicit port numbers in URL patterns
 
@@ -1507,9 +1507,9 @@ Some Paraglide adapters used AST transforms to automatically transform `<a>` int
 
 ## 2.0.0-beta.30
 
-- improve: if no url pattern matches, `localizeUrl()` and `deLocalizeUrl()` will return the input url unchanged instead of throwing an error [#452](https://github.com/opral/inlang-paraglide-js/issues/452#issuecomment-2715761308)
+- improve: if no url pattern matches, `localizeUrl()` and `deLocalizeUrl()` will return the input url unchanged instead of throwing an error [#452](https://github.com/generaltranslation/paraglide-js/issues/452#issuecomment-2715761308)
 
-- improve: make AsyncLocalStorage tree-shakable by moving `disableAsyncLocalStorage` into the compiler options [#424](https://github.com/opral/inlang-paraglide-js/issues/424#issuecomment-2711453627)
+- improve: make AsyncLocalStorage tree-shakable by moving `disableAsyncLocalStorage` into the compiler options [#424](https://github.com/generaltranslation/paraglide-js/issues/424#issuecomment-2711453627)
 
 ```diff
 -  serverMiddleware(req, resolve, { disableAsyncLocalStorage: true })
@@ -1526,15 +1526,15 @@ paraglideVitePlugin({
 
 ## 2.0.0-beta.29
 
-- fix [#455 setLocale and getLocale call each other in a loop](https://github.com/opral/inlang-paraglide-js/issues/455)
+- fix [#455 setLocale and getLocale call each other in a loop](https://github.com/generaltranslation/paraglide-js/issues/455)
 
-- fix [#454 Adapt config to the new localized param of beta.28](https://github.com/opral/inlang-paraglide-js/issues/454)
+- fix [#454 Adapt config to the new localized param of beta.28](https://github.com/generaltranslation/paraglide-js/issues/454)
 
 ## 2.0.0-beta.28
 
 ### BREAKING update to the URLPattern API
 
-https://github.com/opral/monorepo/pull/3485
+https://github.com/generaltranslation/inlang/pull/3485
 
 The `localizedNamedGroups` and `deLocalizedNamedGroups` API has been replaced with a tuple-based `localized` array to:
 
@@ -1574,11 +1574,11 @@ After
 
 ### other changes
 
-- improve: fallback to `typeof window` in vite [#445](https://github.com/opral/inlang-paraglide-js/issues/445)
+- improve: fallback to `typeof window` in vite [#445](https://github.com/generaltranslation/paraglide-js/issues/445)
 
-- make `setLocale()` set all strategies. Setting all strategies aligns with user expectations and ensures that server APIs can receive the cookie of the client, for example. [#439](https://github.com/opral/inlang-paraglide-js/issues/439)
+- make `setLocale()` set all strategies. Setting all strategies aligns with user expectations and ensures that server APIs can receive the cookie of the client, for example. [#439](https://github.com/generaltranslation/paraglide-js/issues/439)
 
-- new `generateStaticLocalizedUrls()` API [#443](https://github.com/opral/inlang-paraglide-js/issues/433)
+- new `generateStaticLocalizedUrls()` API [#443](https://github.com/generaltranslation/paraglide-js/issues/433)
 
 ```diff
 const localizedUrls = generateStaticLocalizedUrls([
@@ -1595,7 +1595,7 @@ console.log(localizedUrls.map(url => url.pathnames))
 
 ## 2.0.0-beta.27
 
-- fix wrong matching in API requests [#427](https://github.com/opral/inlang-paraglide-js/issues/427)
+- fix wrong matching in API requests [#427](https://github.com/generaltranslation/paraglide-js/issues/427)
 
 Paraglide JS is no longer extracting the locale from API requests for the `url` strategy because that can lead to unwanted re-directs. To get the right locale in API requests, at least add the `baseLocale` strategy to your options.
 
@@ -1604,32 +1604,32 @@ Paraglide JS is no longer extracting the locale from API requests for the `url` 
 +strategy: ["url", "cookie", "baseLocale"]
 ```
 
-- consolidated `message-modules` output into a single file [#434](https://github.com/opral/inlang-paraglide-js/issues/434) to severaly improve scalability
+- consolidated `message-modules` output into a single file [#434](https://github.com/generaltranslation/paraglide-js/issues/434) to severaly improve scalability
 
-- `experimentalMiddlewareLocaleSplitting` option https://github.com/opral/inlang-paraglide-js/issues/425#issuecomment-2692351073
+- `experimentalMiddlewareLocaleSplitting` option https://github.com/generaltranslation/paraglide-js/issues/425#issuecomment-2692351073
 
-- fix [setLocale() triggers re-loads if the same locale is set](https://github.com/opral/inlang-paraglide-js/issues/430)
+- fix [setLocale() triggers re-loads if the same locale is set](https://github.com/generaltranslation/paraglide-js/issues/430)
 
-- fix [serverMiddleware() throws when cookie contains invalid locale](https://github.com/opral/inlang-paraglide-js/issues/442)
+- fix [serverMiddleware() throws when cookie contains invalid locale](https://github.com/generaltranslation/paraglide-js/issues/442)
 
-- add `localStorage` strategy [#431](https://github.com/opral/inlang-paraglide-js/issues/431)
+- add `localStorage` strategy [#431](https://github.com/generaltranslation/paraglide-js/issues/431)
 
-- fix url strategy with optional locale always resoles base locale [#436](https://github.com/opral/inlang-paraglide-js/issues/436)
+- fix url strategy with optional locale always resoles base locale [#436](https://github.com/generaltranslation/paraglide-js/issues/436)
 
 ## 2.0.0-beta.26
 
-- replace `node:crypto` with the Web Crypto API https://github.com/opral/inlang-paraglide-js/issues/424
+- replace `node:crypto` with the Web Crypto API https://github.com/generaltranslation/paraglide-js/issues/424
 
 ## 2.0.0-beta.25
 
 - added optional localized groups
-- keeps hashes, etc. in the URL when localizing https://github.com/opral/monorepo/pull/3452
+- keeps hashes, etc. in the URL when localizing https://github.com/generaltranslation/inlang/pull/3452
 - fixes the multi-variant return
 
 ## 2.0.0-beta.24
 
-- changes the redirect status from `302` to `307` https://github.com/opral/inlang-paraglide-js/issues/416
-- adds a `cleanOutdir` option which defaults to true https://github.com/opral/inlang-paraglide-js/issues/420
+- changes the redirect status from `302` to `307` https://github.com/generaltranslation/paraglide-js/issues/416
+- adds a `cleanOutdir` option which defaults to true https://github.com/generaltranslation/paraglide-js/issues/420
 - adds a `machine-translate` command if desired on init
 
 ## 2.0.0-beta.23
@@ -1645,18 +1645,18 @@ Renames and splits the `serverMiddleware()` into a dedicated `server.js` file to
 
 - fix `serverMiddleware()` only imports async_hooks on the server
 - add `serverMiddleware(req, resolve, { disableAsyncLocalStorage: true })` to disable async local storage
-- fix `serverMiddleware()` throws in next js when `url` strategy is not used https://github.com/opral/inlang-paraglide-js/issues/411#issuecomment-2683530533
+- fix `serverMiddleware()` throws in next js when `url` strategy is not used https://github.com/generaltranslation/paraglide-js/issues/411#issuecomment-2683530533
 
 ## 2.0.0-beta.21
 
-- compile arbitrary message keys https://github.com/opral/inlang-paraglide-js/issues/201#issuecomment-2680006131
-- only polyfills `URLPattern` if needed https://github.com/opral/inlang-paraglide-js/issues/381
-- don't include `url` strategy by default https://github.com/opral/inlang-paraglide-js/issues/405
-- fixes webpack watch mode https://github.com/opral/inlang-paraglide-js/issues/406
+- compile arbitrary message keys https://github.com/generaltranslation/paraglide-js/issues/201#issuecomment-2680006131
+- only polyfills `URLPattern` if needed https://github.com/generaltranslation/paraglide-js/issues/381
+- don't include `url` strategy by default https://github.com/generaltranslation/paraglide-js/issues/405
+- fixes webpack watch mode https://github.com/generaltranslation/paraglide-js/issues/406
 
 ## 2.0.0-beta.20
 
-- automatic re-directs in `serverMiddleware()` https://github.com/opral/inlang-paraglide-js/issues/201#issuecomment-2675823651
+- automatic re-directs in `serverMiddleware()` https://github.com/generaltranslation/paraglide-js/issues/201#issuecomment-2675823651
 - various bug fixes and improvements
 
 ## 2.0.0-beta.19
@@ -1671,13 +1671,13 @@ If you have code from an adapter, remove it and follow the examples in the docum
 -@inlang/paraglide-astro
 ```
 
-- introduced `serverMiddleware()` https://github.com/opral/inlang-paraglide-js/issues/201#issuecomment-2673375348
+- introduced `serverMiddleware()` https://github.com/generaltranslation/paraglide-js/issues/201#issuecomment-2673375348
 
-- rename `defineGetLocale()` and `defineSetLocale()` to `overwriteGetLocale()` and `overwriteSetLocale()` https://github.com/opral/inlang-paraglide-js/issues/382
+- rename `defineGetLocale()` and `defineSetLocale()` to `overwriteGetLocale()` and `overwriteSetLocale()` https://github.com/generaltranslation/paraglide-js/issues/382
 
-- enables `import { m } from "./paraglide/messages.js"` for auto imports https://github.com/opral/inlang-paraglide-js/issues/345
+- enables `import { m } from "./paraglide/messages.js"` for auto imports https://github.com/generaltranslation/paraglide-js/issues/345
 
-- adds the `strategy` compiler option to the cli https://github.com/opral/inlang-paraglide-js/issues/316
+- adds the `strategy` compiler option to the cli https://github.com/generaltranslation/paraglide-js/issues/316
 
 ## 2.0.0-beta.18
 
@@ -1694,7 +1694,7 @@ await compile({
 })
 ```
 
-The `localizePath()` API had to be replaced by a new `localizeHref()` API. Please give feedback on the new API in [#380](https://github.com/opral/inlang-paraglide-js/issues/380)
+The `localizePath()` API had to be replaced by a new `localizeHref()` API. Please give feedback on the new API in [#380](https://github.com/generaltranslation/paraglide-js/issues/380)
 
 ```diff
 - <a href={localizePath("/about")}>About</a>
@@ -1703,7 +1703,7 @@ The `localizePath()` API had to be replaced by a new `localizeHref()` API. Pleas
 
 ## 2.0.0-beta.17
 
-Add support for `pathnames` API https://github.com/opral/inlang-paraglide-js/issues/359
+Add support for `pathnames` API https://github.com/generaltranslation/paraglide-js/issues/359
 
 You can now create whatever pathname pattern you want. The syntax is provided by https://github.com/pillarjs/path-to-regexp.
 
@@ -1719,7 +1719,7 @@ await compile({
 })
 ```
 
-Add support for `pathnameBase` https://github.com/opral/inlang-paraglide-js/issues/362
+Add support for `pathnameBase` https://github.com/generaltranslation/paraglide-js/issues/362
 
 ```diff
 await compile({
@@ -1731,7 +1731,7 @@ await compile({
 
 ## 2.0.0-beta.16
 
-New `strategy` API. See https://github.com/opral/inlang-paraglide-js/issues/346.
+New `strategy` API. See https://github.com/generaltranslation/paraglide-js/issues/346.
 
 You can now define your own stragegy for getting and setting a locale.
 
@@ -1743,7 +1743,7 @@ await compile({
 
 ## 2.0.0-beta.14
 
-Fixes windows path normalization https://github.com/opral/monorepo/pull/3374
+Fixes windows path normalization https://github.com/generaltranslation/inlang/pull/3374
 
 ## 2.0.0-beta.13
 
@@ -1758,7 +1758,7 @@ await compile({
 })
 ```
 
-- removed `experimentalEmitTs`. the overhead of maintaing two syntaxes is too large https://github.com/opral/inlang-paraglide-js/issues/329
+- removed `experimentalEmitTs`. the overhead of maintaing two syntaxes is too large https://github.com/generaltranslation/paraglide-js/issues/329
 
 ```diff
 await compile({
@@ -1769,11 +1769,11 @@ await compile({
 ## 2.0.0-beta.11
 
 - improve: compiler awaits ongoing compilations before starting a new one
-- update dependency that fixes https://github.com/opral/inlang-paraglide-js/issues/320
+- update dependency that fixes https://github.com/generaltranslation/paraglide-js/issues/320
 
 ## 2.0.0-beta.10
 
-- remove `available` prefix from locale APIs alltogether https://github.com/opral/inlang-paraglide-js/issues/201#issuecomment-2596202820
+- remove `available` prefix from locale APIs alltogether https://github.com/generaltranslation/paraglide-js/issues/201#issuecomment-2596202820
 
 ## 2.0.0-beta.9
 
@@ -1792,8 +1792,8 @@ await compile({
 
 ## 2.0.0-beta.8
 
-- rename `runtime.locales` to `runtime.availableLocales` to align with v1 API and avoid ambiguity https://github.com/opral/inlang-paraglide-js/issues/314
-- remove legacy `languageTag` APIs https://github.com/opral/inlang-paraglide-js/issues/315
+- rename `runtime.locales` to `runtime.availableLocales` to align with v1 API and avoid ambiguity https://github.com/generaltranslation/paraglide-js/issues/314
+- remove legacy `languageTag` APIs https://github.com/generaltranslation/paraglide-js/issues/315
 
 ## 2.0.0-beta.7
 
@@ -1822,7 +1822,7 @@ await compile({
 
   Posthog node has been replaced for a fetch call. Removing 3 (posthog + 2 transitive dependencies).
 
-- 855a71c: adds `experimentalEmitTsDeclarations` compiler option https://github.com/opral/inlang-paraglide-js/issues/288
+- 855a71c: adds `experimentalEmitTsDeclarations` compiler option https://github.com/generaltranslation/paraglide-js/issues/288
 
   ```diff
   await compile({
@@ -1833,7 +1833,7 @@ await compile({
   })
   ```
 
-  Projects can now select if TypeScript declaration file should be emitted. The need for the `allowJs: true` option in TypeScript configs becomes redundant at the cost of slower compilation times (https://github.com/opral/inlang-paraglide-js/issues/238).
+  Projects can now select if TypeScript declaration file should be emitted. The need for the `allowJs: true` option in TypeScript configs becomes redundant at the cost of slower compilation times (https://github.com/generaltranslation/paraglide-js/issues/238).
 
 - 346c21b: maintenance: remove path prop from tsconfig
 
@@ -1847,7 +1847,7 @@ await compile({
 
 - fb06546: adds `emitGitIgnore` and `emitPrettierIgnore` compiler options
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/189
+  Closes https://github.com/generaltranslation/paraglide-js/issues/189
 
   ```diff
   await compile({
@@ -1861,7 +1861,7 @@ await compile({
 
 - e2b9e24: feat: expose compiler as library
 
-  closes https://github.com/opral/inlang-paraglide-js/issues/206
+  closes https://github.com/generaltranslation/paraglide-js/issues/206
 
   The Paraglide compiler is now exposed as a library. This allows you to use and extend the compiler however you need.
 
@@ -1876,7 +1876,7 @@ await compile({
 
 - 44ac447: maintenance: remove vite in favor of tsc to build paraglide js lib
 
-  Closes https://github.com/opral/inlang-paraglide-js/issues/208
+  Closes https://github.com/generaltranslation/paraglide-js/issues/208
 
   ```diff
   -  "build": "vite build",
@@ -1902,7 +1902,7 @@ await compile({
   - NextJs: https://inlang.com/m/osslbuzt/paraglide-next-i18n
   - Astro: https://inlang.com/m/iljlwzfs/paraglide-astro-i18n
   - SolidStart: https://inlang.com/m/n860p17j/paraglide-solidstart-i18n
-  - Vite: https://github.com/opral/monorepo/tree/main/inlang/packages/paraglide/paraglide-vite
+  - Vite: https://github.com/generaltranslation/paraglide-js/tree/main/examples/vite
 
 ## 1.11.0
 
@@ -2267,7 +2267,7 @@ de.hello();
 
 ## 1.0.0-prerelease.7
 
-FIX: type error https://github.com/opral/monorepo/pull/1610#issuecomment-1801768825
+FIX: type error https://github.com/generaltranslation/inlang/pull/1610#issuecomment-1801768825
 
 ```diff
 export const currentLanguageTag = (params) => {
@@ -2282,7 +2282,7 @@ export const currentLanguageTag = (params) => {
 
 ## 1.0.0-prerelease.6
 
-BREAKING: Paraglide JS now compiles into source code, see https://github.com/opral/monorepo/issues/1607.
+BREAKING: Paraglide JS now compiles into source code, see https://github.com/generaltranslation/inlang/issues/1607.
 
 What you need to change:
 
@@ -2306,7 +2306,7 @@ add: `paraglide-js init` command which simplifies the setup process
 
 ## 1.0.0-prerelease.3
 
-fix: https://github.com/opral/monorepo/issues/1478
+fix: https://github.com/generaltranslation/inlang/issues/1478
 
 ## 1.0.0-prerelease.1
 

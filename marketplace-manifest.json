@@ -80,7 +80,7 @@
       "/migrating-from-ngx-translate": "./docs/migrating-from-ngx-translate.md"
     }
   },
-  "repository": "https://github.com/opral/paraglide-js",
+  "repository": "https://github.com/generaltranslation/paraglide-js",
   "keywords": [
     "paraglide js",
     "libraries",

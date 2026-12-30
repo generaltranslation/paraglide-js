@@ -19,13 +19,13 @@ const translateMessagesOutro = (content: string) =>
   [
     "## Translate your messages",
     "",
-    `Need translations for your message files? [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=${content}), which maintains Paraglide JS, can translate them and keep them updated in CI through the inlang CLI. Your files stay in your repository. Choose General Translation when the command asks for a translation provider:`,
+    `The inlang CLI can fill in missing messages with [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=${content}). It sends messages and any available usage snippets to your [selected provider](https://paraglidejs.com/translating-messages#translate-with-general-translation), then saves the translations in your files so you can review the changes in Git.`,
     "",
     "```bash",
-    "npx @inlang/cli machine translate --project ./project.inlang",
+    "npx @inlang/cli machine translate --project ./project.inlang --provider gt",
     "```",
     "",
-    "See [Translate Paraglide messages with General Translation](https://paraglidejs.com/translating-messages#translate-with-general-translation) for account setup, usage pricing, coding agents, and CI. General Translation is optional; the guide also covers other providers and editing messages by hand.",
+    "See [Translating messages](https://paraglidejs.com/translating-messages#translate-with-general-translation) for setup, provider settings, usage pricing and CI.",
   ].join("\n");
 
 export const mirrorPages: Record<string, MirrorSpec> = {

@@ -17,7 +17,7 @@ let cachedLocaleConfigVersion = -1;
  * If extractLocaleFromUrl is called many times on the same page and the URL
  * hasn't changed, we don't need to recompute it every time which can get expensive.
  * We might use a LRU cache if needed, but for now storing only the last result is enough.
- * https://github.com/opral/monorepo/pull/3575#discussion_r2066731243
+ * https://github.com/generaltranslation/inlang/pull/3575#discussion_r2066731243
  */
 /** @type {string|undefined} */
 let cachedUrl;
@@ -81,7 +81,7 @@ export function extractLocaleFromUrl(url) {
 }
 
 /**
- * https://github.com/opral/inlang-paraglide-js/issues/381
+ * https://github.com/generaltranslation/paraglide-js/issues/381
  *
  * @param {URL} url - The URL from which to extract the locale.
  * @returns {Locale | undefined} The extracted locale, or undefined if no locale is found.

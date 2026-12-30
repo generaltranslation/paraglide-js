@@ -5,7 +5,7 @@ test("handles emojis (because why not)", () => {
   expect(toSafeModuleId("helloWorld🍌")).toBe("helloworld__1");
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/395
+// https://github.com/generaltranslation/paraglide-js/issues/395
 test("makes everything lowercase", () => {
   expect(toSafeModuleId("HelloWorld")).toBe("helloworld2");
 });
@@ -33,7 +33,7 @@ test("handles : colons", () => {
 test("transforms js reserved keywords", async () => {
   expect(toSafeModuleId("import")).toBe("_import");
   expect(toSafeModuleId("let")).toBe("_let");
-  // https://github.com/opral/inlang-paraglide-js/issues/331
+  // https://github.com/generaltranslation/paraglide-js/issues/331
   expect(toSafeModuleId("then")).toBe("_then");
 });
 

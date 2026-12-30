@@ -357,14 +357,14 @@ function resolveMiddlewareUrl(request, effectiveRequestUrl) {
 
 /**
  * Some metaframeworks (NextJS) require a new Request object.
- * https://github.com/opral/inlang-paraglide-js/issues/411
+ * https://github.com/generaltranslation/paraglide-js/issues/411
  *
  * However, some frameworks (TanStack Start 1.143+) use custom Request
  * implementations that cannot be cloned with `new Request(request)`.
- * https://github.com/opral/paraglide-js/issues/573
+ * https://github.com/generaltranslation/paraglide-js/issues/573
  *
  * Effective request URL overrides behind proxies:
- * https://github.com/opral/paraglide-js/issues/652
+ * https://github.com/generaltranslation/paraglide-js/issues/652
  *
  * @param {Request} request
  * @param {string | URL} [url]

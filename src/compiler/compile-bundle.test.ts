@@ -686,7 +686,7 @@ test("compiles to jsdoc with missing translation", async () => {
   );
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/285
+// https://github.com/generaltranslation/paraglide-js/issues/285
 test("compiles bundles with arbitrary module identifiers", async () => {
   const mockBundle: BundleNested = {
     id: "$p@44🍌",

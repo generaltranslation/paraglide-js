@@ -134,7 +134,7 @@ test("emits minimal runtime imports from the runtime", () => {
   expect(output["messages/happy_elephant.js"]).not.toContain("isServer");
 });
 
-// Regression test for https://github.com/opral/inlang-paraglide-js/issues/507
+// Regression test for https://github.com/generaltranslation/paraglide-js/issues/507
 test("emits fallback definitions after their dependencies", () => {
   const resources: CompiledBundleWithMessages[] = [
     {

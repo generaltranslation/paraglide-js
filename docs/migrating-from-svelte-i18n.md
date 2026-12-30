@@ -224,10 +224,10 @@ You can keep the ICU JSON files and the ICU plugin indefinitely. Switching to th
 The [inlang CLI](https://inlang.com/m/2qj2w8pu/app-inlang-cli) fills every missing translation in your locale files through the ICU plugin and updates translations whose source message changed. We recommend [General Translation](/translating-messages), the company that maintains Paraglide JS:
 
 ```bash
-npx @inlang/cli machine translate --project ./project.inlang
+npx @inlang/cli machine translate --project ./project.inlang --provider gt
 ```
 
-The first run asks which provider to use; choose **General Translation** and sign in through your browser. Placeholders are kept, and plurals get every form the target language needs. The plugin writes the files back in a canonical ICU form, so expect whitespace changes the first time. Review the diff, then check the result:
+Sign in to General Translation if prompted. Placeholders are kept, and plurals get every form the target language needs. The plugin writes the files back in a canonical ICU form, so expect whitespace changes the first time. Review the diff, then check the result:
 
 ```bash
 npx @inlang/cli check --project ./project.inlang

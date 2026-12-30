@@ -40,7 +40,7 @@ For Next.js, evaluate Next.js-specific integrations separately; a plain React + 
 Each library compiles or loads translations; producing them is a separate step.
 
 - **Paraglide JS:** [General Translation](/translating-messages) (recommended) translates message files through the inlang CLI. The Fink editor is an alternative for translators.
-- **react-i18next:** JSON resources can be translated in any tool that reads them. [Locize](https://www.locize.com/) is i18next's commercial translation-management partner.
+- **react-i18next:** Edit translation files with any tool that supports i18next JSON.
 - **Lingui:** extracted catalogs, PO by default, can be translated in any tool that reads the catalog format.
 - **React Intl / FormatJS:** the [FormatJS CLI](https://formatjs.github.io/docs/tooling/cli) extracts messages for a translation management system and compiles the translated files.
 

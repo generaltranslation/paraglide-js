@@ -243,6 +243,7 @@
 
 /* Inline code */
 .marketplace-markdown :not(pre) > code {
+  overflow-wrap: anywhere;
   font-size: var(--vp-code-font-size);
   color: var(--vp-c-text-1);
   background-color: var(--vp-c-bg-soft);

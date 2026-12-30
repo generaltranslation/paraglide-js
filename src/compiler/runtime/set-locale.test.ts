@@ -410,7 +410,7 @@ test("overwriteSetLocale receives the options object", async () => {
   expect(spy).toHaveBeenCalledWith("fr", { reload: false });
 });
 
-// https://github.com/opral/inlang-paraglide-js/issues/430
+// https://github.com/generaltranslation/paraglide-js/issues/430
 test("should not reload when setting locale to current locale", async () => {
   // @ts-expect-error - global variable definition
   globalThis.document = {};

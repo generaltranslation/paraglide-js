@@ -1,5 +1,5 @@
 import manifest from "../../../marketplace-manifest.json";
-import { GITHUB_REPOSITORY, SITE_NAME, SITE_URL } from "../site";
+import { GITHUB_REPOSITORY, LINKEDIN_URL, SITE_NAME, SITE_URL, X_URL } from "../site";
 import { markdownPathForRoute } from "./agent-markdown";
 import type { DocsPageData } from "./data";
 import { canonicalUrlForPath, formatNavTitle } from "./data";
@@ -48,6 +48,10 @@ export function buildPageHead(data: DocsPageData) {
   const description = getDescription(data);
   const canonicalUrl = canonicalUrlForPath(data.pagePath, locale);
   const image = getImage(data);
+  const imageAlt =
+    image === DEFAULT_OG_IMAGE
+      ? m.seo_twitter_image_alt({}, { locale })
+      : pageTitle;
   const subpageTitle = getSubpageTitle(data);
   const links: Array<{
     rel: string;
@@ -121,16 +125,14 @@ export function buildPageHead(data: DocsPageData) {
       { property: "og:site_name", content: SITE_NAME },
       { property: "og:locale", content: OG_LOCALE_MAP[locale] },
       { property: "og:image", content: image },
+      { property: "og:image:alt", content: imageAlt },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: image },
-      {
-        name: "twitter:image:alt",
-        content: m.seo_twitter_image_alt({}, { locale }),
-      },
+      { name: "twitter:image:alt", content: imageAlt },
       { name: "twitter:title", content: pageTitle },
       { name: "twitter:description", content: description },
-      { name: "twitter:site", content: "@inlangHQ" },
-      { name: "twitter:creator", content: "@inlangHQ" },
+      { name: "twitter:site", content: "@paraglidejs" },
+      { name: "twitter:creator", content: "@paraglidejs" },
       ...extractOgMeta(data.frontmatter),
       ...extractTwitterMeta(data.frontmatter),
     ],
@@ -341,7 +343,7 @@ export function buildSoftwareJsonLd(locale: SupportedLocale = DEFAULT_LOCALE) {
     creator: INLANG_ORGANIZATION,
     license: "MIT",
     codeRepository: GITHUB_REPOSITORY,
-    sameAs: [SITE_URL, GITHUB_REPOSITORY],
+    sameAs: [SITE_URL, GITHUB_REPOSITORY, LINKEDIN_URL, X_URL],
   };
 }
 

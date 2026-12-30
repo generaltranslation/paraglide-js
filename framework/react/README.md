@@ -1,4 +1,4 @@
-React component for rendering [Paraglide JS](https://github.com/opral/paraglide-js) messages that contain markup.
+React component for rendering [Paraglide JS](https://github.com/generaltranslation/paraglide-js) messages that contain markup.
 
 ```tsx
 import { ParaglideMessage } from "@inlang/paraglide-js-react";
