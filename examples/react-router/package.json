@@ -8,22 +8,22 @@
     "start": "react-router-serve ./build/server/index.js"
   },
   "dependencies": {
-    "@react-router/node": "^7.12.0",
-    "@react-router/serve": "^7.12.0",
+    "@react-router/node": "^7.18.5",
+    "@react-router/serve": "^7.18.5",
     "isbot": "^5",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "react-router": "^7.12.0"
+    "react-router": "^7.18.5"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "workspace:*",
-    "@react-router/dev": "^7.12.0",
+    "@react-router/dev": "^7.18.5",
     "@tailwindcss/vite": "^4.0.0",
     "@types/node": "^20",
     "@types/react": "^19.0.1",
     "@types/react-dom": "^19.0.1",
     "react-router-devtools": "^1.1.0",
     "typescript": "^5.7.2",
-    "vite": "^5.4.11"
+    "vite": "^6.4.6"
   }
 }

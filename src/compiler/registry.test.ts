@@ -9,9 +9,9 @@ function spyConstructor(
   name: "PluralRules" | "NumberFormat" | "DateTimeFormat" | "RelativeTimeFormat"
 ) {
   const Original = Intl[name];
-  return vi
-    .spyOn(Intl, name)
-    .mockImplementation((...args: any[]) => Reflect.construct(Original, args));
+  return vi.spyOn(Intl, name).mockImplementation(function (...args: any[]) {
+    return Reflect.construct(Original, args);
+  });
 }
 
 async function loadRegistry() {

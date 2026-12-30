@@ -19,7 +19,7 @@
     "@inlang/paraglide-js": "workspace:*",
     "@inlang/plugin-message-format": "4.6.0",
     "@solidjs/vite-plugin": "^3.0.1",
-    "jsdom": "^26.1.0",
+    "jsdom": "^27.4.0",
     "typescript": "5.8.3",
     "vite": "^8.4.0",
     "vitest": "^4.1.12"

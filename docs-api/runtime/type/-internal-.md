@@ -54,7 +54,7 @@ Defined in: [runtime/should-redirect.js:27](https://github.com/generaltranslatio
 
 #### redirectUrl
 
-> **redirectUrl**: `undefined` \| `URL`
+> **redirectUrl**: `URL` \| `undefined`
 
 Defined in: [runtime/should-redirect.js:28](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
 
@@ -212,11 +212,11 @@ Defined in: [runtime/variables.js:82](https://github.com/generaltranslation/para
 
 #### getStore()
 
-> **getStore**(): `undefined` \| \{ `locale?`: [`Locale`](#locale-3); `origin?`: `string`; \}
+> **getStore**(): \{ `locale?`: [`Locale`](#locale-3); `origin?`: `string`; \} \| `undefined`
 
 ##### Returns
 
-`undefined` \| \{ `locale?`: [`Locale`](#locale-3); `origin?`: `string`; \}
+\{ `locale?`: [`Locale`](#locale-3); `origin?`: `string`; \} \| `undefined`
 
 ***
 
@@ -292,7 +292,7 @@ Defined in: [runtime/variables.js:22](https://github.com/generaltranslation/para
 
 ## cookieSameSite
 
-> `const` **cookieSameSite**: `undefined` \| `"lax"` \| `"strict"` \| `"none"`
+> `const` **cookieSameSite**: `"lax"` \| `"strict"` \| `"none"` \| `undefined`
 
 Defined in: [runtime/variables.js:34](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
 
@@ -316,7 +316,7 @@ Defined in: [runtime/variables.js:107](https://github.com/generaltranslation/par
 
 ## experimentalStaticLocale
 
-> `const` **experimentalStaticLocale**: `undefined` \| `string` = `undefined`
+> `const` **experimentalStaticLocale**: `string` \| `undefined` = `undefined`
 
 Defined in: [runtime/variables.js:115](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
 
@@ -386,7 +386,7 @@ Route-level strategy overrides.
 
 ## serverAsyncLocalStorage
 
-> **serverAsyncLocalStorage**: `undefined` \| [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) = `undefined`
+> **serverAsyncLocalStorage**: [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) \| `undefined` = `undefined`
 
 Defined in: [runtime/variables.js:93](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
 
@@ -407,7 +407,7 @@ Defined in: [runtime/variables.js:45](https://github.com/generaltranslation/para
 
 ## trailingSlash
 
-> `const` **trailingSlash**: `undefined` \| `"always"` \| `"never"` = `undefined`
+> `const` **trailingSlash**: `"always"` \| `"never"` \| `undefined` = `undefined`
 
 Defined in: [runtime/variables.js:72](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
 
@@ -655,7 +655,7 @@ deLocalizeUrl(url); // => URL("https://example.com/store")
 
 ## extractLocaleFromCookie()
 
-> **extractLocaleFromCookie**(): `undefined` \| `string`
+> **extractLocaleFromCookie**(): `string` \| `undefined`
 
 Defined in: [runtime/extract-locale-from-cookie.js:36](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-cookie.js)
 
@@ -666,13 +666,13 @@ The `document` object is not available in server-side rendering, so this functio
 
 ### Returns
 
-`undefined` \| `string`
+`string` \| `undefined`
 
 ***
 
 ## extractLocaleFromHeader()
 
-> **extractLocaleFromHeader**(`request`): `undefined` \| `string`
+> **extractLocaleFromHeader**(`request`): `string` \| `undefined`
 
 Defined in: [runtime/extract-locale-from-header.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-header.js)
 
@@ -691,7 +691,7 @@ The request object to extract the locale from.
 
 ### Returns
 
-`undefined` \| `string`
+`string` \| `undefined`
 
 The negotiated preferred language.
 
@@ -705,7 +705,7 @@ const locale = extractLocaleFromHeader(request);
 
 ## extractLocaleFromNavigator()
 
-> **extractLocaleFromNavigator**(): `undefined` \| `string`
+> **extractLocaleFromNavigator**(): `string` \| `undefined`
 
 Defined in: [runtime/extract-locale-from-navigator.js:14](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-navigator.js)
 
@@ -716,7 +716,7 @@ from the navigator.languages array.
 
 ### Returns
 
-`undefined` \| `string`
+`string` \| `undefined`
 
 ### Example
 
@@ -830,7 +830,7 @@ The extracted locale.
 
 ## extractLocaleFromUrl()
 
-> **extractLocaleFromUrl**(`url`): `undefined` \| `string`
+> **extractLocaleFromUrl**(`url`): `string` \| `undefined`
 
 Defined in: [runtime/extract-locale-from-url.js:37](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-url.js)
 
@@ -850,7 +850,7 @@ The full URL from which to extract the locale.
 
 ### Returns
 
-`undefined` \| `string`
+`string` \| `undefined`
 
 The extracted locale, or undefined if no locale is found.
 
@@ -960,7 +960,7 @@ if (getLocale() === 'de') {
 
 ## getServerAsyncLocalStorage()
 
-> **getServerAsyncLocalStorage**(): `undefined` \| [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage)
+> **getServerAsyncLocalStorage**(): [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) \| `undefined`
 
 Defined in: [runtime/variables.js:103](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
 
@@ -971,7 +971,7 @@ module interceptors wrap exported bindings and snapshot their initial value.
 
 ### Returns
 
-`undefined` \| [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage)
+[`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) \| `undefined`
 
 ***
 
@@ -1325,7 +1325,7 @@ avoid a circular import between `runtime.js` and
 
 #### value
 
-`undefined` | [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage)
+[`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) | `undefined`
 
 ### Returns
 
@@ -1492,7 +1492,7 @@ export async function handle(request) {
 
 ## toLocale()
 
-> **toLocale**(`value`): `undefined` \| `string`
+> **toLocale**(`value`): `string` \| `undefined`
 
 Defined in: [runtime/check-locale.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/check-locale.js)
 
@@ -1506,4 +1506,4 @@ Coerces a locale-like string to the canonical locale value used by the runtime.
 
 ### Returns
 
-`undefined` \| `string`
+`string` \| `undefined`

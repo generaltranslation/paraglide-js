@@ -6,3 +6,18 @@ packages:
   - "!examples/next-js-ssg"
   - "!examples/next-js-ssr"
   - "benchmark"
+
+# Security floors for indirect dependencies whose parents still cap below the
+# patched release. Remove an entry once its parent allows the fixed version.
+overrides:
+  "css-what@<8.1.0": "^8.1.0"
+  "domutils@<4.1.0": "^4.1.0"
+  "katex@<0.18.2": "^0.18.2"
+  "minimatch@>=7.0.0 <11.0.8": "^11.0.8"
+  "parse5@>=7.0.0 <8.1.1": "^8.1.1"
+  "uuid@<11.1.1": "^11.1.1"
+
+# TypeDoc 0.28 calls Minimatch#matchOne, which minimatch 11 removed. Drop this
+# (and the patch file) once a stable TypeDoc release supports minimatch 11.
+patchedDependencies:
+  typedoc@0.28.20: patches/typedoc@0.28.20.patch
