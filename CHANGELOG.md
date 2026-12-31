@@ -1,5 +1,11 @@
 # @inlang/paraglide-js
 
+## 3.5.3
+
+### Patch Changes
+
+- 94f7978: Make the generated README, the compiler option docs, and one error message easier to read.
+
 ## 3.5.2
 
 ### Patch Changes
