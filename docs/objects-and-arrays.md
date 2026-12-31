@@ -72,7 +72,7 @@ const pricing = Object.fromEntries(
 // -> { basic: "$9/mo", pro: "$29/mo" }
 ```
 
-This keeps the translation value as plain text, but it also means the JSON must be valid (double quotes, escaped as needed) and you cannot use message-format features like interpolation inside the JSON blob.
+This keeps the translation value as plain text, but the JSON must be valid (double quotes, escaped as needed). You also cannot use message-format features like interpolation inside the JSON blob.
 
 > [!NOTE]
 > If you need interpolation in array items, use separate message keys:

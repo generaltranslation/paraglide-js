@@ -38,16 +38,16 @@ setLocale("de"); // Updates the locale and starts a document navigation
 ```
 
 > [!NOTE]
-> Locale switching uses a full document navigation, not framework reactivity. By default, `setLocale()` updates the configured locale strategies and then navigates to the localized URL when URL routing is enabled; otherwise, it reloads the current document. The new document renders the app and any document-level locale settings together.
+> Locale switching uses a full document navigation, not framework reactivity. By default, `setLocale()` first updates the configured locale strategies. With URL routing, it then goes to the localized URL. Without it, the current document reloads. The new document renders the app and any document-level locale settings together.
 
 ### Advanced: stay on the current document
 
 > [!WARNING]
-> `setLocale(locale, { reload: false })` is a client-only escape hatch, not a normal locale picker. It updates the configured locale strategies but does not re-render your framework, navigate to the localized URL, or update document state such as `<html lang>`, `dir`, title, or metadata.
+> `setLocale(locale, { reload: false })` is a client-only escape hatch, not a normal locale picker. It updates the configured locale strategies and nothing else. It does not re-render your framework or go to the localized URL. It also leaves document state such as `<html lang>`, `dir`, title, and metadata as it was.
 >
-> Use it only for a fully client-rendered surface that you own and that must preserve non-restorable in-memory work—for example, an embedded widget, browser-extension options page, or persistent authoring or real-time workspace. If a custom strategy makes `setLocale()` asynchronous, await it before triggering every locale-dependent UI update through your own reactive state and synchronizing the document or root state you own.
+> Use it only for a fully client-rendered surface that you own, and only when a reload would lose in-memory work you can't restore. Examples are an embedded widget, a browser extension's options page, or a long-lived editor or real-time workspace. If a custom strategy makes `setLocale()` asynchronous, await it before triggering every locale-dependent UI update through your own reactive state and synchronizing the document or root state you own.
 >
-> Do **not** use it for an ordinary locale picker or to switch an SSR-, SSG-, or hydrated document. Never use it on a route whose active locale strategy includes `url`, or with `experimentalPerLocaleBuild`. With the `url` strategy, it leaves the old URL and document shell in place, so `getLocale()` can keep resolving the old locale; use a full document navigation instead.
+> Do **not** use it for an ordinary locale picker or to switch an SSR-, SSG-, or hydrated document. Never use it on a route whose active locale strategy includes `url`, or with `experimentalPerLocaleBuild`. With the `url` strategy, the old URL and document shell stay in place, so `getLocale()` can keep returning the old locale. Use a full document navigation instead.
 
 ```js
 await setLocale("de", { reload: false });
@@ -182,9 +182,9 @@ npx @inlang/paraglide-js init --yes --lint eslint
 # Alternatively: --lint oxlint
 ```
 
-Init adds a dedicated `lint:i18n` script and `eslint.paraglide.config.mjs` or `.oxlintrc.paraglide.json`, preserving existing lint configurations and scripts. Install dependencies, then run `npm run lint:i18n`. The generated ESLint config handles JavaScript and TypeScript with a syntax-only parser; framework component files still need their existing framework lint integration. With no `--lint` choice, unattended init skips lint setup.
+Init adds a dedicated `lint:i18n` script and `eslint.paraglide.config.mjs` or `.oxlintrc.paraglide.json`, preserving existing lint configurations and scripts. Install dependencies, then run `npm run lint:i18n`. The generated ESLint config handles JavaScript and TypeScript with a syntax-only parser. Framework component files still need the lint setup you already use for that framework. With no `--lint` choice, unattended init skips lint setup.
 
-`--yes` (also `--non-interactive`) never opens prompts. The default project and output paths are `./project.inlang` and `./src/paraglide`; override them with `--project` and `--outdir`. It reuses existing projects, auto-detects Vite or adds a build-time compile command, enables declaration emission in new integrations without modifying your tsconfig, and retains the existing default translation check setup (`--no-check` skips it). Editor recommendations and machine translation are off unless explicitly selected: `--machine-translation gt` sets up machine translation with General Translation. `--allow-dirty` is required for uncommitted changes. `--no-compile` defers the initial compile until dependencies are installed. Init does not install dependencies itself. Invalid options/configuration conflicts fail with a nonzero exit status; compilation failures also fail in unattended mode and report that setup files have already been written.
+`--yes` (also `--non-interactive`) never opens prompts. The default project and output paths are `./project.inlang` and `./src/paraglide`; override them with `--project` and `--outdir`. Init reuses existing projects. It detects Vite, or adds a compile command to your build. New integrations emit declarations, and your tsconfig stays unchanged. The default translation check is still set up unless you pass `--no-check`. Editor recommendations and machine translation are off unless you ask for them. For example, `--machine-translation gt` sets up machine translation with General Translation. `--allow-dirty` is required for uncommitted changes. `--no-compile` defers the initial compile until dependencies are installed. Init does not install dependencies itself. Invalid options and configuration conflicts fail with a nonzero exit status. In unattended mode, a failed compile does too, and init reports that it has already written the setup files.
 
 The optional plugin reports dynamic catalog access and whole-catalog spread/rest copies. It allows static access such as `m.greeting()` and `m["user.profile.title"]()`, plus indexing an application-owned map. The rule does not guess the keys the UI supports and has no automatic fix.
 
@@ -224,7 +224,7 @@ By default, the rule recognizes imports ending in `paraglide/messages` or `parag
 ]
 ```
 
-Generated lint configs use `messageModuleDirectories` to recognize the output folder name (for example, `["i18n"]` for `./src/i18n`). For unusual aliases or re-export modules, `messageModules` adds exact import specifiers. The same rule options work in Oxlint. This is a syntax/scope check, not a guarantee about the final bundle: it follows local `const` aliases but does not evaluate key expressions, resolve re-exports across files, or follow a catalog passed through function arguments. Configure each import path used for the catalog. Oxlint's JavaScript plugin support is still alpha and does not yet support custom framework parsers; use ESLint with the relevant parser for those files.
+Generated lint configs use `messageModuleDirectories` to recognize the output folder name (for example, `["i18n"]` for `./src/i18n`). For unusual aliases or re-export modules, `messageModules` adds exact import specifiers. The same rule options work in Oxlint. The rule checks syntax and scope. It does not guarantee what ends up in the final bundle. It follows local `const` aliases, but it does not evaluate key expressions or resolve re-exports across files. It also can't follow a catalog passed as a function argument. Configure each import path used for the catalog. Oxlint's JavaScript plugin support is still alpha and does not yet support custom framework parsers; use ESLint with the relevant parser for those files.
 
 ### Type-safe localized strings
 

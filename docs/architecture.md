@@ -25,7 +25,7 @@ Because messages are plain functions:
 - No runtime parsing or framework-specific bindings needed
 
 > [!TIP]
-> **Using Vite?** You're in the best position to benefit from Paraglide. Vite's Rollup-based tree-shaking eliminates unused messages automatically, and HMR updates translations instantly. Setup is just [one plugin](./compiling-messages#vite).
+> **Using Vite?** You're in the best position to benefit from Paraglide. Vite's Rollup-based tree-shaking removes unused messages for you. HMR updates translations instantly. Setup is just [one plugin](./compiling-messages#vite).
 
 ## How It Works
 

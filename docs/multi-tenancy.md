@@ -16,7 +16,7 @@ https://customer3.com/fr/about   → fr (French via path)
 > [!TIP]
 > This guide builds on URL pattern concepts. See [i18n Routing](./i18n-routing) for the fundamentals.
 
-Multi-tenancy in i18n refers to serving different localization configurations. This is particularly useful when:
+Multi-tenancy in i18n refers to serving different localization configurations. This is useful when:
 
 - You have multiple customer domains that need different default languages
 - You're running a SaaS platform where each customer has their own subdomain

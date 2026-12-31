@@ -30,7 +30,7 @@ app.get("*", async (request) => {
 
 ## How Locale Context Works
 
-The middleware uses [AsyncLocalStorage](https://nodejs.org/api/async_context.html#class-asynclocalstorage) (a way to pass context through async calls without explicit parameters) to maintain locale state across async operations. This means `getLocale()` returns the correct locale even in deeply nested async code:
+The middleware uses [AsyncLocalStorage](https://nodejs.org/api/async_context.html#class-asynclocalstorage) to keep the locale across async operations. It passes context through async calls without explicit parameters. This means `getLocale()` returns the correct locale even in deeply nested async code:
 
 ```ts
 // Works correctly - locale is preserved through async boundaries
@@ -47,7 +47,7 @@ Each concurrent request has its own isolated locale context, preventing race con
 Client-side hydration works automatically. The middleware sets the locale on the server, and the client runtime reads it from the URL or a cookie on hydration.
 
 > [!NOTE]
-> Server and client must agree on the locale source. If the server reads locale from the URL but the client reads from `localStorage`, hydration mismatches can occur. `localStorage` is not available during the initial SSR document request, so use a server-visible strategy such as `cookie` when the persisted locale must affect the first response.
+> Server and client must agree on the locale source. If the server reads locale from the URL but the client reads from `localStorage`, hydration mismatches can occur. The server can't read `localStorage` during the first SSR document request. If the saved locale must affect the first response, use a strategy the server can read, such as `cookie`.
 
 ## Streaming SSR (React 18, Solid)
 

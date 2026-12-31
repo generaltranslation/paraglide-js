@@ -6,7 +6,7 @@ description: Compare ngx-translate and Paraglide JS for Angular, then migrate st
 
 # Migrating from ngx-translate
 
-**To migrate an Angular app from ngx-translate to Paraglide JS, compile your existing `assets/i18n/{locale}.json` files with Paraglide (the i18next plugin reads ngx-translate's `{{param}}` syntax and nested keys), then replace `'KEY' | translate` and `translate.instant('KEY')` with typed calls like `m['KEY']()`. Both libraries can read the same files while you move components over.**
+**To migrate an Angular app from ngx-translate to Paraglide JS, first compile your existing `assets/i18n/{locale}.json` files with Paraglide. The i18next plugin reads ngx-translate's `{{param}}` syntax and nested keys. Then replace `'KEY' | translate` and `translate.instant('KEY')` with typed calls like `m['KEY']()`. Both libraries can read the same files while you move components over.**
 
 ```bash
 npm install -D @inlang/paraglide-js
@@ -14,10 +14,10 @@ npm install -D @inlang/paraglide-js
 
 ## Paraglide vs ngx-translate
 
-[ngx-translate](https://ngx-translate.org/) is a widely used runtime i18n library for Angular, and it is actively maintained: v18 supports Angular 18 through 22 and adds signal-based APIs. It loads JSON files at runtime (usually over HTTP) and resolves keys when the template renders. Paraglide compiles the same messages at build time into typed functions.
+[ngx-translate](https://ngx-translate.org/) is a widely used runtime i18n library for Angular. It is actively maintained. Version 18 supports Angular 18 through 22 and adds signal-based APIs. It loads JSON files at runtime (usually over HTTP) and resolves keys when the template renders. Paraglide compiles the same messages at build time into typed functions.
 
-- **Choose Paraglide** for compile-time checks on keys and parameters, translations bundled with the code (no HTTP loader, no loading state), unused-message tree-shaking, and built-in plurals and selects.
-- **Stay on ngx-translate** if translations must change without a rebuild, you switch language without reloading and need to keep in-memory state, or you depend on its plugin ecosystem (custom loaders, compilers, missing-translation handlers).
+- **Choose Paraglide** for compile-time checks on keys and parameters. Translations ship with your code, so there is no HTTP loader or loading state. You also get tree-shaking of unused messages and built-in plurals and selects.
+- **Stay on ngx-translate** if translations must change without a rebuild, or if you switch language without a reload to keep in-memory state. Stay too if you depend on its plugins, such as custom loaders, compilers, or missing-translation handlers.
 
 | | Paraglide JS | ngx-translate |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Add `paraglide-js compile ... --watch` alongside `ng serve` if you edit messages
 Most ngx-translate files compile as they are. Check for three things:
 
 - **Lowercase plural suffixes.** The i18next plugin reads keys ending in `_zero`, `_one`, `_two`, `_few`, `_many` or `_other` (lowercase) as plural forms of one message. `item_one` and `item_other` become `m.item({ count })`. Rename such keys if they aren't plurals. Uppercase keys like `STEP_ONE` are not affected.
-- **Dotted parameters.** ngx-translate resolves `{{user.name}}` from nested params. Paraglide parameters are flat, so `{{user.name}}` becomes a parameter literally named `"user.name"`. Rename it to `{{userName}}` and pass `{ userName: user.name }`; ngx-translate accepts that too.
+- **Dotted parameters.** ngx-translate resolves `{{user.name}}` from nested params. Paraglide parameters are flat, so `{{user.name}}` becomes a parameter named `"user.name"`. Rename it to `{{userName}}` and pass `{ userName: user.name }`; ngx-translate accepts that too.
 - **`{{` in plain text.** Any `{{ … }}` is read as a placeholder, as in ngx-translate.
 
 Compile once with `npm run i18n:compile`; the generated `src/paraglide/messages.js` exports one function per key.
@@ -114,7 +114,7 @@ export class Home {
 <p>{{ m['HOME.HELLO']({ name: user.name }) }}</p>
 ```
 
-Messages are plain functions that return strings, so they work with `OnPush` and zoneless change detection: the locale doesn't change while the page is open.
+Messages are plain functions that return strings, so they work with `OnPush` and zoneless change detection. The locale doesn't change while the page is open.
 
 | ngx-translate | Paraglide JS |
 | --- | --- |

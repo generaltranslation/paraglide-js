@@ -12,13 +12,13 @@ There are three ways to invoke the Paraglide JS compiler:
 3. Programmatically
 
 > [!TIP]
-> **Bundler plugins are recommended** because they automatically recompile when translation files change, integrate with your existing build process, and require no separate watch command. CLI compilation is better suited for CI/CD pipelines or projects without a bundler.
+> **We recommend the bundler plugins.** They recompile when translation files change and run as part of your existing build. You don't need a separate watch command. CLI compilation is better suited for CI/CD pipelines or projects without a bundler.
 
 For all available options, see the [Compiler Options Reference](./compiler-options). Options can also be centralized in a `paraglide.config.js/ts` file that is used by the CLI and all bundler plugins — see [Configuration File](./configuration).
 
 ## Runtime diagnostics
 
-The generated runtime uses the bundler-independent `isDevelopment` flag for development-only diagnostics, such as warning when a locale override cannot change a locale-specialized build. Vite sets this flag from its resolved development/production mode. Other bundler plugins default to `NODE_ENV !== "production"`. Explicit plugin or project configuration takes precedence.
+The generated runtime uses the `isDevelopment` flag for development-only warnings, and the flag works with any bundler. For example, it warns when a locale override cannot change a locale-specialized build. Vite sets this flag from its resolved development/production mode. Other bundler plugins default to `NODE_ENV !== "production"`. Explicit plugin or project configuration takes precedence.
 
 Standalone compilation enables diagnostics by default. Set the compiler option `isDevelopment: "false"`, or pass `--is-development false` to the CLI, to remove these diagnostics from production bundles. Like `isServer`, the option accepts a JavaScript expression as a string; no Vite-specific globals are required.
 
@@ -69,9 +69,8 @@ See [unplugin](https://unplugin.unjs.io/) for the full list of supported bundler
 
 > [!TIP]
 > **Vite is the ideal bundler for Paraglide.** Vite's built-in tree-shaking
-> automatically eliminates unused messages, and HMR gives you instant feedback
-> when editing translations. Setup is just one plugin—no extra configuration
-> needed.
+> removes unused messages for you. HMR shows your translation edits instantly.
+> Setup is just one plugin—no extra configuration needed.
 
 ```ts
 import { defineConfig } from "vite";
@@ -90,9 +89,9 @@ export default defineConfig({
 
 #### Virtual message modules for large catalogs
 
-The Vite plugin defaults to [virtual message modules](./virtual-messages), which
-keep public generated entry points while reducing emitted files and the Vite
-module graph for static message imports.
+The Vite plugin defaults to [virtual message modules](./virtual-messages). They
+keep the public generated entry points but emit fewer files. They also shrink
+the Vite module graph for static message imports.
 
 #### Stop serving stale translations during development
 
@@ -149,9 +148,9 @@ explicitly tested to ensure they do not embed another locale's translations.
 
 Outputs are written to
 `<build.outDir>/__paraglide/<stable-locale-id>/`. The top-level
-`paraglide-vite-locales.json` records the Vite and Rolldown versions, each
-environment and directory, native entry chunks, file byte sizes, static
-imports, and dynamic imports. The build verifies that every recorded internal
+`paraglide-vite-locales.json` records the Vite and Rolldown versions, plus each
+environment and directory. It also lists native entry chunks, file byte sizes,
+static imports, and dynamic imports. The build verifies that every recorded internal
 import is present in the same locale graph.
 
 This backend deliberately owns Vite's `builder.buildApp` hook and fails if
@@ -241,7 +240,7 @@ If you disable declaration emission, enable TypeScript support for the generated
 
 ### Emitting `.d.ts` declarations
 
-Emit TypeScript declaration files when your project doesn't support `allowJs` (e.g., publishing a library), or when your editor reports newly added message functions as missing until its language server restarts:
+Emit TypeScript declaration files when your project doesn't support `allowJs`, for example because you publish a library. They also help when your editor reports new message functions as missing until its language server restarts:
 
 ```bash
 npx @inlang/paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations
@@ -318,8 +317,8 @@ Continue importing messages through `messages.js`; imports of individual generat
 message files must be updated when enabling grouping. Individual unused messages
 can still be removed by a bundler. Grouping requires `message-modules` and is
 currently unavailable for locale-specialized builds. Bundler integrations can set
-these same compiler options; specify `outputStructure` explicitly because development
-mode can otherwise select locale modules.
+these same compiler options. Set `outputStructure` yourself when you do, because
+development mode can otherwise select locale modules.
 
 ## Programmatically
 

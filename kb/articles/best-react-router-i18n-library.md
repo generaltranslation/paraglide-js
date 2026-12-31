@@ -80,21 +80,21 @@ export default function PricingPage({ loaderData }: Route.ComponentProps) {
 }
 ```
 
-At call sites, Paraglide skips `entry.server.tsx` customization and React context plumbing, and `m.pricing_seats({ count: 5 })` fails TypeScript compilation if you rename the key or pass the wrong parameter type.
+With Paraglide, you don't customize `entry.server.tsx` or set up React context. If you rename the key or pass the wrong parameter type, TypeScript reports an error at `m.pricing_seats({ count: 5 })`.
 
 ## Handling localized URLs and translated pathnames in `routes.ts`
 
 React Router matches incoming URLs against `routes.ts` before middleware can rewrite a request object. Paraglide documents two patterns in the [React Router v7 guide](/react-router#server-side-rendering-using-middleware):
 
 - **Shared locale prefixes:** Wrap your routes with `prefix(":locale?", [...])` in `routes.ts` so `/about` and `/de/about` share one route module while `paraglideMiddleware` resolves the locale from the URL strategy.
-- **Translated pathnames:** For SEO slugs like `/en/pricing` and `/de/preise`, map explicit aliases with unique route `id` values in `routes.ts` and declare matching `urlPatterns` in `paraglideVitePlugin` so `localizeHref("/pricing")` generates the right localized path automatically.
+- **Translated pathnames:** For SEO slugs like `/en/pricing` and `/de/preise`, map explicit aliases with unique route `id` values in `routes.ts`. Then declare matching `urlPatterns` in `paraglideVitePlugin`, so `localizeHref("/pricing")` generates the right localized path.
 
 If you want framework-level URL rewriting without defining route aliases per translated pathname, compare how [TanStack Start](/kb/best-tanstack-start-i18n-library) pairs TanStack Router's `rewrite` hook with Paraglide's `deLocalizeUrl` and `localizeUrl`.
 
 ## When should you choose remix-i18next or another library?
 
-- **Choose `remix-i18next`** when you already maintain a large `i18next` namespace setup, load translations dynamically from an HTTP backend at runtime, or require in-place `i18n.changeLanguage()` calls without document navigation (see [Paraglide's locale switching model](/basics#getting-and-setting-the-locale)).
+- **Choose `remix-i18next`** when you already have a large `i18next` namespace setup or load translations from an HTTP backend at runtime. Choose it too if `i18n.changeLanguage()` must work without document navigation (see [Paraglide's locale switching model](/basics#getting-and-setting-the-locale)).
 - **Choose Lingui** when you want inline `<Trans>` macros extracted into PO catalogs; see [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui) for the trade-offs.
-- **Migrating from `react-i18next` gradually:** If you want to adopt Paraglide in an existing React Router app without rewriting JSON catalogs first, check Paraglide's [i18next file-format plugin](/file-formats) and [incremental migration example](/incremental-migration).
+- **Migrating from `react-i18next` gradually:** You can adopt Paraglide in an existing React Router app without rewriting your JSON catalogs first. See the [i18next file-format plugin](/file-formats) and the [incremental migration example](/incremental-migration).
 
-Once your routes and message files are wired up, follow the [React Router v7 example guide](/react-router) for full middleware flags (including the legacy loader fallback) and [Translating messages](/translating-messages) to automate target-locale updates with General Translation locally or in CI.
+Once your routes and message files are wired up, follow the [React Router v7 example guide](/react-router) for full middleware flags, including the legacy loader fallback. To automate translations with General Translation, locally or in CI, see [Translating messages](/translating-messages).

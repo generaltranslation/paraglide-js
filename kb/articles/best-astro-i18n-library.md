@@ -10,7 +10,7 @@ related:
   - paraglide-vs-lingui
 ---
 
-Astro 5 ships built-in localized routing (`i18n` config and `astro:i18n` helpers like `getRelativeLocaleUrl`), which handles URL prefixes, fallbacks, and `Astro.currentLocale`. What Astro does not ship is a message layer: typed translation lookups, plural rules, parameter interpolation, rich text markup, or a shared way to translate UI inside hydrated islands.
+Astro 5 ships built-in localized routing (`i18n` config and `astro:i18n` helpers like `getRelativeLocaleUrl`), which handles URL prefixes, fallbacks, and `Astro.currentLocale`. Astro does not ship a message layer. It has no typed translation lookups, plural rules, parameters, or rich text markup. It also has no shared way to translate UI inside hydrated islands.
 
 ## How do Astro i18n options compare?
 
@@ -28,8 +28,8 @@ Astro avoids shipping client JavaScript by default, and hydrated islands can mix
 
 Paraglide compiles every message into a standalone ESM function through `vite.plugins` in `astro.config.mjs`. That gives Astro projects three concrete wins:
 
-- **Zero client JS on static `.astro` pages:** Messages rendered inside `.astro` frontmatter and templates execute at build time (or on the server in `output: "server"`), so the browser receives only translated HTML.
-- **Direct imports inside any island:** A React or Svelte island imports `m.add_to_cart({ count })` directly without a context provider, and Vite strips every message that island never calls.
+- **Zero client JS on static `.astro` pages:** Messages in `.astro` frontmatter and templates run at build time, or on the server in `output: "server"`. The browser receives only translated HTML.
+- **Direct imports inside any island:** A React or Svelte island imports `m.add_to_cart({ count })` directly, without a context provider. Vite strips every message that island never calls.
 - **Full `hreflang` and RTL metadata:** Paraglide exports `locales`, `baseLocale`, `getLocale()`, `getTextDirection()`, and `localizeHref()` so your base `Layout.astro` renders accurate `<html lang dir>` and absolute `hreflang` tags.
 
 Here is the same hero section using Astro's manual dictionary recipe versus Paraglide JS:
@@ -82,20 +82,20 @@ export function CartButton() {
 }
 ```
 
-With a manual dictionary, adding parameters, plural categories (`one` vs `other` in English, four forms in Russian or Polish), or localized islands forces you to build and maintain your own formatting runtime. Paraglide compiles those rules directly into typed functions.
+A manual dictionary gets harder once you need parameters, localized islands, or plurals. English has two plural forms (`one` and `other`), while Russian and Polish have four. You then have to build and maintain your own formatting runtime. Paraglide compiles those rules directly into typed functions.
 
 ## Static output (`output: "static"`) vs. server output (`output: "server"`)
 
 Astro projects generally fall into two deployment modes, and Paraglide supports both:
 
 1. **Server-rendered (`output: "server"`):** Wrap `context.request` with `paraglideMiddleware` in `src/middleware.ts`. One route (`src/pages/about.astro`) serves `/about` and `/de/about`, and form posts or API endpoints keep the active locale automatically. See the [Astro middleware guide](/astro).
-2. **Fully static (`output: "static"`):** Skip `paraglideMiddleware` (there is no per-request server). Static localization requires both route generation and locale initialization. Configure Astro's `i18n` block in `astro.config.mjs` with the same locales as `project.inlang` so Astro populates `context.currentLocale` across your localized route folders or `[locale]` `getStaticPaths()` pages. Then set `strategy: ["url", "globalVariable", "baseLocale"]` and initialize Paraglide in Astro's `src/middleware.ts` with `setLocale(assertIsLocale(context.currentLocale ?? baseLocale))` (or pass `{ locale }` explicitly to each message call; if you omit Astro's `i18n` config on a custom `[locale]` route, read `context.params.locale` instead of `context.currentLocale`). See the [Astro SSG instructions](/static-site-generation#astro-getstaticpaths).
+2. **Fully static (`output: "static"`):** Skip `paraglideMiddleware` (there is no per-request server). Static localization requires both route generation and locale initialization. Configure Astro's `i18n` block in `astro.config.mjs` with the same locales as `project.inlang` so Astro populates `context.currentLocale` across your localized route folders or `[locale]` `getStaticPaths()` pages. Then set `strategy: ["url", "globalVariable", "baseLocale"]`. Initialize Paraglide in Astro's `src/middleware.ts` with `setLocale(assertIsLocale(context.currentLocale ?? baseLocale))`, or pass `{ locale }` explicitly to each message call. If you omit Astro's `i18n` config on a custom `[locale]` route, read `context.params.locale` instead of `context.currentLocale`. See the [Astro SSG instructions](/static-site-generation#astro-getstaticpaths).
 
-For long-form Markdown or MDX content collections (blog posts, documentation), keep using Astro's native content collections organized by locale folder (`src/content/blog/en/`, `src/content/blog/de/`), and let Paraglide handle navigation, layouts, UI controls, forms, and interactive islands.
+For long-form Markdown or MDX, such as blog posts and docs, keep using Astro's native content collections. Organize them by locale folder (`src/content/blog/en/`, `src/content/blog/de/`). Let Paraglide handle navigation, layouts, UI controls, forms, and interactive islands.
 
 ## When should you skip an i18n library in Astro?
 
-- **Use Astro's built-in `i18n` routing alone** when your site has two languages, mostly static Markdown content collections, no pluralized UI strings, and no interactive islands that need translated copy.
+- **Use Astro's built-in `i18n` routing alone** when your site has two languages and mostly static Markdown content collections. It should have no plurals in UI strings and no interactive islands that need translated copy.
 - **Use `i18next` directly** when you must fetch updated UI dictionaries from a remote server at runtime without rebuilding your Astro site.
 
-Follow the [Paraglide Astro guide](/astro) for full `astro.config.mjs`, middleware, and `hreflang` layout code, and use [Translating messages](/translating-messages) when you want General Translation to translate and maintain `messages/{locale}.json` in Git.
+Follow the [Paraglide Astro guide](/astro) for full `astro.config.mjs`, middleware, and `hreflang` layout code. To have General Translation translate and maintain `messages/{locale}.json` in Git, see [Translating messages](/translating-messages).

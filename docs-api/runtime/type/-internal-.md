@@ -1,6 +1,6 @@
 ## ExtractLocaleFromRequestOptions
 
-Defined in: [runtime/extract-locale-from-request.js:15](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-request.js)
+Defined in: runtime/extract-locale-from-request.js:15
 
 ### Properties
 
@@ -8,7 +8,7 @@ Defined in: [runtime/extract-locale-from-request.js:15](https://github.com/gener
 
 > `optional` **effectiveRequestUrl**: `string` \| `URL`
 
-Defined in: [runtime/extract-locale-from-request.js:16](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-request.js)
+Defined in: runtime/extract-locale-from-request.js:16
 
 Effective request URL to use for route matching and locale detection with the URL strategy.
 
@@ -16,7 +16,7 @@ Effective request URL to use for route matching and locale detection with the UR
 
 ## ShouldRedirectClientInput
 
-Defined in: [runtime/should-redirect.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:18
 
 ### Properties
 
@@ -24,25 +24,25 @@ Defined in: [runtime/should-redirect.js:18](https://github.com/generaltranslatio
 
 > `optional` **locale**: `string`
 
-Defined in: [runtime/should-redirect.js:21](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:21
 
 #### request?
 
 > `optional` **request**: `undefined`
 
-Defined in: [runtime/should-redirect.js:19](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:19
 
 #### url?
 
 > `optional` **url**: `string` \| `URL`
 
-Defined in: [runtime/should-redirect.js:20](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:20
 
 ***
 
 ## ShouldRedirectResult
 
-Defined in: [runtime/should-redirect.js:25](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:25
 
 ### Properties
 
@@ -50,13 +50,13 @@ Defined in: [runtime/should-redirect.js:25](https://github.com/generaltranslatio
 
 > **locale**: `string`
 
-Defined in: [runtime/should-redirect.js:27](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:27
 
 #### redirectUrl
 
 > **redirectUrl**: `URL` \| `undefined`
 
-Defined in: [runtime/should-redirect.js:28](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:28
 
 Destination URL when a redirect is required.
 
@@ -64,7 +64,7 @@ Destination URL when a redirect is required.
 
 > **shouldRedirect**: `boolean`
 
-Defined in: [runtime/should-redirect.js:26](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:26
 
 Indicates whether the consumer should perform a redirect.
 
@@ -72,7 +72,7 @@ Indicates whether the consumer should perform a redirect.
 
 ## ShouldRedirectServerInput
 
-Defined in: [runtime/should-redirect.js:13](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:13
 
 ### Properties
 
@@ -80,7 +80,7 @@ Defined in: [runtime/should-redirect.js:13](https://github.com/generaltranslatio
 
 > `optional` **effectiveRequestUrl**: `string` \| `URL`
 
-Defined in: [runtime/should-redirect.js:15](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:15
 
 Effective request URL to use for route matching, locale detection with the URL strategy, and redirect targets.
 
@@ -88,13 +88,13 @@ Effective request URL to use for route matching, locale detection with the URL s
 
 > `optional` **locale**: `string`
 
-Defined in: [runtime/should-redirect.js:16](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:16
 
 #### request
 
 > **request**: `Request`
 
-Defined in: [runtime/should-redirect.js:14](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:14
 
 ***
 
@@ -102,7 +102,7 @@ Defined in: [runtime/should-redirect.js:14](https://github.com/generaltranslatio
 
 > **CustomClientStrategyHandler**\<\> = `object`
 
-Defined in: [runtime/strategy.js:22](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/strategy.js)
+Defined in: runtime/strategy.js:22
 
 ### Type Parameters
 
@@ -136,7 +136,7 @@ Defined in: [runtime/strategy.js:22](https://github.com/generaltranslation/parag
 
 > **CustomServerStrategyHandler**\<\> = `object`
 
-Defined in: [runtime/strategy.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/strategy.js)
+Defined in: runtime/strategy.js:18
 
 ### Type Parameters
 
@@ -162,7 +162,7 @@ Defined in: [runtime/strategy.js:18](https://github.com/generaltranslation/parag
 
 > **Locale** = [`Locale`](#locale-4)
 
-Defined in: [runtime/ambient.d.ts:9](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/ambient.d.ts)
+Defined in: runtime/ambient.d.ts:9
 
 ***
 
@@ -170,7 +170,7 @@ Defined in: [runtime/ambient.d.ts:9](https://github.com/generaltranslation/parag
 
 > **Locale**\<\> = `string`
 
-Defined in: [runtime/type-definitions.js:9](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/type-definitions.js)
+Defined in: runtime/type-definitions.js:9
 
 ### Type Parameters
 
@@ -180,7 +180,7 @@ Defined in: [runtime/type-definitions.js:9](https://github.com/generaltranslatio
 
 > **ParaglideAsyncLocalStorage**\<\> = `object`
 
-Defined in: [runtime/variables.js:82](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:82
 
 ### Type Parameters
 
@@ -224,7 +224,7 @@ Defined in: [runtime/variables.js:82](https://github.com/generaltranslation/para
 
 > **SetLocaleFn**\<\> = (`newLocale`, `options?`) => `void` \| `Promise`\<`void`\>
 
-Defined in: [runtime/set-locale.js:38](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/set-locale.js)
+Defined in: runtime/set-locale.js:38
 
 ### Type Parameters
 
@@ -250,7 +250,7 @@ Defined in: [runtime/set-locale.js:38](https://github.com/generaltranslation/par
 
 > **ShouldRedirectInput**\<\> = [`ShouldRedirectServerInput`](#shouldredirectserverinput) \| [`ShouldRedirectClientInput`](#shouldredirectclientinput)
 
-Defined in: [runtime/should-redirect.js:23](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:23
 
 ### Type Parameters
 
@@ -260,7 +260,7 @@ Defined in: [runtime/should-redirect.js:23](https://github.com/generaltranslatio
 
 > `const` **baseLocale**: `"en"` = `"en"`
 
-Defined in: [runtime/variables.js:9](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:9
 
 The project's base locale.
 
@@ -278,7 +278,7 @@ if (locale === baseLocale) {
 
 > `const` **cookieMaxAge**: `number`
 
-Defined in: [runtime/variables.js:25](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:25
 
 ***
 
@@ -286,7 +286,7 @@ Defined in: [runtime/variables.js:25](https://github.com/generaltranslation/para
 
 > `const` **cookieName**: `string` = `"<cookie-name>"`
 
-Defined in: [runtime/variables.js:22](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:22
 
 ***
 
@@ -294,7 +294,7 @@ Defined in: [runtime/variables.js:22](https://github.com/generaltranslation/para
 
 > `const` **cookieSameSite**: `"lax"` \| `"strict"` \| `"none"` \| `undefined`
 
-Defined in: [runtime/variables.js:34](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:34
 
 ***
 
@@ -302,7 +302,7 @@ Defined in: [runtime/variables.js:34](https://github.com/generaltranslation/para
 
 > `const` **cookieSecure**: `boolean` \| `"auto"`
 
-Defined in: [runtime/variables.js:37](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:37
 
 ***
 
@@ -310,7 +310,7 @@ Defined in: [runtime/variables.js:37](https://github.com/generaltranslation/para
 
 > `const` **disableAsyncLocalStorage**: `false` = `false`
 
-Defined in: [runtime/variables.js:107](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:107
 
 ***
 
@@ -318,7 +318,7 @@ Defined in: [runtime/variables.js:107](https://github.com/generaltranslation/par
 
 > `const` **experimentalStaticLocale**: `string` \| `undefined` = `undefined`
 
-Defined in: [runtime/variables.js:115](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:115
 
 ***
 
@@ -326,7 +326,7 @@ Defined in: [runtime/variables.js:115](https://github.com/generaltranslation/par
 
 > `const` **isDevelopment**: `boolean`
 
-Defined in: [runtime/variables.js:112](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:112
 
 Controls development-only runtime diagnostics.
 
@@ -336,7 +336,7 @@ Controls development-only runtime diagnostics.
 
 > `const` **isServer**: `boolean`
 
-Defined in: [runtime/variables.js:109](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:109
 
 ***
 
@@ -344,7 +344,7 @@ Defined in: [runtime/variables.js:109](https://github.com/generaltranslation/par
 
 > `const` **locales**: readonly `string`[]
 
-Defined in: [runtime/variables.js:19](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:19
 
 The project's locales that have been specified in the settings.
 
@@ -362,7 +362,7 @@ if (locales.includes(userSelectedLocale) === false) {
 
 > `const` **routeStrategies**: `object`[] = `[]`
 
-Defined in: [runtime/variables.js:58](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:58
 
 Route-level strategy overrides.
 
@@ -388,7 +388,7 @@ Route-level strategy overrides.
 
 > **serverAsyncLocalStorage**: [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) \| `undefined` = `undefined`
 
-Defined in: [runtime/variables.js:93](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:93
 
 Server side async local storage that is set by `serverMiddleware()`.
 
@@ -401,7 +401,7 @@ rendering context without effecting other requests.
 
 > `const` **strategy**: (`` `custom-${string}` `` \| `"cookie"` \| `"baseLocale"` \| `"globalVariable"` \| `"url"` \| `"preferredLanguage"` \| `"localStorage"`)[]
 
-Defined in: [runtime/variables.js:45](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:45
 
 ***
 
@@ -409,7 +409,7 @@ Defined in: [runtime/variables.js:45](https://github.com/generaltranslation/para
 
 > `const` **trailingSlash**: `"always"` \| `"never"` \| `undefined` = `undefined`
 
-Defined in: [runtime/variables.js:72](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:72
 
 Controls trailing slash canonicalization for localized URLs.
 
@@ -419,7 +419,7 @@ Controls trailing slash canonicalization for localized URLs.
 
 > `const` **urlPatterns**: `object`[] = `[]`
 
-Defined in: [runtime/variables.js:65](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:65
 
 The used URL patterns.
 
@@ -439,7 +439,7 @@ The used URL patterns.
 
 > **assertIsLocale**(`input`): `string`
 
-Defined in: [runtime/check-locale.js:67](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/check-locale.js)
+Defined in: runtime/check-locale.js:67
 
 Asserts that the input can be normalized to a locale.
 
@@ -467,7 +467,7 @@ If the input is not a locale.
 
 > **defineCustomClientStrategy**(`strategy`, `handler`): `void`
 
-Defined in: [runtime/strategy.js:73](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/strategy.js)
+Defined in: runtime/strategy.js:73
 
 Defines a custom strategy that is executed on the client.
 
@@ -500,7 +500,7 @@ https://paraglidejs.com/strategy#write-your-own-strategy
 
 > **defineCustomServerStrategy**(`strategy`, `handler`): `void`
 
-Defined in: [runtime/strategy.js:53](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/strategy.js)
+Defined in: runtime/strategy.js:53
 
 Defines a custom strategy that is executed on the server.
 
@@ -533,7 +533,7 @@ https://paraglidejs.com/strategy#write-your-own-strategy
 
 > **deLocalizeHref**(`href`): `string`
 
-Defined in: [runtime/localize-href.js:127](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/localize-href.js)
+Defined in: runtime/localize-href.js:127
 
 High-level URL de-localization function optimized for client-side UI usage.
 
@@ -598,7 +598,7 @@ which provides more precise control over URL handling.
 
 > **deLocalizeUrl**(`url`): `URL`
 
-Defined in: [runtime/localize-url.js:223](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/localize-url.js)
+Defined in: runtime/localize-url.js:223
 
 Low-level URL de-localization function, primarily used in server contexts.
 
@@ -657,7 +657,7 @@ deLocalizeUrl(url); // => URL("https://example.com/store")
 
 > **extractLocaleFromCookie**(): `string` \| `undefined`
 
-Defined in: [runtime/extract-locale-from-cookie.js:36](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-cookie.js)
+Defined in: runtime/extract-locale-from-cookie.js:36
 
 Extracts a cookie from the document.
 
@@ -674,7 +674,7 @@ The `document` object is not available in server-side rendering, so this functio
 
 > **extractLocaleFromHeader**(`request`): `string` \| `undefined`
 
-Defined in: [runtime/extract-locale-from-header.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-header.js)
+Defined in: runtime/extract-locale-from-header.js:18
 
 Extracts a locale from the accept-language header.
 
@@ -707,7 +707,7 @@ const locale = extractLocaleFromHeader(request);
 
 > **extractLocaleFromNavigator**(): `string` \| `undefined`
 
-Defined in: [runtime/extract-locale-from-navigator.js:14](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-navigator.js)
+Defined in: runtime/extract-locale-from-navigator.js:14
 
 Negotiates a preferred language from navigator.languages.
 
@@ -730,7 +730,7 @@ const locale = extractLocaleFromNavigator();
 
 > **extractLocaleFromRequest**(`request`, `options?`): `string`
 
-Defined in: [runtime/extract-locale-from-request.js:39](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-request.js)
+Defined in: runtime/extract-locale-from-request.js:39
 
 Extracts a locale from a request.
 
@@ -770,7 +770,7 @@ const locale = extractLocaleFromRequest(request);
 
 > **extractLocaleFromRequestAsync**(`request`, `options?`): `Promise`\<`string`\>
 
-Defined in: [runtime/extract-locale-from-request-async.js:37](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-request-async.js)
+Defined in: runtime/extract-locale-from-request-async.js:37
 
 Asynchronously extracts a locale from a request.
 
@@ -832,7 +832,7 @@ The extracted locale.
 
 > **extractLocaleFromUrl**(`url`): `string` \| `undefined`
 
-Defined in: [runtime/extract-locale-from-url.js:37](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/extract-locale-from-url.js)
+Defined in: runtime/extract-locale-from-url.js:37
 
 Extracts the locale from a given URL using native URLPattern.
 
@@ -860,7 +860,7 @@ The extracted locale, or undefined if no locale is found.
 
 > **generateStaticLocalizedUrls**(`urls`): `URL`[]
 
-Defined in: [runtime/generate-static-localized-urls.js:56](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/generate-static-localized-urls.js)
+Defined in: runtime/generate-static-localized-urls.js:56
 
 Generates localized URL variants for all provided URLs based on your configured locales and URL patterns.
 
@@ -928,7 +928,7 @@ const sitemapUrls = generateStaticLocalizedUrls(allPages);
 
 > **getLocale**(): `string`
 
-Defined in: [runtime/get-locale.js:54](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/get-locale.js)
+Defined in: runtime/get-locale.js:54
 
 Get the current locale.
 
@@ -962,7 +962,7 @@ if (getLocale() === 'de') {
 
 > **getServerAsyncLocalStorage**(): [`ParaglideAsyncLocalStorage`](#paraglideasynclocalstorage) \| `undefined`
 
-Defined in: [runtime/variables.js:103](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:103
 
 Returns the current server-side async local storage instance.
 
@@ -979,7 +979,7 @@ module interceptors wrap exported bindings and snapshot their initial value.
 
 > **getStrategyForUrl**(`url`): (`` `custom-${string}` `` \| `"cookie"` \| `"baseLocale"` \| `"globalVariable"` \| `"url"` \| `"preferredLanguage"` \| `"localStorage"`)[]
 
-Defined in: [runtime/route-strategy.js:76](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/route-strategy.js)
+Defined in: runtime/route-strategy.js:76
 
 Returns the strategy to use for a specific URL.
 
@@ -1002,7 +1002,7 @@ the global strategy is returned.
 
 > **getTextDirection**(`locale?`): `"ltr"` \| `"rtl"`
 
-Defined in: [runtime/get-text-direction.js:31](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/get-text-direction.js)
+Defined in: runtime/get-text-direction.js:31
 
 Get writing direction for a locale.
 
@@ -1035,7 +1035,7 @@ getTextDirection(); // "ltr" or "rtl" for current locale
 
 > **getUrlOrigin**(): `string`
 
-Defined in: [runtime/get-url-origin.js:12](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/get-url-origin.js)
+Defined in: runtime/get-url-origin.js:12
 
 The origin of the current URL.
 
@@ -1053,7 +1053,7 @@ by `overwriteGetUrlOrigin()`.
 
 > **isExcludedByRouteStrategy**(`url`): `boolean`
 
-Defined in: [runtime/route-strategy.js:94](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/route-strategy.js)
+Defined in: runtime/route-strategy.js:94
 
 Returns whether the given URL is excluded from middleware i18n processing.
 
@@ -1073,7 +1073,7 @@ Returns whether the given URL is excluded from middleware i18n processing.
 
 > **isLocale**(`locale`): `locale is string`
 
-Defined in: [runtime/check-locale.js:56](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/check-locale.js)
+Defined in: runtime/check-locale.js:56
 
 Check if something is an available locale with the canonical project casing.
 
@@ -1105,7 +1105,7 @@ Use `toLocale()` when you want case-insensitive matching and canonicalization.
 
 > **localizeHref**(`href`, `options?`): `string`
 
-Defined in: [runtime/localize-href.js:49](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/localize-href.js)
+Defined in: runtime/localize-href.js:49
 
 High-level URL localization function optimized for client-side UI usage.
 
@@ -1178,7 +1178,7 @@ which provides more precise control over URL handling.
 
 > **localizeUrl**(`url`, `options?`): `URL`
 
-Defined in: [runtime/localize-url.js:62](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/localize-url.js)
+Defined in: runtime/localize-url.js:62
 
 Lower-level URL localization function, primarily used in server contexts.
 
@@ -1250,7 +1250,7 @@ localizeUrl(url, { locale: "de" });
 
 > **overwriteGetLocale**(`fn`): `void`
 
-Defined in: [runtime/get-locale.js:205](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/get-locale.js)
+Defined in: runtime/get-locale.js:205
 
 Overwrite the `getLocale()` function.
 
@@ -1287,7 +1287,7 @@ overwriteGetLocale(() => {
 
 > **overwriteGetUrlOrigin**(`fn`): `void`
 
-Defined in: [runtime/get-url-origin.js:29](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/get-url-origin.js)
+Defined in: runtime/get-url-origin.js:29
 
 Overwrite the getUrlOrigin function.
 
@@ -1312,7 +1312,7 @@ The new implementation for `getUrlOrigin()`.
 
 > **overwriteServerAsyncLocalStorage**(`value`): `void`
 
-Defined in: [runtime/variables.js:127](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/variables.js)
+Defined in: runtime/variables.js:127
 
 Sets the server side async local storage.
 
@@ -1337,7 +1337,7 @@ avoid a circular import between `runtime.js` and
 
 > **overwriteSetLocale**(`fn`): `void`
 
-Defined in: [runtime/set-locale.js:218](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/set-locale.js)
+Defined in: runtime/set-locale.js:218
 
 Overwrite the `setLocale()` function.
 
@@ -1369,7 +1369,7 @@ overwriteSetLocale((newLocale) => {
 
 > **setLocale**(`newLocale`, `options?`): `void` \| `Promise`\<`void`\>
 
-Defined in: [runtime/set-locale.js:65](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/set-locale.js)
+Defined in: runtime/set-locale.js:65
 
 Set the locale.
 
@@ -1420,7 +1420,7 @@ setLocale('en', { reload: false });
 
 > **shouldRedirect**(`input?`): `Promise`\<[`ShouldRedirectResult`](#shouldredirectresult)\>
 
-Defined in: [runtime/should-redirect.js:84](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/should-redirect.js)
+Defined in: runtime/should-redirect.js:84
 
 Determines whether a redirect is required to align the current URL with the active locale.
 
@@ -1494,7 +1494,7 @@ export async function handle(request) {
 
 > **toLocale**(`value`): `string` \| `undefined`
 
-Defined in: [runtime/check-locale.js:18](https://github.com/generaltranslation/paraglide-js/tree/main/src/compiler/runtime/check-locale.js)
+Defined in: runtime/check-locale.js:18
 
 Coerces a locale-like string to the canonical locale value used by the runtime.
 

@@ -58,7 +58,7 @@ Review the wording and run the translation checks:
 npx @inlang/cli check --project ./project.inlang
 ```
 
-These checks catch issues such as missing translations and variables (see [Checking translations](/checking-translations)). Review the translated text as well, especially short labels, product terminology, and important user flows.
+These checks catch issues such as missing translations and variables (see [Checking translations](/checking-translations)). Review the translated text as well. Focus on short labels, product terms, and important user flows.
 
 ### What gets translated
 
@@ -131,7 +131,7 @@ To use an existing provider account, see [Bring your own key](https://inlang.com
 
 ### The gt CLI
 
-General Translation's own CLI translates Paraglide message files too; see [its Paraglide quickstart](https://generaltranslation.com/docs/integrations/paraglide/quickstart?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages). It needs extra configuration for the inlang message format, and doesn't support plurals that need more forms in the target language yet, such as English plurals translated into Russian or Polish.
+General Translation's own CLI translates Paraglide message files too; see [its Paraglide quickstart](https://generaltranslation.com/docs/integrations/paraglide/quickstart?utm_source=paraglidejs&utm_medium=docs&utm_content=translating-messages). It needs extra configuration for the inlang message format. It also doesn't yet support plurals that need more forms in the target language, such as English plurals translated into Russian or Polish.
 
 ### Translate by hand
 

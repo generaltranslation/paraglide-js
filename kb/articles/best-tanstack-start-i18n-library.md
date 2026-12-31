@@ -11,7 +11,7 @@ related:
   - best-astro-i18n-library
 ---
 
-TanStack Start renders full documents on the server and hydrates them in the browser on top of TanStack Router and Vite, so your i18n library needs to solve four things together: per-request locale isolation on the server, URL prefix rewriting that stays in sync with TanStack Router, typed message calls, and production bundle control.
+TanStack Start builds on TanStack Router and Vite. It renders full documents on the server and hydrates them in the browser. Your i18n library needs to solve four things together. It must isolate the locale per request on the server and keep URL prefixes in sync with TanStack Router. It must also give you typed message calls and control over the production bundle.
 
 ## How do TanStack Start i18n libraries compare?
 
@@ -31,7 +31,7 @@ TanStack Router owns your route tree, loaders, and navigation. Paraglide plugs i
 npx @tanstack/cli create my-app --add-ons paraglide
 ```
 
-1. **Request-scoped SSR without cross-request leaks.** Wrapping TanStack Start's server entry in `paraglideMiddleware` isolates each concurrent request's locale using `AsyncLocalStorage`, so route loaders, server functions, and SSR rendering all read the same locale from `getLocale()`.
+1. **Request-scoped SSR without cross-request leaks.** Wrapping TanStack Start's server entry in `paraglideMiddleware` isolates each request's locale using `AsyncLocalStorage`. Route loaders, server functions, and SSR all read the same locale from `getLocale()`.
 2. **Localized URLs without duplicating route files.** Passing Paraglide's `deLocalizeUrl` and `localizeUrl` to TanStack Router's `rewrite` option lets one route file (`src/routes/about.tsx`) serve `/about`, `/de/about`, and `/es/about`.
 3. **Compile-time parameter checks.** Because `@inlang/paraglide-js` compiles messages through `paraglideVitePlugin`, TypeScript flags missing keys and mismatched interpolation parameters before your app builds.
 
@@ -97,15 +97,15 @@ export function WelcomeBanner({ user }: { user: string }) {
 
 Unused-message removal and active-locale splitting are separate properties:
 
-- **Unused-message removal vs. locale payload:** Paraglide exports each message as its own function, so Vite drops messages your routes never import. Default output includes all configured locales for each retained message. Compare your route count, message count, and locale count against the client-rendered Vite figures in the [Paraglide benchmark](/benchmark) and [compiler options](/compiling-messages). (Experimental per-locale builds target standalone Vite 8+ client apps, not TanStack Start.)
-- **Hydration and language switching:** Paraglide's default `setLocale()` uses document navigation so server-rendered HTML, URL prefix, and hydrated client locale stay aligned. If your app must preserve unsaved client form state during a language change, read [getting and setting the locale](/basics#getting-and-setting-the-locale) or evaluate a provider-driven runtime library such as `react-i18next`.
+- **Unused-message removal vs. locale payload:** Paraglide exports each message as its own function, so Vite drops messages your routes never import. Default output includes all configured locales for each retained message. Compare how many routes, messages, and locales you have with the client-rendered Vite figures in the [Paraglide benchmark](/benchmark). See also the [compiler options](/compiling-messages). (Experimental per-locale builds target standalone Vite 8+ client apps, not TanStack Start.)
+- **Hydration and language switching:** Paraglide's default `setLocale()` uses document navigation. This keeps the server-rendered HTML, the URL prefix, and the client locale in step. If your app must preserve unsaved client form state during a language change, read [getting and setting the locale](/basics#getting-and-setting-the-locale) or evaluate a provider-driven runtime library such as `react-i18next`.
 
 ## When should you choose another library for TanStack Start?
 
-- **Choose `react-i18next`** when translators or a headless CMS must publish new UI message keys after deployment without rebuilding the app, or when your team relies on existing i18next backend plugins. If you already have i18next JSON files and want to move to compiled functions over time, Paraglide's [i18next format plugin](/file-formats) lets you migrate call sites incrementally.
+- **Choose `react-i18next`** when translators or a headless CMS must publish new UI message keys without a rebuild. Choose it too when your team relies on existing i18next backend plugins. If you already have i18next JSON files and want to move to compiled functions over time, Paraglide's [i18next format plugin](/file-formats) lets you migrate call sites incrementally.
 - **Choose Lingui** when your localization team works directly in Gettext PO files and prefers inline `<Trans>` macros over keyed JSON files. See [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui) for a side-by-side comparison.
 - **Choose `use-intl`** when you already share ICU message catalogs across Next.js (`next-intl`) and TanStack Start and want identical `useTranslations` and `useFormatter` hooks everywhere.
-- **Consider inline JSX authoring:** If you want source copy inline in JSX with automated build-time translations, General Translation maintains `gt-tanstack-start` (currently experimental) alongside Paraglide JS. For a full walkthrough of both paths, see General Translation's [TanStack Start i18n guide](https://generaltranslation.com/kb/add-i18n-to-tanstack-start).
+- **Consider inline JSX authoring:** You may prefer to write source copy inline in JSX and have it translated at build time. For that, General Translation maintains `gt-tanstack-start` (currently experimental) alongside Paraglide JS. For a full walkthrough of both paths, see General Translation's [TanStack Start i18n guide](https://generaltranslation.com/kb/add-i18n-to-tanstack-start).
 
 ## Translating TanStack Start message files locally and in CI
 
