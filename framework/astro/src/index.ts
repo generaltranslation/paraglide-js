@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { AstroIntegration } from "astro";
 import {
+  clearParaglideConfigCache,
   loadParaglideConfig,
   paraglideVitePlugin,
   type ParaglideVitePluginOptions,
@@ -44,7 +45,8 @@ export default function paraglide({
           );
         }
 
-        // The compiler and the middleware must import the same runtime.
+        // A previous build in this process may have used another outdir.
+        clearParaglideConfigCache({ projectDir });
         const outdir = path.resolve(
           root,
           options.outdir ??
