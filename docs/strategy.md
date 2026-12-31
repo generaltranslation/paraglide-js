@@ -262,7 +262,7 @@ In addition to overwriting the `getLocale()` and `setLocale()` functions, Paragl
 
 Custom strategies must follow the naming pattern `custom-<name>` where `<name>` can contain any characters (including hyphens, underscores, etc.).
 
-You can define them on both the client and the server, and reuse the same logic to resolve the locale. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
+You can define them on the client, the server, or both, and reuse your logic for resolving the locale. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
 
 To use them, you need to include them in the `strategy` array when configuring your project.
 

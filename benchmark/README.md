@@ -11,7 +11,7 @@ Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8
 - **Per-locale Paraglide reaches translated DOM readiness sooner in 45/45 pairwise comparisons** against i18next. Initial and journey transfer are smaller in 45/45 and 45/45 comparisons, respectively.
 - **Default Paraglide has transfer tradeoffs.** It transfers more initial or journey bytes than an i18next configuration in 6/45 comparisons. All results remain visible below.
 
-Take ten locales, 200 messages used per route, and a 1,000-message catalog. Per-locale Paraglide is ready in 180 ms with 10.2 KiB initial transfer. Route-based HTTP i18next takes 232 ms and 25.8 KiB. These are 3-run medians from one host and network profile, not universal rankings.
+One example has ten locales, 200 messages used per route, and a 1,000-message catalog. There, per-locale Paraglide is ready in 180 ms with 10.2 KiB initial transfer. Route-based HTTP i18next takes 232 ms and 25.8 KiB. These are 3-run medians from one host and network profile, not universal rankings.
 
 ## Interactive examples
 

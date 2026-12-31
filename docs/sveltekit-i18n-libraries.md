@@ -37,7 +37,7 @@ There is no single best library; choose by requirement:
 
 - **Paraglide JS** when translations ship with your app builds. You get typed message functions and tree-shaken messages, and SvelteKit's hooks resolve the locale. A changed translation needs a new build, and the default locale switch loads a new page.
 - **sveltekit-i18n** when you want key-based lookups with translations loaded per route at run time.
-- **A runtime library such as svelte-i18n or sveltekit-i18n** when dictionaries arrive after you deploy, such as from an API. Choose one too if the language must change without a page reload.
+- **A runtime library such as svelte-i18n or sveltekit-i18n** when dictionaries arrive after you deploy, such as from an API. It also fits if the language must change without a page reload.
 - **Your current svelte-i18n or typesafe-i18n setup** in a stable app you don't plan to change. When you do, move to Paraglide with the [svelte-i18n](/migrating-from-svelte-i18n) or [typesafe-i18n](/migrating-from-typesafe-i18n) migration guide.
 
 Without SvelteKit, a Svelte single-page app uses Paraglide's [Vite guide](/vite) with a client-side strategy such as cookie or preferred language.

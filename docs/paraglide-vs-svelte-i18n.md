@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs svelte-i18n
 og:title: Paraglide JS vs svelte-i18n (2026) — compiled, type-safe i18n for Svelte and SvelteKit
-description: Compare Paraglide JS and svelte-i18n for Svelte 5 and SvelteKit. See type safety, ICU messages, bundle loading, SSR, and locale switching. Keep your existing ICU JSON while you migrate.
+description: Compare Paraglide JS and svelte-i18n for Svelte 5 and SvelteKit. Covers type safety, ICU messages, bundle loading, SSR, and locale switching. Keep your existing ICU JSON while you migrate.
 ---
 
 # Paraglide JS vs svelte-i18n
@@ -25,7 +25,7 @@ Paraglide JS is maintained by [General Translation](https://generaltranslation.c
 ## TL;DR
 
 - **Choose Paraglide** for type-checked message keys and parameters, and tree-shaking of unused messages. It handles the locale per request in SvelteKit SSR, and it is still developed.
-- **Stay on svelte-i18n** if you need to change language without a page reload. Stay too if your dictionaries are only known at runtime, for example from an API. The same goes if your app is stable and you don't want to touch it.
+- **Stay on svelte-i18n** if you need to change language without a page reload, or if your dictionaries are only known at runtime. It's also fine to stay if your app is stable and you don't want to touch it.
 - **You can keep your ICU JSON.** The [ICU MessageFormat plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) compiles svelte-i18n's message syntax, including plurals, selects and `selectordinal`. Nested JSON needs flattening once; svelte-i18n reads flat dotted keys too, so both libraries can run on the same files during the migration.
 
 ## At a glance

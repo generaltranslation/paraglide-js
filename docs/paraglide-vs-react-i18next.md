@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs react-i18next
 og:title: Paraglide JS vs react-i18next (2026) — compiler vs runtime i18n
-description: Compare Paraglide JS and react-i18next for React + Vite apps. See bundle size, type safety, locale switching, and rich text side by side. Learn how to migrate without rewriting your translation files.
+description: Compare Paraglide JS and react-i18next for React + Vite apps. Covers bundle size, type safety, locale switching, and rich text. Learn how to migrate without rewriting your translation files.
 ---
 
 # Paraglide JS vs react-i18next

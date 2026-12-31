@@ -82,7 +82,7 @@ export function CartButton() {
 }
 ```
 
-A manual dictionary gets harder once you need parameters, localized islands, or plurals. English has two plural forms (`one` and `other`), while Russian and Polish have four. You then have to build and maintain your own formatting runtime. Paraglide compiles those rules directly into typed functions.
+A manual dictionary gets harder once you need parameters, localized islands, or plurals. You then have to build and maintain your own formatting runtime. For plurals alone, English has two forms (`one` and `other`), while Russian and Polish have four. Paraglide compiles all of these rules into typed functions.
 
 ## Static output (`output: "static"`) vs. server output (`output: "server"`)
 

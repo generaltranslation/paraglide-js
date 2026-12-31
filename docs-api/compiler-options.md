@@ -86,8 +86,8 @@ Defined in: [compiler-options.ts:226](https://github.com/generaltranslation/para
 The `SameSite` attribute of the cookie.
 
 If undefined, the attribute is omitted and the browser applies its own default.
-Set it when the cookie must match a policy. For example, a server may write
-the same cookie with `Set-Cookie`.
+Set it when the cookie must match a policy. For example, use the same value
+as your server if it also writes this cookie with `Set-Cookie`.
 
 `"none"` requires `cookieSecure` to be `true` or `"auto"` because browsers
 reject `SameSite=None` cookies without the `Secure` attribute. With `"auto"`,

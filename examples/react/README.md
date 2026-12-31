@@ -198,7 +198,7 @@ Removing unused messages and loading only the active locale are different optimi
 
 Paraglide fits React + Vite apps whose UI messages are known at build time. You get typed function calls and static imports, and plain text needs no translation provider. It also lets you share the same message API with other frameworks.
 
-Consider a runtime library if your app must add new translation keys without a rebuild. Consider one too if you depend on certain i18next plugins, or if switching locale must keep all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
+Consider a runtime library if your app must add new translation keys without a rebuild. It also fits if you depend on certain i18next plugins, or if switching locale must keep all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
 
 ## Troubleshooting
 

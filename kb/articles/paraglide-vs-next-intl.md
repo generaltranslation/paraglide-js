@@ -1,7 +1,7 @@
 ---
 title: "Paraglide JS vs. next-intl: which should you use for Next.js?"
-summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo. It gives you typed message functions, tree-shakes unused messages, and takes the locale as an argument instead of from a provider."
-description: "Compare Paraglide JS and next-intl for the Next.js 16 App Router. See Turbopack vs. Webpack, Server Components, routing, bundle size, and use in a monorepo."
+summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo. It gives you typed message functions, tree-shakes unused messages, and needs no provider. You can also pass the locale to each call yourself."
+description: "Compare Paraglide JS and next-intl for the Next.js 16 App Router. Covers Turbopack vs. Webpack, Server Components, routing, bundle size, and monorepos."
 date: "2026-12-09"
 category: comparisons
 related:
@@ -91,7 +91,7 @@ export default async function HomePage({
 ## When should you choose each option?
 
 - **Choose `next-intl`** for a Next.js-only App Router application where you want native Turbopack support, Next.js-tailored `Link`/`useRouter` wrappers, and standard ICU formatting.
-- **Choose Paraglide JS** when you share compiled translations across a [monorepo](/monorepo) (for example, Next.js plus TanStack Start, Astro, or Hono). It also fits if you want synchronous, typed message functions without context providers. The same goes if you are moving from Webpack-based Next.js to a Vite meta-framework like [TanStack Start](/kb/best-tanstack-start-i18n-library).
+- **Choose Paraglide JS** when you share compiled translations across a [monorepo](/monorepo) (for example, Next.js plus TanStack Start, Astro, or Hono). It also fits if you want synchronous, typed message functions without context providers. Consider it as well if you are moving from Next.js to a Vite framework like [TanStack Start](/kb/best-tanstack-start-i18n-library).
 - **Prefer inline JSX in Next.js without keys?** General Translation builds `gt-next`, which uses inline `<T>` components instead of JSON keys. It supports the Next.js App Router and works with Turbopack. See [next-intl vs. gt-next](https://generaltranslation.com/kb/next-intl-vs-gt-next).
 
 The [Paraglide Next.js guide](/next-js) covers Next.js 16 App Router SSR (`proxy.ts` + Cache Components) and SSG (`generateStaticParams`) in full. To translate Paraglide message files with General Translation in CI, see [Translating messages](/translating-messages).

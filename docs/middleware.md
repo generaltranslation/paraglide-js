@@ -86,7 +86,7 @@ The incoming [Web API Request](https://developer.mozilla.org/en-US/docs/Web/API/
 
 Your request handler. Receives:
 
-- **`request`**: The request. With the `url` strategy, its URL is delocalized (e.g., `/de/about` → `/about`). Routes with `exclude: true` in `routeStrategies` keep their original URL. Use this unless your framework handles URL localization itself.
+- **`request`**: The request to handle. With the `url` strategy, its URL is delocalized (e.g., `/de/about` → `/about`). Routes with `exclude: true` in `routeStrategies` keep their original URL. Use this unless your framework handles URL localization itself.
 - **`locale`**: The detected locale for this request.
 
 ### `options` (optional)

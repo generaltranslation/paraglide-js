@@ -93,7 +93,7 @@ If you want framework-level URL rewriting without defining route aliases per tra
 
 ## When should you choose remix-i18next or another library?
 
-- **Choose `remix-i18next`** when you already have a large `i18next` namespace setup or load translations from an HTTP backend at runtime. Choose it too if `i18n.changeLanguage()` must work without document navigation (see [Paraglide's locale switching model](/basics#getting-and-setting-the-locale)).
+- **Choose `remix-i18next`** when you already have a large `i18next` namespace setup or load translations from an HTTP backend at runtime. It also fits if `i18n.changeLanguage()` must work without document navigation (see [Paraglide's locale switching model](/basics#getting-and-setting-the-locale)).
 - **Choose Lingui** when you want inline `<Trans>` macros extracted into PO catalogs; see [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui) for the trade-offs.
 - **Migrating from `react-i18next` gradually:** You can adopt Paraglide in an existing React Router app without rewriting your JSON catalogs first. See the [i18next file-format plugin](/file-formats) and the [incremental migration example](/incremental-migration).
 

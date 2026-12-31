@@ -251,7 +251,7 @@ Some styles have no `Intl` equivalent. Examples are ICU skeletons (`{n, number, 
 
 Formatting runs when a message function is called. On a page, messages use the current document's locale. By default, changing the user's locale starts a new document navigation, so formatting runs again as the new document renders. The rare browser-only `setLocale(locale, { reload: false })` escape hatch stays on the current document instead. It does not re-run formatting calls, so your app must update its locale-dependent UI. See [the warning in Basics](./basics#advanced-stay-on-the-current-document).
 
-You may need another locale than the current document's, for example in a preview or server response. Pass that locale to the message call:
+To format a value for another locale, for example in a preview or server response, pass that locale to the message call:
 
 ```ts
 import { m } from "./paraglide/messages.js";

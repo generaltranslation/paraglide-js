@@ -112,7 +112,7 @@ Random versus semantic describes a key's identity. Flat versus nested describes 
 Paraglide JS supports nested keys through bracket notation: `m["something.nested"]()`. This looks like nesting but does not create nested JavaScript objects. This approach leverages TypeScript's template literal types to provide type safety while maintaining the flat structure that enables tree-shaking.
 
 > [!WARNING]
-> While nested keys are supported, we still recommend using flat keys. Bracket notation keeps generated modules tree-shakeable. Even so, flat keys better match how databases, apps, and compilers work.
+> While nested keys are supported, we still recommend using flat keys. Nested keys stay tree-shakeable, but flat keys are closer to how databases and compilers work.
 
 ### Why we recommend flat keys
 
@@ -129,7 +129,7 @@ While nested keys might seem convenient initially, they create complexity for th
 - **Translators**: Have to understand hierarchical structures instead of simple key-value pairs
 - **Build tools**: Need to parse and transform nested structures into flat lists
 - **Developer experience**: Flat keys compile to direct function names. Your editor can then offer go-to-definition and auto-imports
-- **Consistency across tooling**: Translators and design tools tend to use flat keys. So do message catalogs
+- **Consistency across tooling**: Most design tools and message catalogs use flat keys
 
 ### How to use nested keys
 

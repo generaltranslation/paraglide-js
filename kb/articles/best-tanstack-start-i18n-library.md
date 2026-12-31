@@ -1,7 +1,7 @@
 ---
 title: "What's the best i18n library for TanStack Start?"
 summary: "Choose Paraglide JS for most TanStack Start apps. TanStack's official i18n guide and CLI add-on support it directly. Paraglide compiles message files into typed functions. It also includes localized URLs and SSR middleware that keeps each request's locale separate. Use react-i18next when you need runtime HTTP catalog loading, or Lingui when translators work in PO catalogs."
-description: "Compare i18n libraries for TanStack Start: Paraglide JS, react-i18next, Lingui, use-intl, and Intlayer. See SSR, localized routing, types, and translation workflows."
+description: "Compare i18n libraries for TanStack Start: Paraglide JS, react-i18next, Lingui, use-intl, and Intlayer. Covers SSR, localized routing, types, and translation workflows."
 date: "2026-12-09"
 category: frameworks
 related:
@@ -102,7 +102,7 @@ Unused-message removal and active-locale splitting are separate properties:
 
 ## When should you choose another library for TanStack Start?
 
-- **Choose `react-i18next`** when translators or a headless CMS must publish new UI message keys without a rebuild. Choose it too when your team relies on existing i18next backend plugins. If you already have i18next JSON files and want to move to compiled functions over time, Paraglide's [i18next format plugin](/file-formats) lets you migrate call sites incrementally.
+- **Choose `react-i18next`** when translators or a headless CMS must publish new UI message keys without a rebuild, or when your team relies on i18next backend plugins. If you already have i18next JSON files and want to move to compiled functions over time, Paraglide's [i18next format plugin](/file-formats) lets you migrate call sites incrementally.
 - **Choose Lingui** when your localization team works directly in Gettext PO files and prefers inline `<Trans>` macros over keyed JSON files. See [Paraglide JS vs. Lingui](/kb/paraglide-vs-lingui) for a side-by-side comparison.
 - **Choose `use-intl`** when you already share ICU message catalogs across Next.js (`next-intl`) and TanStack Start and want identical `useTranslations` and `useFormatter` hooks everywhere.
 - **Consider inline JSX authoring:** You may prefer to write source copy inline in JSX and have it translated at build time. For that, General Translation maintains `gt-tanstack-start` (currently experimental) alongside Paraglide JS. For a full walkthrough of both paths, see General Translation's [TanStack Start i18n guide](https://generaltranslation.com/kb/add-i18n-to-tanstack-start).
