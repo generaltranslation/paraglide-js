@@ -50,7 +50,7 @@
     "test:watch": "npm run env-variables && vitest --watch ./src/**/*",
     "env-variables": "node ./src/services/env-variables/create-index-file.js",
     "lint": "oxlint --config .oxlintrc.json --fix",
-    "lint:docs": "node ./scripts/lint-docs.mjs",
+    "lint:readability": "node ./scripts/lint-readability.mjs",
     "format": "prettier ./src --write",
     "clean": "rm -rf ./dist ./node_modules"
   },

@@ -1,7 +1,7 @@
 /**
  * Checks the prose in the docs for readability with gt-grader.
  *
- * Usage: node scripts/lint-docs.mjs [--warnings] [file or directory...]
+ * Usage: node scripts/lint-readability.mjs [--warnings] [file or directory...]
  *
  * Exits with 1 if a paragraph has a blocking issue. Pass --warnings to also
  * list the advisory issues, which never fail the check.
@@ -65,7 +65,7 @@ console.log(
   `Checked ${files.length} files: ${errors} errors, ${warnings} warnings.`
 );
 if (warnings > 0 && !showWarnings) {
-  console.log("Run `pnpm lint:docs --warnings` to list the warnings.");
+  console.log("Run `pnpm lint:readability --warnings` to list the warnings.");
 }
 process.exitCode = errors > 0 ? 1 : 0;
 

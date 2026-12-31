@@ -1,4 +1,4 @@
-name: Docs Lint
+name: Readability Lint
 
 # No path filter: this is a required check, and a skipped workflow never reports.
 on:
@@ -13,8 +13,8 @@ permissions:
   contents: read
 
 jobs:
-  docs-lint:
-    name: docs-lint
+  readability-lint:
+    name: readability-lint
     runs-on: ubuntu-latest
     steps:
       - name: Checkout project
@@ -34,5 +34,5 @@ jobs:
       - name: Install dependencies
         run: pnpm install --filter @inlang/paraglide-js --ignore-scripts
 
-      - name: Lint docs
-        run: pnpm lint:docs
+      - name: Lint readability
+        run: pnpm lint:readability
