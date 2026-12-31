@@ -1,0 +1,42 @@
+name: Readability Lint
+
+# No path filter: this is a required check, and a skipped workflow never reports.
+on:
+  pull_request:
+    branches:
+      - "**"
+  push:
+    branches:
+      - "main"
+
+permissions:
+  contents: read
+
+jobs:
+  readability-lint:
+    name: readability-lint
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.23.0
+
+      - name: Install node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --filter @inlang/paraglide-js --ignore-scripts
+
+      # Comments in src are only checked through the API reference built from them.
+      - name: Generate API reference
+        run: pnpm generate-api-docs
+
+      - name: Lint readability
+        run: pnpm lint:readability

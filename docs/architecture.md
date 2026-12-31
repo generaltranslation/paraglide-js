@@ -1,7 +1,7 @@
 ---
 title: Architecture
 og:title: How It Works
-description: How Paraglide JS works - a compiler that generates tree-shakable translation functions for any JavaScript framework.
+description: How Paraglide JS works. It is a compiler that generates tree-shakable translation functions for any JavaScript framework.
 imports:
   - https://cdn.jsdelivr.net/npm/@opral/markdown-wc-doc-elements/dist/doc-video.js
 ---
@@ -25,7 +25,7 @@ Because messages are plain functions:
 - No runtime parsing or framework-specific bindings needed
 
 > [!TIP]
-> **Using Vite?** You're in the best position to benefit from Paraglide. Vite's Rollup-based tree-shaking eliminates unused messages automatically, and HMR updates translations instantly. Setup is just [one plugin](./compiling-messages#vite).
+> **Using Vite?** You're in the best position to benefit from Paraglide. Vite's Rollup-based tree-shaking eliminates unused messages automatically. HMR updates translations instantly. Setup is just [one plugin](./compiling-messages#vite).
 
 ## How It Works
 

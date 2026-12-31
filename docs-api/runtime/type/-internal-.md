@@ -775,8 +775,8 @@ Defined in: [runtime/extract-locale-from-request-async.js:37](https://github.com
 Asynchronously extracts a locale from a request.
 
 This function supports async custom server strategies, unlike the synchronous
-`extractLocaleFromRequest`. Use this function when you have custom server strategies
-that need to perform asynchronous operations (like database calls) in their getLocale method.
+`extractLocaleFromRequest`. Use this function when the `getLocale` method of a custom
+server strategy is asynchronous, for example because it calls a database.
 
 The function goes through the strategies in the order they are defined, awaiting
 custom server strategies and resolving built-in strategies like `extractLocaleFromRequest`.
@@ -868,8 +868,8 @@ This function is essential for Static Site Generation (SSG) where you need to te
 which pages to pre-render at build time. It's also useful for generating sitemaps and
 `<link rel="alternate" hreflang>` tags for SEO.
 
-The function respects your `urlPatterns` configuration - if you have translated pathnames
-(e.g., `/about` → `/ueber-uns` for German), it will generate the correct localized paths.
+The function respects your `urlPatterns` configuration. If you have translated pathnames
+(e.g., `/about` → `/ueber-uns` for German), it generates the correct localized paths.
 
 ### Parameters
 
@@ -1316,10 +1316,10 @@ Defined in: [runtime/variables.js:127](https://github.com/generaltranslation/par
 
 Sets the server side async local storage.
 
-The function is needed because the `runtime.js` file
-must define the `serverAsyncLocalStorage` variable to
-avoid a circular import between `runtime.js` and
-`server.js` files.
+The `runtime.js` file must define the
+`serverAsyncLocalStorage` variable. Otherwise,
+`runtime.js` and `server.js` would import each
+other.
 
 ### Parameters
 

@@ -86,9 +86,27 @@ importers:
       eslint9:
         specifier: npm:eslint@^9.39.5
         version: eslint@9.39.5(jiti@2.7.0)
+      gt-grader:
+        specifier: 0.0.1
+        version: 0.0.1
+      mdast-util-from-markdown:
+        specifier: 2.0.2
+        version: 2.0.2
+      mdast-util-frontmatter:
+        specifier: 2.0.1
+        version: 2.0.1
+      mdast-util-gfm:
+        specifier: 3.1.0
+        version: 3.1.0
       memfs:
         specifier: 4.17.0
         version: 4.17.0
+      micromark-extension-frontmatter:
+        specifier: 2.0.0
+        version: 2.0.0
+      micromark-extension-gfm:
+        specifier: 3.0.0
+        version: 3.0.0
       minimatch:
         specifier: ^11.0.8
         version: 11.0.31
@@ -119,6 +137,9 @@ importers:
       vitest:
         specifier: 4.1.12
         version: 4.1.12(@types/node@22.19.3)(@vitest/coverage-v8@4.1.12)(jsdom@27.4.0(@noble/hashes@2.4.0))(vite@8.1.7(@types/node@22.19.3)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
 
   benchmark:
     dependencies:
@@ -5751,6 +5772,9 @@ packages:
 
   graceful-fs@4.2.11:
     resolution: {integrity: sha512-RbJ5/jmFcNNCcDV5o9eTnBLJ/HszWV0P73bc+Ff4nS/rJj+YaS6IGyiOL0VoBYX+l1Wrl3k63h/KrH+nhJ0XvQ==}
+
+  gt-grader@0.0.1:
+    resolution: {integrity: sha512-qM0Cpq4UWYZFqSDR0FtHtgRV0L7yztQ/pA/ffcsQDyxUM0mn51P7P0XdckYU2LqPvv9quvWFFDvoli7xZOLm6Q==}
 
   gt-remark@1.0.12:
     resolution: {integrity: sha512-mqW6BkvfLGHwtIIdsy3C0QW26HbZDJ7EdQz7c7pL8KZrLIBzbcu2rHVqWEoleeB5+TsqMQIFWRhsUt5UpbrDWw==}
@@ -13763,6 +13787,8 @@ snapshots:
   gopd@1.2.0: {}
 
   graceful-fs@4.2.11: {}
+
+  gt-grader@0.0.1: {}
 
   gt-remark@1.0.12:
     dependencies:

@@ -302,7 +302,7 @@ function HreflangTags({ currentPath }: { currentPath: string }) {
 }
 ```
 
-Google requires [alternate URLs to be fully qualified](https://developers.google.com/search/docs/specialty/international/localized-versions#all-method-guidelines), including the protocol: `https://example.com/de/about`, not `/de/about`. With the path-prefix patterns above, `localizeHref()` returns a path when it is given a path, and a static build has no request to take the origin from, so the example resolves `currentPath` against `siteUrl` before localizing it. With [domain-based localization](./i18n-routing#domain-based-localization), set `siteUrl` to an origin your `urlPatterns` match and the other locales get their own domains.
+Google requires [alternate URLs to be fully qualified](https://developers.google.com/search/docs/specialty/international/localized-versions#all-method-guidelines), including the protocol: `https://example.com/de/about`, not `/de/about`. With the path-prefix patterns above, `localizeHref()` returns a path when you give it a path. A static build has no request to take the origin from. The example therefore resolves `currentPath` against `siteUrl` before localizing it. With [domain-based localization](./i18n-routing#domain-based-localization), set `siteUrl` to an origin your `urlPatterns` match and the other locales get their own domains.
 
 ## Incremental Static Regeneration (ISR)
 

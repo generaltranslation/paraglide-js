@@ -229,7 +229,7 @@ export function meta({ data }: Route.MetaArgs) {
 }
 ```
 
-This mirrors the server setup shown above while ensuring that the meta
+This mirrors the server setup shown above. It also ensures that the meta
 generation step runs with the correct locale, even when multiple requests are
 handled in parallel. Access the locale returned by your root loader through the
 `data` (aka `loaderData`) argument instead of `matches`.

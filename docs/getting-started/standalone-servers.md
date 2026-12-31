@@ -52,7 +52,7 @@ await compile({
 
 ## Framework Examples
 
-In every example, your route handlers run **inside** the middleware callback. That is what makes `getLocale()` and `m.*()` return the current request's locale: the middleware stores it in an AsyncLocalStorage context that only exists while the callback runs.
+In every example, your route handlers run **inside** the middleware callback. That is what makes `getLocale()` and `m.*()` return the current request's locale. The middleware stores it in an AsyncLocalStorage context that only exists while the callback runs.
 
 ### Hono
 

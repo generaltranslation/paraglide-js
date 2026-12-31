@@ -1,12 +1,12 @@
 ---
 title: Migrating from svelte-i18n
 og:title: Paraglide JS migration from svelte-i18n — keep your ICU JSON, replace $_ calls
-description: Move a Svelte or SvelteKit app from svelte-i18n to Paraglide JS — compile your existing ICU MessageFormat JSON with the ICU plugin, flatten nested keys, replace $_ calls, and translate missing locales.
+description: Move a Svelte or SvelteKit app from svelte-i18n to Paraglide JS. Compile your existing ICU MessageFormat JSON with the ICU plugin, flatten nested keys, and replace $_ calls. Then translate missing locales.
 ---
 
 # Migrating from svelte-i18n
 
-**To migrate from svelte-i18n to Paraglide JS, point Paraglide's ICU MessageFormat plugin at your existing locale JSON files, flatten nested keys once, and replace `$_("key", { values })` with `m["key"](values)`. Your ICU messages, including plurals and selects, compile unchanged, and svelte-i18n keeps working on the same files until the last call site is gone.**
+**To migrate from svelte-i18n to Paraglide JS, point Paraglide's ICU MessageFormat plugin at your existing locale JSON files. Flatten nested keys once, then replace `$_("key", { values })` with `m["key"](values)`. Your ICU messages, including plurals and selects, compile unchanged, and svelte-i18n keeps working on the same files until the last call site is gone.**
 
 ```bash
 npx @inlang/paraglide-js init
@@ -110,7 +110,7 @@ If components still read objects with `$json`, write flat copies to another fold
 node scripts/flatten-messages.mjs src/lib/i18n/locales src/lib/i18n/flat
 ```
 
-The copies are generated: keep editing the originals, re-run the script before compiling, and don't run `machine translate` until you flatten in place, because it writes to the files Paraglide reads.
+The copies are generated, so keep editing the originals and re-run the script before compiling. Don't run `machine translate` until you flatten in place, because it writes to the files Paraglide reads.
 
 ### What carries over
 
@@ -205,7 +205,7 @@ Because both libraries read the same flattened files, you can move one component
     });
   ```
 
-  On the server, svelte-i18n's `locale` store is still one value shared by every request, so concurrent requests in different languages can render the remaining `$_` calls in the wrong language, as before the migration. Calls you have moved to `m.*` are request-scoped. The limitation ends with the last `$_` call.
+  On the server, svelte-i18n's `locale` store is still one value shared by every request. As before the migration, concurrent requests in different languages can render the remaining `$_` calls in the wrong language. Calls you have moved to `m.*` are request-scoped. The limitation ends with the last `$_` call.
 
 See [incremental migration](/incremental-migration) for the general pattern.
 

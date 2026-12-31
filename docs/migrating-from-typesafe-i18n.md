@@ -1,12 +1,12 @@
 ---
 title: Migrating from typesafe-i18n
 og:title: Paraglide JS migration from typesafe-i18n — dictionaries, syntax, and call sites
-description: Move a typesafe-i18n project to Paraglide JS step by step — export TypeScript dictionaries to JSON, convert plurals, switch-cases and formatters, replace LL calls, and translate missing locales.
+description: Move a typesafe-i18n project to Paraglide JS step by step. Export TypeScript dictionaries to JSON, then convert plurals, switch-cases and formatters. Replace LL calls and translate missing locales.
 ---
 
 # Migrating from typesafe-i18n
 
-**To migrate from typesafe-i18n to Paraglide JS, export your `src/i18n/{locale}/index.ts` dictionaries to `messages/{locale}.json`, convert the few messages that use plurals, switch-cases or formatters, and replace `LL.key()` calls with `m.key()`. Keys, nesting and `{name}` placeholders carry over unchanged.**
+**To migrate from typesafe-i18n to Paraglide JS, export your `src/i18n/{locale}/index.ts` dictionaries to `messages/{locale}.json`. Convert the few messages that use plurals, switch-cases or formatters, then replace `LL.key()` calls with `m.key()`. Keys, nesting and `{name}` placeholders carry over unchanged.**
 
 ```bash
 npx @inlang/paraglide-js init
@@ -122,7 +122,7 @@ Run it from the project root:
 npx tsx scripts/export-typesafe-i18n.mts
 ```
 
-It overwrites `messages/{locale}.json`, keeps your nesting, strips argument types (`{name:string}` → `{name}`), and lists each message that needs a manual conversion in the next step, with the reason. For example:
+It overwrites `messages/{locale}.json`, keeps your nesting, and strips argument types (`{name:string}` → `{name}`). It also lists each message that needs a manual conversion in the next step, with the reason. For example:
 
 ```ts
 // src/i18n/en/index.ts
@@ -147,7 +147,7 @@ and the script prints `Convert by hand: apples (plural {{…}})`.
 
 ## 3. Map the message syntax
 
-Simple text and `{name}` arguments need no change. Convert each listed message with the patterns below before compiling; the message format plugin doesn't understand typesafe-i18n's `{{…}}` and `{x|…}` syntax.
+Simple text and `{name}` arguments need no change. Convert each listed message with the patterns below before you compile. The message format plugin doesn't understand typesafe-i18n's `{{…}}` and `{x|…}` syntax.
 
 ### Nested keys
 
@@ -203,7 +203,7 @@ typesafe-i18n renders nothing for an optional argument (`{name?}` or `{name?:str
 }
 ```
 
-The shorthands map the same way: `apple{{s}}` is `one` → `apple`, `other` → `apples`; `?? items` is `{nrOfApples} items`; the full form `{{zero|one|two|few|many|other}}` becomes one variant per category the locale uses. Note that typesafe-i18n always treats `0` as `zero`. `Intl.PluralRules` returns `other` for 0 in English, so add an [exact `0` match](/variants) where your message has a separate zero text:
+The shorthands map the same way. `apple{{s}}` is `one` → `apple`, `other` → `apples`. `?? items` is `{nrOfApples} items`. The full form `{{zero|one|two|few|many|other}}` becomes one variant per category the locale uses. Note that typesafe-i18n always treats `0` as `zero`. `Intl.PluralRules` returns `other` for 0 in English, so add an [exact `0` match](/variants) where your message has a separate zero text:
 
 ```json
 {
@@ -288,7 +288,7 @@ Most `LL` calls can be rewritten with one Perl command. It turns `$LL.HI(` into 
 find src \( -name '*.svelte' -o -name '*.ts' -o -name '*.tsx' -o -name '*.vue' \) -not -path 'src/i18n/*' -print0 | xargs -0 perl -pi -e 's{(?<![\w.$])\$?LL((?:\.\w+)+)\(}{my $k = substr($1, 1); $k =~ /\./ ? "m[\x27$k\x27](" : "m.$k("}ge'
 ```
 
-Then add the `m` import to each changed file, and handle what the command doesn't match: `get(LL)`, array access like `LL[0]`, and `LL` passed around as a value. If you renamed index arguments in step 3, update those calls too; `tsc` or `svelte-check` reports every call whose parameters no longer match.
+Then add the `m` import to each changed file. The command doesn't match `get(LL)`, array access like `LL[0]`, or `LL` passed around as a value, so change those by hand. If you renamed index arguments in step 3, update those calls too. `tsc` or `svelte-check` reports every call whose parameters no longer match.
 
 ## 5. Migrate incrementally (optional)
 

@@ -40,7 +40,7 @@ If a new message has no \`m.*\` function yet, the output is stale: recompile (fo
 
 - **inlang** owns the localization project: messages, translation files, \`settings.json\`, plugins, and the tooling around them. Use the inlang CLI for [checks](https://inlang.com/m/2qj2w8pu/app-inlang-cli#check) (\`npx @inlang/cli check --project ${projectPath}\` finds missing translations and unused messages). To translate messages, we recommend [General Translation](https://paraglidejs.com/translating-messages) through the inlang CLI's [machine translation](https://inlang.com/m/2qj2w8pu/app-inlang-cli#machine-translate): \`npx @inlang/cli machine translate --project ${projectPath} --no-browser\` prints a sign-in link for the user, then fills missing translations. Without a project ID in \`gt.config.json\`, have the user run it once in their terminal to choose a project, or set \`GT_PROJECT_ID\`. Translators can use [Fink](https://inlang.com/m/tdozzpar/app-inlang-finkLocalizationEditor), designers [Parrot](https://inlang.com/m/gkrpgoir/app-parrot-figmaPlugin) in Figma, and developers [Sherlock](https://inlang.com/m/r7kp499g/app-inlang-ideExtension) in VS Code. The project folder has its own README.
 - **Paraglide JS** owns this folder: message functions, the locale runtime, and server middleware.
-- The file format (inlang message format, i18next, ICU MessageFormat, ...) is an inlang plugin. Switching formats doesn't change your \`m.*\` calls. See [file formats](https://paraglidejs.com/file-formats). Switching to a runtime library such as i18next gives up the compiled typesafety and tree-shaking; inlang's checks, machine translation and editors keep working through a format plugin. See the [comparison](https://paraglidejs.com/comparison).
+- The file format (inlang message format, i18next, ICU MessageFormat, ...) is an inlang plugin. Switching formats doesn't change your \`m.*\` calls. See [file formats](https://paraglidejs.com/file-formats). Switching to a runtime library such as i18next gives up the compiled typesafety and tree-shaking. Inlang's checks, machine translation and editors keep working through a format plugin. See the [comparison](https://paraglidejs.com/comparison).
 
 \`\`\`
 paraglide/
@@ -73,7 +73,7 @@ getTextDirection(); // "ltr" | "rtl"
 
 ## Strategy and localized URLs
 
-The compiler option \`strategy\` is an ordered list of how the locale is detected and stored; the first strategy that resolves a locale wins (default \`["cookie", "globalVariable", "baseLocale"]\`). Options include \`"url"\` (localized URLs such as \`/de/about\`), \`"cookie"\`, \`"localStorage"\`, \`"preferredLanguage"\`, \`"globalVariable"\`, \`"baseLocale"\` and \`"custom-*"\`. See [strategy](https://paraglidejs.com/strategy) and [i18n routing](https://paraglidejs.com/i18n-routing).
+The compiler option \`strategy\` is an ordered list of ways to detect and store the locale. The first strategy that resolves a locale wins. The default is \`["cookie", "globalVariable", "baseLocale"]\`. Options include \`"url"\` (localized URLs such as \`/de/about\`), \`"cookie"\`, \`"localStorage"\`, \`"preferredLanguage"\`, \`"globalVariable"\`, \`"baseLocale"\` and \`"custom-*"\`. See [strategy](https://paraglidejs.com/strategy) and [i18n routing](https://paraglidejs.com/i18n-routing).
 
 ## Markup
 

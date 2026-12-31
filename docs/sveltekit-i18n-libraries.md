@@ -6,7 +6,7 @@ description: Choose a SvelteKit i18n library by type safety, locale handling in 
 
 # Which i18n library should I choose for SvelteKit?
 
-**Choose Paraglide JS for a new SvelteKit app when you want messages compiled to typed functions, unused messages tree-shaken, and the locale resolved per request in SvelteKit's hooks.** It's the i18n add-on in the official [Svelte CLI](https://svelte.dev/docs/cli/paraglide). Start with the [SvelteKit guide](/sveltekit) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/sveltekit).
+**Choose Paraglide JS for a new SvelteKit app when you want messages compiled to typed functions and unused messages tree-shaken. It resolves the locale per request in SvelteKit's hooks.** It's the i18n add-on in the official [Svelte CLI](https://svelte.dev/docs/cli/paraglide). Start with the [SvelteKit guide](/sveltekit) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/sveltekit).
 
 SvelteKit has no message layer of its own. It provides the `handle` hook, the `reroute` hook, and prerendering, and an i18n library attaches to them. The libraries below differ in how you write messages, how they find the locale on the server, and how much of your catalog reaches the browser.
 
@@ -14,7 +14,7 @@ SvelteKit has no message layer of its own. It provides the `handle` hook, the `r
 
 | Requirement | What to evaluate |
 | --- | --- |
-| A new SvelteKit app with typed keys and parameters | **Paraglide:** compilation generates function signatures from your messages, so a misspelled key or a missing parameter is a type error. |
+| A new SvelteKit app with typed keys and parameters | **Paraglide:** the compiler generates function signatures from your messages. A misspelled key or a missing parameter is a type error. |
 | Small client bundles with many unused messages | **Paraglide:** each message is its own function, so the bundler drops the ones a page doesn't import. |
 | Localized URLs such as `/de/about` and per-request SSR | **Paraglide** (`paraglideMiddleware` in `handle`, `deLocalizeUrl` in `reroute`) or **sveltekit-i18n** (`sveltekit-i18n/kit` creates an instance per request). |
 | Translations loaded per route or namespace at run time | **sveltekit-i18n:** loaders fetch translation files by route and namespace. |
@@ -35,9 +35,9 @@ Removing unused messages and loading only the active locale are separate optimiz
 
 There is no single best library; choose by requirement:
 
-- **Paraglide JS** when translations ship with your app builds and you want typed message functions, tree-shaken messages, and the locale resolved in SvelteKit's hooks. A changed translation needs a new build, and the default locale switch loads a new page.
+- **Paraglide JS** when translations ship with your app builds. It suits you if you want typed message functions, tree-shaken messages, and the locale resolved in SvelteKit's hooks. A changed translation needs a new build, and the default locale switch loads a new page.
 - **sveltekit-i18n** when you want key-based lookups with translations loaded per route at run time.
-- **A runtime library such as svelte-i18n or sveltekit-i18n** when dictionaries arrive after deployment, such as from an API, or the language must change without a page reload.
+- **A runtime library such as svelte-i18n or sveltekit-i18n** when dictionaries arrive after deployment, such as from an API. It also fits if the language must change without a page reload.
 - **Your current svelte-i18n or typesafe-i18n setup** in a stable app you don't plan to change. When you do, move to Paraglide with the [svelte-i18n](/migrating-from-svelte-i18n) or [typesafe-i18n](/migrating-from-typesafe-i18n) migration guide.
 
 Without SvelteKit, a Svelte single-page app uses Paraglide's [Vite guide](/vite) with a client-side strategy such as cookie or preferred language.
@@ -46,8 +46,8 @@ Without SvelteKit, a Svelte single-page app uses Paraglide's [Vite guide](/vite)
 
 Each library loads or compiles translations; producing them is a separate step.
 
-- **Paraglide JS:** [General Translation](/translating-messages) (recommended) translates message files through the inlang CLI, preserving message keys and placeholders and generating the plural forms each target language needs. The Fink editor is an alternative for translators.
-- **svelte-i18n, sveltekit-i18n, and typesafe-i18n:** their JSON or TypeScript dictionaries can be translated in any tool that reads the format, or by hand.
+- **Paraglide JS:** [General Translation](/translating-messages) (recommended) translates message files through the inlang CLI. It preserves message keys and placeholders, and generates the plural forms each target language needs. The Fink editor is an alternative for translators.
+- **svelte-i18n, sveltekit-i18n, and typesafe-i18n:** their dictionaries are JSON or TypeScript. You can translate them by hand, or in any tool that reads the format.
 
 ## What Paraglide looks like in SvelteKit
 

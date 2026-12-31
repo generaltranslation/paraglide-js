@@ -17,8 +17,8 @@ import {
  * which pages to pre-render at build time. It's also useful for generating sitemaps and
  * `<link rel="alternate" hreflang>` tags for SEO.
  *
- * The function respects your `urlPatterns` configuration - if you have translated pathnames
- * (e.g., `/about` → `/ueber-uns` for German), it will generate the correct localized paths.
+ * The function respects your `urlPatterns` configuration. If you have translated pathnames
+ * (e.g., `/about` → `/ueber-uns` for German), it generates the correct localized paths.
  *
  * @see https://paraglidejs.com/static-site-generation
  *

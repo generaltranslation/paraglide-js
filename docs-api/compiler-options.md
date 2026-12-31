@@ -86,8 +86,8 @@ Defined in: [compiler-options.ts:226](https://github.com/generaltranslation/para
 The `SameSite` attribute of the cookie.
 
 If undefined, the attribute is omitted and the browser applies its own default.
-Set it when the cookie must match a policy, for example the one a server uses
-when it writes the same cookie with `Set-Cookie`.
+Set it when the cookie must match a policy. For example, use the same value
+as your server if it also writes this cookie with `Set-Cookie`.
 
 `"none"` requires `cookieSecure` to be `true` or `"auto"` because browsers
 reject `SameSite=None` cookies without the `Secure` attribute. With `"auto"`,
@@ -115,9 +115,9 @@ Whether the cookie gets the `Secure` attribute.
 
 - `true` always adds it. Pages served over plain `http://` cannot set a
   `Secure` cookie, except on `localhost`.
-- `"auto"` adds it only when the page is served over `https:`, so the cookie
-  keeps working on plain `http://` hosts other than localhost, like a LAN IP
-  or an internal staging server. With `cookieSameSite: "none"`, the cookie
+- `"auto"` adds it only when the page is served over `https:`. The cookie then
+  still works on plain `http://` hosts other than localhost, like a LAN IP or
+  an internal staging server. With `cookieSameSite: "none"`, the cookie
   still needs `https:`.
 - `false` never adds it.
 
@@ -230,9 +230,9 @@ Defined in: [compiler-options.ts:301](https://github.com/generaltranslation/para
 
 Emit `.d.ts` files directly for the generated output.
 
-Useful when `allowJs: true` cannot be set in your `tsconfig.json`
-(e.g., due to project constraints or conflicting compiler options), or when
-an editor language server caches stale JSDoc types for generated messages.
+Useful when you cannot set `allowJs: true` in your `tsconfig.json`, for
+example due to project constraints or conflicting compiler options. It also helps
+when an editor language server caches stale JSDoc types for generated messages.
 
 Declarations are generated from message metadata and runtime declaration
 templates. No TypeScript installation is required.
@@ -550,9 +550,9 @@ For example, in `['url', 'cookie', 'baseLocale']`, the locale will be
 first tried to be detected in the url, then in a cookie, and finally
 fallback to the base locale.
 
-The default ensures that the browser takes a cookie approach,
-server-side takes the globalVariable (because cookie is unavailable),
-whereas both fallback to the base locale if not available.
+By default, the browser and the server middleware read the cookie. If it
+has no valid locale, they try the globalVariable, then the base locale.
+Server code that runs outside the middleware can't read the cookie.
 
 Custom strategies with the pattern `custom-[A-Za-z0-9_-]+` are supported.
 

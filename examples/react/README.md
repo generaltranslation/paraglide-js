@@ -66,7 +66,7 @@ Create `messages/de.json`:
 }
 ```
 
-Your translations stay in these version-controlled JSON files. `project.inlang` contains configuration such as locales and format plugins; it does not require moving translations to a hosted service or adopting a proprietary binary catalog.
+Your translations stay in these version-controlled JSON files. `project.inlang` contains configuration such as locales and format plugins. You don't need to move translations to a hosted service or adopt a proprietary binary catalog.
 
 ## 4. Configure the Vite plugin
 
@@ -180,25 +180,25 @@ See [Translating messages](https://paraglidejs.com/translating-messages) for sig
 
 ## Generated files and CI
 
-The plugin regenerates output during development and builds. Its generated `.gitignore` ignores the output directory by default, so commit your source translations and configuration rather than regenerated JavaScript. On a fresh checkout, compile before a TypeScript check that needs the generated imports. See [build workflow, Git, and CI](https://paraglidejs.com/build-workflow) for the exact sequence and a reproducible tree-shaking probe.
+The plugin regenerates output during development and builds. Its generated `.gitignore` ignores the output directory by default. Commit your source translations and configuration, not the generated JavaScript. On a fresh checkout, compile before a TypeScript check that needs the generated imports. See [build workflow, Git, and CI](https://paraglidejs.com/build-workflow) for the exact sequence and a reproducible tree-shaking probe.
 
 ## Rich text, plurals, and existing catalogs
 
 - **Rich text:** use the [React markup adapter](https://paraglidejs.com/markup) when translators need to position links or emphasis. It maps named markup to React elements; avoid inserting translated HTML through `dangerouslySetInnerHTML`.
-- **Plurals and selection:** use [variants](https://paraglidejs.com/variants) for plural categories, gender, and other message choices. ICU MessageFormat 1 syntax is available through the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1); it is not the default message format's syntax.
+- **Plurals and selection:** use [variants](https://paraglidejs.com/variants) for plural categories, gender, and other message choices. ICU MessageFormat 1 syntax is available through the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1). It is not the default message format's syntax.
 - **Existing i18next JSON:** configure the [i18next format plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next) and migrate call sites incrementally. You do not need to rewrite every translation before trying Paraglide. See [incremental migration](https://paraglidejs.com/incremental-migration).
 
 ## Bundle size and loading tradeoffs
 
-Import message functions by static key, such as `m.greeting()`. Vite can eliminate unreferenced message functions. Avoid `m[key]()` with an unrestricted runtime string or copying the entire message catalog: that can keep messages you never render in the bundle. Use an explicit application-owned map for a finite set of dynamic choices; see [dynamic messages](https://paraglidejs.com/basics#dynamic-messages).
+Import message functions by static key, such as `m.greeting()`. Vite can eliminate unreferenced message functions. Avoid `m[key]()` with an unrestricted runtime string, and don't copy the entire message catalog. Both can keep messages in the bundle that you never render. Use an explicit application-owned map for a finite set of dynamic choices; see [dynamic messages](https://paraglidejs.com/basics#dynamic-messages).
 
-Removing unused messages and loading only the active locale are different optimizations. The default output includes the configured locales for each retained message. For large locale sets, evaluate [experimental locale splitting](https://paraglidejs.com/compiling-messages) against your actual app. The [published benchmark](https://paraglidejs.com/benchmark) documents its configurations and measures total transferred bytes; its results are not a fixed library-only size or a promise for every React app.
+Removing unused messages and loading only the active locale are different optimizations. The default output includes the configured locales for each retained message. For large locale sets, evaluate [experimental locale splitting](https://paraglidejs.com/compiling-messages) against your actual app. The [published benchmark](https://paraglidejs.com/benchmark) documents its configurations and measures total transferred bytes. Its results are not a fixed library-only size or a promise for every React app.
 
 ## When is Paraglide a good fit for React?
 
-Paraglide fits React + Vite apps whose UI messages are known at build time and whose teams want typed function calls, static imports, and no translation provider for plain text. It also lets you share the same message API with other frameworks.
+Paraglide fits React + Vite apps whose UI messages are known at build time. It suits teams that want typed function calls, static imports, and no translation provider for plain text. It also lets you share the same message API with other frameworks.
 
-Evaluate runtime-oriented alternatives if your app must introduce arbitrary new translation keys without rebuilding, depends on specific i18next runtime plugins, or requires an in-place locale transition that preserves all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
+Evaluate runtime-oriented alternatives if your app must introduce arbitrary new translation keys without rebuilding. They also fit if it depends on specific i18next runtime plugins, or requires an in-place locale transition that preserves all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
 
 ## Troubleshooting
 
@@ -216,5 +216,5 @@ Use the default `setLocale(locale)` navigation behavior. Check for hard-coded te
 
 ### I need server-rendered pages or localized routes
 
-Use the [TanStack Start](https://paraglidejs.com/tanstack-start) or [React Router](https://paraglidejs.com/react-router) integration for request-scoped locale handling. For a plain Vite SPA, your host also needs the appropriate history fallback when using localized paths; the compiler does not configure your hosting routes.
+Use the [TanStack Start](https://paraglidejs.com/tanstack-start) or [React Router](https://paraglidejs.com/react-router) integration for request-scoped locale handling. For a plain Vite SPA, your host also needs the appropriate history fallback when using localized paths. The compiler does not configure your hosting routes.
 

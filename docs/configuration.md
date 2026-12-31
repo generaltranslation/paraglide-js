@@ -65,10 +65,10 @@ export default defineConfig({
 ```
 
 The config file supports every [compiler option](./compiler-options) except
-internal options like `fs` and the `project` path (the config lives inside
-the project, so it cannot point at one). One exception: `cleanOutdir` is
-accepted but ignored — the CLI and bundler plugins always preserve the
-output directory so incremental compilation stays fast.
+internal options like `fs` and the `project` path. The config lives inside the
+project, so it cannot point at one. One exception:
+`cleanOutdir` is accepted but ignored. The CLI and bundler plugins always
+preserve the output directory so incremental compilation stays fast.
 
 Relative paths like `outdir` are resolved against your working directory or
 the tool's project root — exactly like the same value passed as a flag or
@@ -93,9 +93,9 @@ override the config file.
 ## Watch-mode behavior
 
 The CLI (`compile --watch`) and all bundler plugins reload the config when
-the active config file changes on disk. Renaming between the supported file
-names (e.g. `.js` → `.ts`) switches to the new file, and creating a config
-file while watching is picked up as well.
+the active config file changes on disk. If you rename it to another
+supported file name (e.g. `.js` → `.ts`), they switch to the new file. They also
+pick up a config file that you create while watching.
 
 When things go wrong:
 

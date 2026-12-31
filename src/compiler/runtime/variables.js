@@ -117,10 +117,10 @@ export const experimentalStaticLocale = undefined;
 /**
  * Sets the server side async local storage.
  *
- * The function is needed because the `runtime.js` file
- * must define the `serverAsyncLocalStorage` variable to
- * avoid a circular import between `runtime.js` and
- * `server.js` files.
+ * The `runtime.js` file must define the
+ * `serverAsyncLocalStorage` variable. Otherwise,
+ * `runtime.js` and `server.js` would import each
+ * other.
  *
  * @param {ParaglideAsyncLocalStorage | undefined} value
  */

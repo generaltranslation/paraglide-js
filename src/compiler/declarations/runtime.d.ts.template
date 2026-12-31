@@ -10,10 +10,10 @@ export function getServerAsyncLocalStorage(): ParaglideAsyncLocalStorage | undef
 /**
  * Sets the server side async local storage.
  *
- * The function is needed because the `runtime.js` file
- * must define the `serverAsyncLocalStorage` variable to
- * avoid a circular import between `runtime.js` and
- * `server.js` files.
+ * The `runtime.js` file must define the
+ * `serverAsyncLocalStorage` variable. Otherwise,
+ * `runtime.js` and `server.js` would import each
+ * other.
  *
  * @param {ParaglideAsyncLocalStorage | undefined} value
  */
@@ -417,8 +417,8 @@ export function deLocalizeHref(href: string): string;
  * which pages to pre-render at build time. It's also useful for generating sitemaps and
  * `<link rel="alternate" hreflang>` tags for SEO.
  *
- * The function respects your `urlPatterns` configuration - if you have translated pathnames
- * (e.g., `/about` → `/ueber-uns` for German), it will generate the correct localized paths.
+ * The function respects your `urlPatterns` configuration. If you have translated pathnames
+ * (e.g., `/about` → `/ueber-uns` for German), it generates the correct localized paths.
  *
  * @see https://paraglidejs.com/static-site-generation
  *

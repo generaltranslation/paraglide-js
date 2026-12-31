@@ -5,7 +5,7 @@ description: Add i18n to vanilla JavaScript, TypeScript, Web Components and Lit 
 
 # Vanilla JavaScript/TypeScript & Web Components
 
-Paraglide JS compiles your translation files into plain JavaScript functions. They have no framework dependency, so they work in vanilla JavaScript or TypeScript, in custom elements, in Lit components, and in scripts, workers, or CLIs.
+Paraglide JS compiles your translation files into plain JavaScript functions. They have no framework dependency, so they work in vanilla JavaScript or TypeScript. They also work in custom elements, in Lit components, and in scripts, workers, or CLIs.
 
 ## Installation
 
@@ -158,5 +158,5 @@ See [Translating messages](https://paraglidejs.com/translating-messages) for sig
 ## Next steps
 
 1. Use a [bundler plugin](https://paraglidejs.com/compiling-messages#via-a-bundler-plugin) if applicable.
-2. Read the [basics documentation](/basics) for more information on how to use Paraglide's messages, parameters, and locale management.
+2. Read the [basics documentation](/basics) to learn how to use Paraglide's messages and parameters and manage locales.
 3. Running on a server? See [Hono, Cloudflare Workers & Node.js](https://paraglidejs.com/hono).

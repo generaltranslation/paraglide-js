@@ -7,7 +7,7 @@ description: Fix common Paraglide JS errors - locale not found, strategy issues,
 
 ## No locale found
 
-Paraglide JS was not able to resolve a locale. This can happen if:
+Paraglide JS could not resolve a locale. This can happen if:
 
 1. Your strategy array is empty.
 
@@ -67,11 +67,11 @@ app.get("/", (req, res) => {
 });
 ```
 
-4. You make API requests and only have `strategy: ["url"]` set.
+4. You only have `strategy: ["url"]` set, and the request URL matches none of your custom `urlPatterns`.
 
-Paraglide JS will only extract the locale from a URL if the request is a document request, indicated by [Sec-Fetch-Dest: document](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Sec-Fetch-Dest) to distinguish it from API requests.
+This can happen with API requests, such as `/api/users`. The `url` strategy finds no locale, and there is no other strategy to fall back to.
 
-Add `cookie` or `baseLocale` to your strategy array to ensure that the locale is always resolved in API requests as well.
+Add `baseLocale` as the last strategy so that a locale is always resolved. You can add `cookie` before it to use the visitor's saved locale.
 
 ```diff
 -strategy: ["url"]
