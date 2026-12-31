@@ -16,7 +16,7 @@ npx @inlang/paraglide-js@latest init
 npm install
 ```
 
-A new project starts with English and German. Check the plugin that `init` added to `vite.config.ts`. If your config requires manual setup, add the plugin once alongside `vue()`.
+A new project starts with English and German. In `vite.config.ts`, add `strategy: ["url", "baseLocale"]` to the `paraglideVitePlugin` call created by `init`. This lets a direct visit to `/de/about` select German before Vue Router starts. If `init` skipped Vite setup, add the plugin once alongside `vue()` as shown below.
 
 ```ts
 import { defineConfig } from "vite";
