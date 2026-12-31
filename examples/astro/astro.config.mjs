@@ -1,6 +1,6 @@
 import { defineConfig } from "astro/config";
 import svelte, { vitePreprocess } from "@astrojs/svelte";
-import { paraglideVitePlugin } from "@inlang/paraglide-js";
+import paraglide from "@inlang/paraglide-astro";
 import node from "@astrojs/node";
 
 // https://astro.build/config
@@ -10,17 +10,11 @@ export default defineConfig({
     svelte({
       preprocess: [vitePreprocess()],
     }),
+    paraglide({
+      strategy: ["url", "cookie", "baseLocale"],
+      emitTsDeclarations: true,
+    }),
   ],
-  vite: {
-    plugins: [
-      paraglideVitePlugin({
-        project: "./project.inlang",
-        outdir: "./src/paraglide",
-        emitTsDeclarations: true,
-        strategy: ["url"],
-      }),
-    ],
-  },
   output: "server",
   // Astro 7 strips line breaks between inline elements by default, which joins
   // adjacent links and buttons. `true` keeps the space between them.

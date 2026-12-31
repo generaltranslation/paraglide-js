@@ -25,7 +25,7 @@ It's a compiler-based i18n library that emits tree-shakable translations, leadin
 
 ## Setup
 
-### 1. Run `init` in your Astro project:
+### 1. Run `init` in your Astro project
 
 ```bash
 npx @inlang/paraglide-js@latest init
@@ -33,24 +33,53 @@ npx @inlang/paraglide-js@latest init
 
 `init` creates `project.inlang` and `messages/` and compiles messages to `src/paraglide`. In CI or with a coding agent, add `--yes`.
 
-### 2. Add the Vite plugin, server output and an adapter to `astro.config.mjs`:
+### 2. Configure the server and integration
 
-Astro has no `vite.config`, so the Paraglide Vite plugin goes under `vite.plugins`. The `url` [strategy](/strategy) makes `/de/about` render in German. This example uses the [`@astrojs/node`](https://docs.astro.build/en/guides/integrations-guide/node/) adapter. Install it first:
+The runnable example uses `@inlang/paraglide-astro` 2 with Astro `^7.5.0` and Paraglide JS `^3.6.0`. Check that [version 2 is available](https://www.npmjs.com/package/@inlang/paraglide-astro) before running `astro add`. Until then, use the [manual setup](#manual-setup) below. If you already have a server adapter, skip `astro add node`.
 
 ```bash
-npm install @astrojs/node
+npx astro add @inlang/paraglide-astro
+npx astro add node
 ```
 
-Then edit the config:
+Edit the integration that Astro added to `astro.config.mjs`. This example uses the [Node adapter](https://docs.astro.build/en/guides/integrations-guide/node/).
 
-```diff
+```js
 import { defineConfig } from "astro/config";
-+import { paraglideVitePlugin } from "@inlang/paraglide-js";
-+import node from "@astrojs/node";
+import node from "@astrojs/node";
+import paraglide from "@inlang/paraglide-astro";
 
 export default defineConfig({
-  // ... other
-+  site: "https://example.com", // your production origin, used for hreflang
+  site: "https://example.com",
+  output: "server",
+  adapter: node({ mode: "standalone" }),
+  integrations: [paraglide({ strategy: ["url", "cookie", "baseLocale"] })],
+  compressHTML: true,
+  security: {
+    allowedDomains: [
+      { protocol: "https", hostname: "example.com" },
+      { hostname: "localhost" },
+      { hostname: "127.0.0.1" },
+    ],
+  },
+});
+```
+
+Replace `example.com` with your production host. Astro 7 checks the host of form submissions against `security.allowedDomains`. Setting `compressHTML: true` preserves spaces between adjacent links and buttons.
+
+The integration registers the Vite plugin and, with server output, runs `paraglideMiddleware()` before your middleware. Remove any previous `paraglideVitePlugin()` registration. If `init` added a `paraglide-js compile … &&` prefix to your build script, remove only that prefix and keep your original build command. Remove the manual `paraglideMiddleware()` call or pass `middleware: false` to keep your own handler.
+
+#### Manual setup
+
+To use Paraglide JS without the integration, install the Node adapter with `npx astro add node`. Keep the server settings above and replace the integration with the [Vite plugin](/compiling-messages).
+
+```diff
+-import paraglide from "@inlang/paraglide-astro";
++import { paraglideVitePlugin } from "@inlang/paraglide-js";
+
+ export default defineConfig({
+   // ...server settings
+-  integrations: [paraglide({ strategy: ["url", "cookie", "baseLocale"] })],
 +  vite: {
 +    plugins: [
 +      paraglideVitePlugin({
@@ -61,23 +90,29 @@ export default defineConfig({
 +      }),
 +    ],
 +  },
-+  output: "server",
-+  adapter: node({ mode: "standalone" }),
-});
+ });
 ```
 
-### 3. Create or add the paraglide js server middleware to the `src/middleware.ts` file:
+For this manual setup only, add the locale handler in `src/middleware.ts`. The second handler in `sequence()` lets Astro update the rewritten URL and endpoint parameters.
 
 ```ts
-import { defineMiddleware } from "astro:middleware";
+import { defineMiddleware, sequence } from "astro:middleware";
 import { paraglideMiddleware } from "./paraglide/server.js";
 
-export const onRequest = defineMiddleware((context, next) =>
-  paraglideMiddleware(context.request, ({ request }) => next(request))
+const localize = defineMiddleware((context, next) =>
+  context.isPrerendered
+    ? paraglideMiddleware(new Request(context.url), () => next())
+    : paraglideMiddleware(context.request, ({ request }) => next(request))
 );
+
+export const onRequest = sequence(localize, (_context, next) => next());
 ```
 
-The middleware detects the locale from the URL (`/de/about` → `de`) and passes a de-localized request on, so `src/pages/about.astro` serves both `/about` and `/de/about`. This applies to every method, so a form can post to `/de/api/contact` and keep its body and locale. Link between pages with `localizeHref()`:
+### 3. Link to localized routes
+
+The middleware detects the locale from the URL and passes a de-localized request on, so `src/pages/about.astro` serves both `/about` and `/de/about`. Keep custom 404 pages server-rendered. A prerendered `src/pages/404.astro` can intercept localized URLs before the middleware runs.
+
+Use `localizeHref()` for links and form actions so a POST keeps both its body and locale.
 
 ```astro
 ---
@@ -85,9 +120,11 @@ import { localizeHref } from "../paraglide/runtime.js";
 ---
 
 <a href={localizeHref("/about")}>About</a>
+<form method="post" action={localizeHref("/api/contact")}>
+  <input name="message" />
+  <button type="submit">Send</button>
+</form>
 ```
-
-You can read more about about Astro's middleware [here](https://docs.astro.build/en/guides/middleware).
 
 > [!IMPORTANT]
 > `output: "server"` makes Astro treat dynamic routes as server-rendered. Astro
