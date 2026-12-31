@@ -166,14 +166,14 @@ description: "Compare Paraglide JS and i18next: translated DOM readiness, Brotli
 
 # Paraglide JS vs i18next benchmark
 
-Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app. The configurations are default and per-locale Paraglide JS, bundled i18next, and two HTTP backends.
+Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app. It compares default and per-locale Paraglide JS, bundled i18next, and two HTTP-backend configurations.
 
 ## Main findings
 
 - **Per-locale Paraglide reaches translated DOM readiness sooner in ${stats.initialReadyWins}/${stats.comparisonCount} pairwise comparisons** against i18next. Initial and journey transfer are smaller in ${stats.initialByteWins}/${stats.comparisonCount} and ${stats.journeyByteWins}/${stats.comparisonCount} comparisons, respectively.
-- **Default Paraglide has transfer tradeoffs.** It transfers more initial or journey bytes than an i18next configuration in ${data.overview.byteLosses}/${data.overview.comparisonCount} comparisons. All results remain visible below.
+- **Default Paraglide has transfer tradeoffs.** Its initial or journey bytes exceed an i18next configuration in ${data.overview.byteLosses}/${data.overview.comparisonCount} comparisons. All results remain visible below.
 
-One example has ten locales, 200 messages used per route, and a 1,000-message catalog. There, per-locale Paraglide is ready in ${ms(perLocale.steps.initial.readyMs.median)} with ${kib(perLocale.initialWire.median)} initial transfer. Route-based HTTP i18next takes ${ms(httpRoutes.steps.initial.readyMs.median)} and ${kib(httpRoutes.initialWire.median)}. These are ${data.settings.repeats}-run medians from one host and network profile, not universal rankings.
+Take ten locales, 200 messages used per route, and a 1,000-message catalog. Per-locale Paraglide reaches readiness in ${ms(perLocale.steps.initial.readyMs.median)} with ${kib(perLocale.initialWire.median)} initial transfer. Route-based HTTP i18next takes ${ms(httpRoutes.steps.initial.readyMs.median)} and ${kib(httpRoutes.initialWire.median)}. These are ${data.settings.repeats}-run medians from one host and network profile, not universal rankings.
 
 ## Interactive examples
 
@@ -233,7 +233,7 @@ All **${data.validation.builds} configurations** pass **${data.validation.string
 
 Each of **${data.validation.journeys} journeys** starts with a fresh browser context: English route 0 → English route 1 → document navigation to the last configured locale on route 1 → revisit route 0. Every implementation reloads once. Preflight checks never warm measured contexts.
 
-Trials run one after another, in rotated order. The simulated conditions are **40 ms latency, 10 Mbps down, 5 Mbps up, 4× CPU slowdown, Brotli quality 5**. Vite's default minification/module preloading remain enabled; no custom initial-route hints are added.
+Trials run sequentially with rotated order. The simulated conditions are **40 ms latency, 10 Mbps down, 5 Mbps up, 4× CPU slowdown, Brotli quality 5**. Vite's default minification/module preloading remain enabled; no custom initial-route hints are added.
 
 ${data.settings.repeats}-run medians do not establish statistical significance across devices. Per-locale builds are experimental. This plain-Vite client-rendered fixture does not establish SSR/hydration behavior or TanStack Start/SvelteKit compatibility. Source maps are disabled; keep message-module maps private because they can contain inactive-locale branches.
 

@@ -1,7 +1,7 @@
 ---
 title: Migrating from ngx-translate
 og:title: Paraglide JS migration from ngx-translate — typed Angular translations without rewriting your JSON
-description: Compare ngx-translate and Paraglide JS for Angular, then migrate step by step. Compile your ngx-translate JSON, replace the translate pipe and TranslateService calls, and translate missing locales.
+description: Compare ngx-translate and Paraglide JS for Angular, then migrate step by step. Compile your existing ngx-translate JSON, replace the translate pipe and TranslateService calls, and translate missing locales.
 ---
 
 # Migrating from ngx-translate
@@ -16,8 +16,8 @@ npm install -D @inlang/paraglide-js
 
 [ngx-translate](https://ngx-translate.org/) is a widely used runtime i18n library for Angular. It is actively maintained. Version 18 supports Angular 18 through 22 and adds signal-based APIs. It loads JSON files at runtime (usually over HTTP) and resolves keys when the template renders. Paraglide compiles the same messages at build time into typed functions.
 
-- **Choose Paraglide** for compile-time checks on keys and parameters. Translations ship with your code, so there is no HTTP loader or loading state. You also get tree-shaking of unused messages and built-in plurals and selects.
-- **Stay on ngx-translate** if translations must change without a rebuild, or if you switch language without a reload to keep in-memory state. It's also the better choice if you depend on its plugins, such as custom loaders or compilers.
+- **Choose Paraglide** for compile-time checks on keys and parameters. Translations are bundled with the code, so there is no HTTP loader and no loading state. You also get unused-message tree-shaking and built-in plurals and selects.
+- **Stay on ngx-translate** if translations must change without a rebuild, or if you switch language without reloading and need to keep in-memory state. Also stay if you depend on its plugin ecosystem. That includes custom loaders, compilers, and missing-translation handlers.
 
 | | Paraglide JS | ngx-translate |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ Add `paraglide-js compile ... --watch` alongside `ng serve` if you edit messages
 Most ngx-translate files compile as they are. Check for three things:
 
 - **Lowercase plural suffixes.** The i18next plugin reads keys ending in `_zero`, `_one`, `_two`, `_few`, `_many` or `_other` (lowercase) as plural forms of one message. `item_one` and `item_other` become `m.item({ count })`. Rename such keys if they aren't plurals. Uppercase keys like `STEP_ONE` are not affected.
-- **Dotted parameters.** ngx-translate resolves `{{user.name}}` from nested params. Paraglide parameters are flat, so `{{user.name}}` becomes a parameter named `"user.name"`. Rename it to `{{userName}}` and pass `{ userName: user.name }`; ngx-translate accepts that too.
+- **Dotted parameters.** ngx-translate resolves `{{user.name}}` from nested params. Paraglide parameters are flat, so `{{user.name}}` becomes a parameter whose name is `"user.name"`. Rename it to `{{userName}}` and pass `{ userName: user.name }`; ngx-translate accepts that too.
 - **`{{` in plain text.** Any `{{ … }}` is read as a placeholder, as in ngx-translate.
 
 Compile once with `npm run i18n:compile`; the generated `src/paraglide/messages.js` exports one function per key.

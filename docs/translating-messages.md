@@ -58,7 +58,7 @@ Review the wording and run the translation checks:
 npx @inlang/cli check --project ./project.inlang
 ```
 
-These checks catch issues such as missing translations and variables (see [Checking translations](/checking-translations)). Review the translated text as well. Focus on short labels, product terms, and important user flows.
+These checks catch issues such as missing translations and variables (see [Checking translations](/checking-translations)). Review the translated text as well. Focus on short labels, product terminology, and important user flows.
 
 ### What gets translated
 

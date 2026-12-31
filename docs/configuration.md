@@ -66,9 +66,9 @@ export default defineConfig({
 
 The config file supports every [compiler option](./compiler-options) except
 internal options like `fs` and the `project` path. The config lives inside the
-project, so it cannot point at one. `cleanOutdir` is accepted but ignored. The
-CLI and bundler plugins always keep the output directory so that incremental
-compilation stays fast.
+project, so it cannot point at one. One exception:
+`cleanOutdir` is accepted but ignored. The CLI and bundler plugins always
+preserve the output directory so incremental compilation stays fast.
 
 Relative paths like `outdir` are resolved against your working directory or
 the tool's project root — exactly like the same value passed as a flag or

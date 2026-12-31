@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs react-i18next
 og:title: Paraglide JS vs react-i18next (2026) — compiler vs runtime i18n
-description: Compare Paraglide JS and react-i18next for React + Vite apps. Covers bundle size, type safety, locale switching, and rich text. Learn how to migrate without rewriting your translation files.
+description: A side-by-side comparison of Paraglide JS and react-i18next for React + Vite apps. Covers bundle size, type safety, locale switching, rich text, and how to migrate without rewriting your translation files.
 ---
 
 # Paraglide JS vs react-i18next
@@ -14,13 +14,13 @@ npx @inlang/paraglide-js init
 
 [Try the React + Vite guide →](https://paraglidejs.com/react) · [See the benchmark →](/benchmark)
 
-[react-i18next](https://react.i18next.com/) is the de-facto standard for React i18n, with millions of weekly downloads and a deep ecosystem. The two work differently. react-i18next looks up keys in a dictionary **at runtime**. Paraglide **compiles** your messages into tree-shakable, typed functions **at build time**. This page compares them honestly so you can pick the right one.
+[react-i18next](https://react.i18next.com/) is the de-facto standard for React i18n, with millions of weekly downloads and a deep ecosystem. The difference is architectural. react-i18next resolves keys from a dictionary **at runtime**. Paraglide **compiles** your messages into tree-shakable, typed functions **at build time**. This page compares them honestly so you can pick the right one.
 
 ## TL;DR
 
-- **Choose Paraglide** when your translations ship with app builds. In a Vite/ESM app, you get generated parameter types, and unused messages are removed.
-- **Choose react-i18next** if you have a large i18next codebase or need translations that are only known at runtime (e.g. CMS-driven keys). It also fits if you rely on certain i18next plugins and its mature ecosystem.
-- **You don't have to rewrite to try Paraglide.** It can compile your existing i18next JSON files with the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next), so you can migrate step by step. The integration is **officially supported by the i18next team**.
+- **Choose Paraglide** when your translations ship with app builds. It suits Vite/ESM apps where you want generated parameter types and unused-message removal.
+- **Choose react-i18next** if you depend on a large existing i18next codebase or need translations that are only known at runtime (e.g. CMS-driven keys). It also fits if you rely on specific i18next plugins and its mature ecosystem.
+- **You don't have to rewrite to try Paraglide.** It can compile your existing i18next JSON files via the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next), so you can migrate incrementally. The integration is **officially supported by the i18next team**.
 
 ## At a glance
 
@@ -66,7 +66,7 @@ Messages are plain functions, so your bundler **tree-shakes the ones you don't i
 
 The [current benchmark](/benchmark) compares default and per-locale Paraglide, bundled i18next, and two HTTP configurations. It measures translated DOM readiness and actual Brotli transfer for the same client-rendered Vite app, using five-trial medians. Every implementation reloads the document once when changing language.
 
-Per-locale message modules reduce active-language delivery and keep lazy routes' private messages out of the initial download. The benchmark retains default Paraglide's byte losses alongside the per-locale results. Read the complete tables and conditions. The benchmark measures whole apps. It does not measure standalone library sizes or React rendering times, and the results won't hold for every app.
+Per-locale message modules reduce active-language delivery and keep lazy routes' private messages out of the initial download. The benchmark retains default Paraglide's byte losses alongside the per-locale results. Read the complete tables and conditions. These are application-level measurements. They are not standalone library sizes, React rendering timings, or universal performance claims.
 
 Paraglide's default retained messages include all configured locales. i18next can [load only selected languages and namespaces](https://www.i18next.com/how-to/add-or-load-translations). Removing unused messages and delivering only the active language are separate optimizations. The [build workflow](/build-workflow#does-tree-shaking-remove-unused-messages) includes an unused-message probe and explains default Git-ignore behavior.
 
@@ -78,9 +78,9 @@ Paraglide generates the message functions, so keys and parameters are typed by d
 
 react-i18next changes the language in the running React tree when you call `i18n.changeLanguage()`.
 
-Paraglide treats a locale change as a **full document navigation**. By default, `setLocale()` first updates the configured locale strategies. With URL routing, it then goes to the localized URL. Without it, the current document reloads. The new document renders the app and any document-level locale settings together, without an i18n provider or reactive locale state in React.
+Paraglide treats a locale change as a **full document navigation**. By default, `setLocale()` first updates the configured locale strategies. With URL routing enabled, it then navigates to the localized URL. Otherwise, it reloads the current document. The new document renders the app and any document-level locale settings together, without an i18n provider or reactive locale state in React.
 
-The rare browser-only `reload: false` escape hatch is for a fully client-rendered surface without URL routing, where a reload would lose in-memory work you can't restore. Your app must then update React and keep the document state in sync itself. See [the warning in Basics](https://paraglidejs.com/basics#advanced-stay-on-the-current-document).
+The rare browser-only `reload: false` escape hatch is for a fully client-rendered, non-URL surface that must preserve in-memory work you can't restore. React reactivity and document-state synchronization then become the application's responsibility. See [the warning in Basics](https://paraglidejs.com/basics#advanced-stay-on-the-current-document).
 
 ## Rich text (the `<Trans>` use case)
 

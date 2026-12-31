@@ -1,7 +1,7 @@
 ---
 title: Comparison
 og:title: Paraglide JS, i18next, and React Intl — architecture and loading trade-offs
-description: Compare Paraglide JS, i18next, and React Intl. See how they handle message functions, typed parameters, catalog loading, locale switching, and SSR.
+description: Compare Paraglide JS, i18next, and React Intl. See how they handle generated message functions, typed parameters, and catalog loading. Also covers locale switching and SSR integration.
 ---
 
 # Compare Paraglide JS, i18next, and React Intl
@@ -52,9 +52,9 @@ Paraglide's standard locale switch performs document navigation. react-i18next c
 
 Unused-message tree-shaking removes message functions your application does not reference. Active-locale loading avoids delivering translations for other languages. One does not prove the other.
 
-Default Paraglide output includes configured locales for each retained message. [Per-locale builds](/compiling-messages#experimental-per-locale-builds) are the recommended approach for shipping only the active locale, with additional deployment and framework constraints. No fixed number, such as “20 locales”, makes one loading strategy better. Message usage, compression, caching, and route splitting all matter.
+Default Paraglide output includes configured locales for each retained message. [Per-locale builds](/compiling-messages#experimental-per-locale-builds) are the recommended approach for shipping only the active locale, with additional deployment and framework constraints. There is no universal threshold, such as “20 locales”, at which a loading strategy becomes better. Message usage, compression, caching, and route splitting all matter.
 
-The [benchmark](/benchmark) shows cases where HTTP i18next transfers fewer bytes, but Paraglide has the translated DOM ready sooner. Read the conditions and measured losses as well as the wins. These client-rendered Vite measurements do not establish SSR, React rendering, or cross-device performance.
+The [benchmark](/benchmark) shows cases where HTTP i18next transfers fewer bytes. In the same cases, Paraglide reaches translated DOM readiness sooner. Read the conditions and measured losses as well as the wins. These client-rendered Vite measurements do not establish SSR, React rendering, or cross-device performance.
 
 To verify unused-message removal yourself, run the [tree-shaking probe](/build-workflow#does-tree-shaking-remove-unused-messages). Generated files are [Git-ignored by default](/build-workflow#should-i-commit-generated-files); compilation is part of dev/build rather than a required generated-file commit before each push.
 

@@ -105,14 +105,14 @@ See the [message reuse rationale](https://github.com/generaltranslation/inlang/i
 
 ## Flat vs nested key structure
 
-Random versus semantic describes a key's identity. Flat versus nested describes its shape. Paraglide supports nested keys, but flat keys give you better generated code and work better with your tools.
+Random versus semantic describes a key's identity. Flat versus nested describes its shape. Paraglide supports nested keys, but flat keys give you the best generated code. They also work best with your tools.
 
 ### Nested keys are supported but not recommended
 
-Paraglide JS supports nested keys through bracket notation: `m["something.nested"]()`. This looks like nesting but does not create nested JavaScript objects. This approach leverages TypeScript's template literal types to provide type safety while maintaining the flat structure that enables tree-shaking.
+Paraglide JS supports nested keys through bracket notation syntax: `m["something.nested"]()`. This simulates nesting without creating nested JavaScript objects. This approach leverages TypeScript's template literal types to provide type safety while maintaining the flat structure that enables tree-shaking.
 
 > [!WARNING]
-> While nested keys are supported, we still recommend using flat keys. Nested keys stay tree-shakeable, but flat keys are closer to how databases and compilers work.
+> While nested keys are supported, we still recommend using flat keys. Bracket notation does keep generated modules tree-shakeable. But flat keys are closer to how databases, applications, and compilers work.
 
 ### Why we recommend flat keys
 
@@ -128,8 +128,8 @@ While nested keys might seem convenient initially, they create complexity for th
 
 - **Translators**: Have to understand hierarchical structures instead of simple key-value pairs
 - **Build tools**: Need to parse and transform nested structures into flat lists
-- **Developer experience**: Flat keys compile to direct function names. Your editor can then offer go-to-definition and auto-imports
-- **Consistency across tooling**: Most design tools and message catalogs use flat keys
+- **Developer experience**: Flat keys compile to direct function names. These provide richer IDE support, such as go-to-definition and auto-imports
+- **Consistency across tooling**: Flat keys mirror how others typically represent content. That includes translators, design tools, and message catalogs
 
 ### How to use nested keys
 

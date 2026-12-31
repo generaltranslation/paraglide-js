@@ -160,7 +160,7 @@ This is useful when migrating from one format to another, or when different part
 
 ## Translator descriptions
 
-A bundle can have one shared description explaining its meaning, where it appears, and translation constraints. Paraglide includes that description in the generated JSDoc and TypeScript declarations. You can read it when you hover over a message function. It does not add descriptions to message runtime metadata or translated output.
+A bundle can have one shared description explaining its meaning, where it appears, and translation constraints. Paraglide includes that description in the generated JSDoc and TypeScript declarations. This makes it available when you hover over a message function. Paraglide does not add descriptions to message runtime metadata or translated output.
 
 With a description-capable inlang SDK and message-format plugin, author the description in the source-locale file using the complex entry form:
 

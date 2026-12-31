@@ -37,7 +37,7 @@ The message below will match the following conditions:
 
 ### Variant preference
 
-When more than one variant matches, Paraglide picks one the way MessageFormat 2 does. It compares selectors in the order you declare them. For each selector, a variant with a literal key wins over one with the catchall `*`. The order in which variants are stored does not matter.
+When more than one variant matches, Paraglide picks one the way MessageFormat 2 does. It compares selectors in the order you declare them. For each selector, a variant with a literal key is preferred over a variant with the catchall `*`. The order in which variants are stored does not matter.
 
 For example, with the selectors `platform, userGender` and the variants `platform=*, userGender=male`, `platform=android, userGender=*` and `platform=*, userGender=*`, the input `platform=android, userGender=male` selects `platform=android, userGender=*`, because the first selector, `platform`, has a literal match there.
 

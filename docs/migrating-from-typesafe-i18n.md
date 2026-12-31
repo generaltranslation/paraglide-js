@@ -122,7 +122,7 @@ Run it from the project root:
 npx tsx scripts/export-typesafe-i18n.mts
 ```
 
-It overwrites `messages/{locale}.json`, keeps your nesting, and strips argument types (`{name:string}` → `{name}`). It also lists each message that you need to convert by hand in the next step, and why. For example:
+It overwrites `messages/{locale}.json`, keeps your nesting, and strips argument types (`{name:string}` → `{name}`). It also lists each message that needs a manual conversion in the next step, with the reason. For example:
 
 ```ts
 // src/i18n/en/index.ts

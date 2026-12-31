@@ -122,7 +122,7 @@ labels[fieldName](); // ✅ every message is referenced directly
 
 This also keeps the messages tree-shakable, as in [dynamic messages](./basics#dynamic-messages).
 
-Some constructs make the analysis incomplete in any analyzed file, even when they don't touch messages. They can load or pass on message modules unseen. These are re-exports from another module (`export * from "./x"`, `export { A } from "./A"`), dynamic `import()`, `import.meta.glob`, `require` and `eval`. Files the matcher can't analyze, such as `.vue`, `.astro`, `.svx`, `.mdx` or CommonJS files, make it incomplete too. The output names each location. You can then pass `--source` with the directories that use messages. Otherwise, unused messages aren't reported for that project.
+Some constructs make the analysis incomplete in any analyzed file, even when they don't touch messages. They can load or pass on message modules unseen. These are re-exports from another module (`export * from "./x"`, `export { A } from "./A"`), dynamic `import()`, `import.meta.glob`, `require` and `eval`. Files the matcher can't analyze, such as `.vue`, `.astro`, `.svx`, `.mdx` or CommonJS files, make it incomplete too. The output names each location. You can then pass `--source` with the directories that use messages. Or accept that unused messages aren't reported for that project.
 
 ## Run checks in CI
 

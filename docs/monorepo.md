@@ -67,7 +67,7 @@ import { SaveButton } from "@myorg/ui/save-button";
 
 This keeps the UI package independent from Paraglide. Each app translates with its own compiled runtime and strategy.
 
-If the UI package owns reusable UI messages, compile it with a fallback strategy such as `baseLocale`. Each app then initializes the UI package from its own runtime.
+If the UI package owns reusable UI messages, compile it with a fallback strategy such as `baseLocale`. Then let each app initialize the UI package from the app's own runtime.
 
 ```bash
 # From packages/ui

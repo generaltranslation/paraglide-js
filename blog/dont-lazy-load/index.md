@@ -1,6 +1,6 @@
 ---
 og:title: "Don't Lazy-Load Translations"
-og:description: "Lazy-loading translations can hurt your web-vitals. Here is what to do instead."
+og:description: "Lazy-loading translations can seriously hurt your web-vitals. Here is what to do instead."
 ---
 
 # Don't Lazy-Load Translations
@@ -16,7 +16,7 @@ init({
 })
 ```
 
-This is well-intentioned. You shouldn't send what you don't use. Unfortunately it's also bad for your web-vitals, specifically Time-to-Interactive. 
+This is well-intentioned. You shouldn't send what you don't use. Unfortunately it's also very bad for your web-vitals, specifically Time-to-Interactive. 
 
 In order to lazy-load you need to execute the JS for your i18n runtime. This means that your app's entire module-graph needs to be fully downloaded, parsed and executed before you even start _loading_.
 
@@ -57,10 +57,10 @@ This works as long as you don't need to load data on the server. If you do, sepa
 
 In that case you are reliant on your framework being able to build your pages separately for each language. Lit, Angular and Qwik do just that. 
 
-If your framework can't do that you will want to consider the nuclear option. Eagerly loading _all_ languages is almost always better than lazy-loading a single language. Yes, it's wasteful to your user's badwidth, but not _that_ wasteful. Text is small. Entire novels fit into 350kB. The latency-savings from not lazy-loading offset the increase in bandwidth. 
+If your framework can't do that you will want to consider the nuclear option. Eagerly loading _all_ languages is almost always better than lazy-loading a single language. Yes, it's wasteful to your user's badwidth, but not _that_ wasteful. Text is very small; Entire novels fit into 350kB. The latency-savings from not lazy-loading offset the increase in bandwidth. 
 
 This is most noticeable if you have fewer messages & fewer languages, but it persists even for large sites.
 
-An example of the nuclear option in action is [galaxus.ch](https://www.galaxus.ch/). It's a well-made NextJS site that loads fast, not despite loading all languages, but because of it.
+An example of the nuclear option in action is [galaxus.ch](https://www.galaxus.ch/). It's a very well-made NextJS site that loads very quickly, not despite loading all languages, but because of it.
 
 This is why we chose _not_ to ship lazy-loading in our i18n library [ParaglideJS](https://paraglidejs.com). Instead, we're pursuing ways of statically linking translations in the correct language. If that's not possible we fall back to loading all languages eagerly. 

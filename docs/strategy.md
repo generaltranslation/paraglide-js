@@ -25,7 +25,7 @@ compile({
 })
 ```
 
-**Strategy order matters**: because the array is a fallthrough list, earlier strategies have priority. Some strategies always resolve a locale, like `baseLocale` or `url` with wildcards. Place these last as fallbacks, because the strategies after them never run. For example, placing `preferredLanguage` before `localStorage` means the browser's language will always win and a user's manual selection in `localStorage` will never take effect.
+**Strategy order matters**: because the array is a fallthrough list, earlier strategies have priority. Some strategies always resolve a locale, like `baseLocale` or `url` with wildcards. These should typically be placed last as fallbacks, since they prevent subsequent strategies from being evaluated. For example, placing `preferredLanguage` before `localStorage` means the browser's language will always win and a user's manual selection in `localStorage` will never take effect.
 
 ## Common Strategy Patterns
 
@@ -85,7 +85,7 @@ compile({
 
 Returns the `baseLocale` defined in the settings.
 
-Use it as a fallback for when no other strategy returns a locale. For example, a cookie may not be set yet.
+It is useful as a fallback strategy if no other strategy returns a locale. For example, a cookie may not have been set yet.
 
 ```diff
 compile({
@@ -99,7 +99,7 @@ compile({
 
 Uses a global variable to determine the locale.
 
-This strategy is only useful in testing environments or to get started quickly. On the server, a global variable can leak between requests. On the client, the locale is lost when the page reloads.
+This strategy is only useful in testing environments or to get started quickly. In server-side environments, setting a global variable can lead to cross-request issues. In client-side environments, the locale is not persisted between page reloads.
 
 ```diff
 compile({
@@ -211,11 +211,11 @@ Two override APIs are available to adapt Paraglide JS to your requirements:
 
 Because the client and server have separate Paraglide runtimes, you will need to define these behaviours separately on the client and server.
 
-Use `overwriteGetLocale()` to read the locale from a cookie, HTTP header, or i18n routing. On the client, keep the default `setLocale()` behavior whenever possible. It updates the configured strategies, then navigates to a new document or reloads the page.
+Use `overwriteGetLocale()` to read the locale from a cookie, HTTP header, or i18n routing. On the client, keep the default `setLocale()` behavior whenever possible. It updates the configured strategies and then performs a full document navigation or reload.
 
-If you need `overwriteSetLocale()` to persist a locale outside the configured strategies, make the client-side locale change a full document navigation after persisting it. Do not use an override to turn ordinary URL-routed or SSR locale changes into a reactive re-render. Document navigation keeps the document, the server output, and the client state in sync.
+If you need `overwriteSetLocale()` to persist a locale outside the configured strategies, make the client-side locale change a full document navigation after persisting it. Do not use an override to turn ordinary URL-routed or SSR locale changes into a reactive application re-render. Document navigation keeps document-level state, server rendering, and client state in sync.
 
-The built-in `setLocale(locale, { reload: false })` option is a narrow escape hatch. Use it only for a fully client-rendered surface that owns its whole reactive shell and whose active strategy does not include `url`. It is not a reason to recreate reactive locale switching with an override. See [the warning in Basics](./basics#advanced-stay-on-the-current-document).
+The built-in `setLocale(locale, { reload: false })` option is a deliberately narrow escape hatch. It is for a fully client-rendered surface that owns its complete reactive shell and whose active strategy does not include `url`. It is not a reason to recreate reactive locale switching with an override. See [the warning in Basics](./basics#advanced-stay-on-the-current-document).
 
 _Read the [architecture documentation](https://paraglidejs.com/architecture) to learn more about's Paraglide's inner workings._
 
@@ -262,7 +262,7 @@ In addition to overwriting the `getLocale()` and `setLocale()` functions, Paragl
 
 Custom strategies must follow the naming pattern `custom-<name>` where `<name>` can contain any characters (including hyphens, underscores, etc.).
 
-You can define them on the client, the server, or both, and reuse your logic for resolving the locale. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
+You can define them in both client- and server-side environments. This lets you develop reusable locale resolution logic that integrates with Paraglide's runtime. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
 
 To use them, you need to include them in the `strategy` array when configuring your project.
 
@@ -278,7 +278,7 @@ compile({
 
 Define a custom strategy for client-side locale resolution using `defineCustomClientStrategy()`. The handler must implement both `getLocale()` and `setLocale()` methods.
 
-**When to use**: Use a client-side custom strategy to read or write the locale somewhere only the browser can reach. Examples are query parameters, sessionStorage, or the URL hash.
+**When to use**: Use client-side custom strategies when you need to read or write the locale from sources that are only available in the browser. Examples include query parameters, sessionStorage, and the URL hash.
 
 **Where to call**: Define your custom strategies in your app's initialization code, before the runtime starts using them. For framework apps, this is typically in your main app file, a layout component, or a plugin/middleware setup.
 
@@ -324,7 +324,7 @@ defineCustomClientStrategy("custom-hash", {
 
 For server-side custom strategies, use `defineCustomServerStrategy()`. The handler only needs to implement a `getLocale()` method that accepts an optional `Request` parameter.
 
-**When to use**: Use a server-side custom strategy to read the locale from a source on the server. Examples are custom headers, a database, or your auth system.
+**When to use**: Use server-side custom strategies when you need to read the locale from server-specific sources. Examples include custom headers, databases, and authentication systems.
 
 **Where to call**: Define your custom strategies in your server initialization code, before the middleware starts processing requests. For framework apps, this is typically in your server setup file or middleware configuration.
 

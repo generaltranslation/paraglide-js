@@ -18,14 +18,14 @@ npx @inlang/paraglide-js init
 
 ## Project status
 
-typesafe-i18n's last feature release was 5.26 in August 2023. The repository has since moved to the [codingcommons](https://github.com/codingcommons/typesafe-i18n) organization, which keeps it published. The 2025–2026 commits update CI and release tooling and add Bun lockfile detection. The latest release, 5.27.1 (February 2026), updates npm provenance metadata. The library still works, but there is no active feature development, and 43 issues are open (December 2026).
+typesafe-i18n's last feature release was 5.26 in August 2023. The repository has since moved to the [codingcommons](https://github.com/codingcommons/typesafe-i18n) organization, which keeps it published. The 2025–2026 commits are CI and release-tooling updates and Bun lockfile detection. The latest release, 5.27.1 (February 2026), updates npm provenance metadata. The library still works, but there is no active feature development, and 43 issues are open (December 2026).
 
 Paraglide JS is maintained by [General Translation](https://generaltranslation.com/?utm_source=paraglidejs&utm_medium=docs&utm_content=paraglide-vs-typesafe-i18n) and released regularly; see the [changelog](/changelog).
 
 ## TL;DR
 
-- **Choose Paraglide** if you want typesafe-i18n's compile-time safety on a library that is still developed. You also get tree-shaking of unused messages and a JSON message format that translation tools understand. The inlang CLI adds [machine translation](/translating-messages).
-- **Stay on typesafe-i18n** if your app works, you don't need new framework support, and you rely on something Paraglide does differently. That could be typed argument values (`{count:number}`, custom types), switching locale without a page reload, or translations stored as TypeScript.
+- **Choose Paraglide** if you want typesafe-i18n's compile-time safety on a library that is still developed. You also get tree-shaking of unused messages and a JSON message format that translation tools understand. [Machine translation is available through the inlang CLI](/translating-messages).
+- **Stay on typesafe-i18n** if your app works, you don't need new framework support, and you rely on something Paraglide does differently. That could be typed argument values (`{count:number}`, custom types), in-place locale switching without a page reload, or translations stored as TypeScript.
 - **Migration is mechanical.** Your nested dictionaries become nested JSON (`auth.login` → `m["auth.login"]()`). Placeholders keep the same `{name}` syntax. Plurals and switch-cases map to [variants](/variants). See [Migrating from typesafe-i18n](/migrating-from-typesafe-i18n).
 
 ## At a glance

@@ -1,14 +1,14 @@
 ---
 title: Choosing a React i18n Library
 og:title: React + Vite i18n libraries — Paraglide, react-i18next, Lingui, and React Intl
-description: Choose an i18n library for React + Vite. Compare typed message parameters, translation workflow, bundle loading, rich text, and runtime catalogs.
+description: Choose an i18n library for React + Vite. Compare typed message parameters, translation workflow, bundle loading, and rich text. Also covers when you need a runtime catalog.
 ---
 
 # Which i18n library should I choose for React + Vite?
 
-**Choose Paraglide JS for a new React + Vite app when your UI translations ship with your app builds. You get generated, typed message functions, and unused messages are tree-shaken.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react).
+**Choose Paraglide JS for a new React + Vite app when your UI translations ship with application builds. It suits you if you want generated, typed message functions with unused-message tree-shaking.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react).
 
-Choose a runtime dictionary library such as react-i18next when translators must add new message keys after you deploy. It is also the better choice when you depend on existing i18next integrations. Lingui is another build-time option with an extraction and catalog workflow; React Intl focuses on ICU messages and formatting. There is no universal winner across these requirements.
+Choose a runtime dictionary library such as react-i18next when translators must introduce arbitrary new message keys after deployment. It is also the better choice when existing i18next integrations are a central requirement. Lingui is another build-time option with an extraction and catalog workflow; React Intl focuses on ICU messages and formatting. There is no universal winner across these requirements.
 
 ## Choose by your application's requirements
 
@@ -31,7 +31,7 @@ Choose a runtime dictionary library such as react-i18next when translators must 
 | [Lingui](https://lingui.dev/) | Extraction, catalogs, macros/components; [typed message IDs](https://lingui.dev/guides/typed-message-ids) are available | Compile catalogs and [load them dynamically](https://lingui.dev/guides/dynamic-loading) | The extraction and compilation workflow becomes part of development |
 | [React Intl / FormatJS](https://formatjs.github.io/docs/react-intl/) | ICU messages; [typed IDs and locales](https://formatjs.github.io/docs/react-intl/#typing-message-ids-and-locale) through configuration | Supply messages to the provider; loading and splitting are application choices | You assemble message delivery and locale routing around the formatting APIs |
 
-Typed message IDs, typed parameters, and runtime validation are three separate features. Likewise, runtime lookup does not imply that every language or catalog must be bundled. Compare configured production apps, not standalone package sizes.
+Typed message IDs, typed interpolation parameters, and runtime validation are three separate features. Likewise, runtime lookup does not imply that every language or catalog must be bundled. Compare configured production apps, not standalone package sizes.
 
 For Next.js, evaluate Next.js-specific integrations separately; a plain React + Vite app does not use the Next.js router.
 
@@ -69,7 +69,7 @@ The Vite plugin compiles messages during development and production builds. Plai
 
 The [published benchmark](/benchmark) compares default and per-locale Paraglide with bundled i18next and two HTTP loading strategies. Its client-rendered Vite profile measures translated DOM readiness and actual Brotli transfer, using medians of five runs. Every implementation reloads the document once when changing language.
 
-Per-locale message modules combine active-language delivery with unused-message removal and lazy route splitting. The complete tables retain default Paraglide's transfer-size losses. Read the conditions and distributions before you apply the results to your app. They say nothing about React rendering speed or SSR performance, and they don't guarantee savings.
+Per-locale message modules combine active-language delivery with unused-message removal and lazy route splitting. The complete tables retain default Paraglide's transfer-size losses. Read the conditions and distributions before you apply the results to your app. They do not establish React rendering speed, SSR performance, or guaranteed savings.
 
 ## When should I choose something else?
 
@@ -78,7 +78,7 @@ Per-locale message modules combine active-language delivery with unused-message 
 - A source-text extraction workflow or specific translator-tool integration matters more than generated function calls.
 - Your app must preserve unsaved React state during every language switch and requires a provider-driven reactive locale model.
 
-A CMS can still provide already-localized content alongside Paraglide-managed UI messages. The limit is that you can't compile new message functions after the app has shipped. You can still show remote text or switch between existing languages.
+A CMS can still provide already-localized content alongside Paraglide-managed UI messages. The limitation concerns compiling new message functions after the app has shipped. You can still display remote text and switch among existing languages.
 
 ## Start with a working app
 

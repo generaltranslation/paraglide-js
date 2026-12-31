@@ -58,7 +58,7 @@ paraglide-js compile --output-structure message-modules --outdir ./generated-for
 ```
 
 An explicit `emitTsDeclarations: false` is preserved and reported as incompatible
-with virtual modules. Enable declarations or select a physical layout yourself.
+with virtual modules. Enable declarations or explicitly select a physical layout.
 Paraglide does not silently ignore the boolean or choose a different layout.
 
 ## Application imports
@@ -103,8 +103,8 @@ paraglide/
 
 `messages.js` contains a comment explaining the Vite integration and explicit
 imports from an output-scoped `virtual:paraglide/<output-id>/messages/_index.js`
-module. The compiler keeps that index and the code for each message in memory.
-It does not emit a file for each message.
+module. The compiler holds that index and the individual message implementations
+in memory. It does not emit individual message files.
 
 The small `messages.d.ts` references one combined `messages.virtual.d.ts`. It
 declares the virtual index with the same signatures used for ordinary disk

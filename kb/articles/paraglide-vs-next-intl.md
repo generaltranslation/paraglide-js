@@ -1,7 +1,7 @@
 ---
 title: "Paraglide JS vs. next-intl: which should you use for Next.js?"
-summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo. It gives you typed message functions, tree-shakes unused messages, and needs no provider. You can also pass the locale to each call yourself."
-description: "Compare Paraglide JS and next-intl for the Next.js 16 App Router. Covers Turbopack vs. Webpack, Server Components, routing, bundle size, and monorepos."
+summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo. It also fits if you want compiled, typed message functions and tree-shaking, or prefer explicit, synchronous locale calls to provider hooks."
+description: "Compare Paraglide JS and next-intl for the Next.js 16 App Router. Covers Turbopack vs. Webpack, Server Components, routing, bundle size, and monorepo portability."
 date: "2026-12-09"
 category: comparisons
 related:
@@ -10,7 +10,7 @@ related:
   - paraglide-vs-lingui
 ---
 
-Next.js App Router internationalization has a clear default incumbent: `next-intl` (v4.17) was built specifically for Next.js Server Components, `proxy.ts` routing, and Turbopack. Paraglide JS (v3.5) compiles message files into TypeScript functions that don't depend on a framework. They work in Next.js (`--webpack`), TanStack Start, SvelteKit, Astro, and standalone servers.
+Next.js App Router internationalization has a clear default incumbent: `next-intl` (v4.17) was built specifically for Next.js Server Components, `proxy.ts` routing, and Turbopack. Paraglide JS (v3.5) compiles message files into framework-agnostic TypeScript functions. They work in Next.js (`--webpack`), TanStack Start, SvelteKit, Astro, and standalone servers.
 
 ## How do Paraglide JS and next-intl compare in Next.js 16?
 
@@ -83,15 +83,15 @@ export default async function HomePage({
 ## Where the decision turns
 
 1. **Turbopack vs. Webpack in Next.js 16:** Next.js 16 uses Turbopack by default. `next-intl` works with Turbopack directly through `createNextIntlPlugin`. Paraglide's Next.js integration uses `paraglideWebpackPlugin`, so your `dev` and `build` scripts pass `--webpack`. If Turbopack build speed is a hard requirement for your Next.js repo, `next-intl` fits better today.
-2. **Cache Components and explicit locale calls:** Paraglide's message functions take `{ locale }` as a plain, synchronous argument. They don't need to read request headers or provider state. This means they work in Next.js 16 Cache Components (`cacheComponents: true`) and in utilities shared by Server and Client Components.
-3. **Client Component message payloads:** With `next-intl`, passing your full `messages` object into `<NextIntlClientProvider>` sends all those messages to the client. To avoid that, you `pick` namespaces by hand for each layout. With Paraglide, Client Components import only the individual message functions they call, so Webpack drops unused messages automatically. By default, Paraglide includes all configured locales for each message you use. `next-intl` can import one locale at a time in `i18n/request.ts` and pass only some namespaces to `NextIntlClientProvider`. Weigh that trade-off if your Next.js app has many locales.
-4. **Single Next.js app vs. multi-framework monorepo:** For a standalone Next.js App Router app, `next-intl` saves boilerplate. It has deep Next.js integration and `createNavigation` helpers (`Link`, `redirect`, `usePathname`). Your company may instead share UI packages or copy across Next.js, a Vite dashboard, an Astro docs site, or an email/API worker. Paraglide then compiles one shared message package that runs the same everywhere, without framework adapters.
-5. **Formatting and plurals:** `next-intl` uses full ICU MessageFormat strings out of the box with `useFormatter` for dates, numbers, and lists. Paraglide supports CLDR plural and select [variants](/variants) and `Intl` [formatting](/formatting). If you already store ICU strings, you can add the [ICU MessageFormat 1 plugin](/file-formats).
+2. **Cache Components and explicit locale calls:** Paraglide's message functions accept `{ locale }` synchronously as a plain argument. They don't read request headers or ambient provider state. This means they work cleanly inside Next.js 16 Cache Components (`cacheComponents: true`) and in utilities shared by Server and Client Components.
+3. **Client Component message payloads:** With `next-intl`, passing your full `messages` object into `<NextIntlClientProvider>` serializes those messages into the client payload. To avoid that, you manually `pick` namespaces per layout. With Paraglide, Client Components import only the individual message functions they call, so Webpack drops unused messages automatically. Default Paraglide output includes all configured locales for each retained message. `next-intl` supports per-locale dynamic imports in `i18n/request.ts` and selective `NextIntlClientProvider` namespaces. Next.js apps with many locales should weigh that trade-off.
+4. **Single Next.js app vs. multi-framework monorepo:** For a standalone Next.js App Router app, `next-intl` saves boilerplate. It has deep Next.js integration and `createNavigation` helpers (`Link`, `redirect`, `usePathname`). Your company may instead share UI packages or copy across Next.js, a Vite dashboard, an Astro docs site, or an email/API worker. Paraglide then compiles one shared message package that runs identically everywhere, without framework adapters.
+5. **Formatting and plurals:** `next-intl` uses full ICU MessageFormat strings out of the box with `useFormatter` for dates, numbers, and lists. Paraglide supports CLDR plural and select [variants](/variants) and `Intl` [formatting](/formatting). If you already store ICU strings, there is an optional [ICU MessageFormat 1 plugin](/file-formats).
 
 ## When should you choose each option?
 
 - **Choose `next-intl`** for a Next.js-only App Router application where you want native Turbopack support, Next.js-tailored `Link`/`useRouter` wrappers, and standard ICU formatting.
-- **Choose Paraglide JS** when you share compiled translations across a [monorepo](/monorepo) (for example, Next.js plus TanStack Start, Astro, or Hono). It also fits if you want synchronous, typed message functions without context providers. Consider it as well if you are moving from Next.js to a Vite framework like [TanStack Start](/kb/best-tanstack-start-i18n-library).
-- **Prefer inline JSX in Next.js without keys?** General Translation builds `gt-next`, which uses inline `<T>` components instead of JSON keys. It supports the Next.js App Router and works with Turbopack. See [next-intl vs. gt-next](https://generaltranslation.com/kb/next-intl-vs-gt-next).
+- **Choose Paraglide JS** when you share compiled translations across a [monorepo](/monorepo) (for example, Next.js plus TanStack Start, Astro, or Hono). It also fits if you want synchronous typed message functions with zero context providers. Consider it as well if you are moving from Webpack-based Next.js toward a Vite meta-framework like [TanStack Start](/kb/best-tanstack-start-i18n-library).
+- **Prefer inline JSX in Next.js without keys?** General Translation builds `gt-next` for inline `<T>` components, without managing JSON keys at all. It supports the Next.js App Router and is Turbopack-compatible. See [next-intl vs. gt-next](https://generaltranslation.com/kb/next-intl-vs-gt-next).
 
-The [Paraglide Next.js guide](/next-js) covers Next.js 16 App Router SSR (`proxy.ts` + Cache Components) and SSG (`generateStaticParams`) in full. To translate Paraglide message files with General Translation in CI, see [Translating messages](/translating-messages).
+The [Paraglide Next.js guide](/next-js) has full Next.js 16 App Router walkthroughs for SSR (`proxy.ts` + Cache Components) and SSG (`generateStaticParams`). To translate Paraglide message files with General Translation in CI, see [Translating messages](/translating-messages).

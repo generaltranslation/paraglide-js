@@ -133,7 +133,7 @@ export default defineConfig({
 
 `emitTsDeclarations` generates declarations directly and keeps editor types in sync when message files change. No TypeScript installation is required. Set it to `false` to use JavaScript/JSDoc inference instead.
 
-The `Greeting` component shown above is all the app code you need. By default, `setLocale()` saves the selection through your configured strategies, then loads a new document. With URL routing, it goes to the localized URL. Without it, the current page reloads. The new document renders the app and any document-level locale settings together, with no i18n provider or framework reactivity to wire up.
+The `Greeting` component shown above is all the app code you need. By default, `setLocale()` updates the selection through your configured strategies, then performs a full document navigation. With URL routing enabled, it navigates to the localized URL. Otherwise, it reloads the current document. The new document renders the app and any document-level locale settings together, with no i18n provider or framework reactivity to wire up.
 
 For the deliberately narrow browser-only `setLocale(locale, { reload: false })` escape hatch, see [the warning in Basics](https://paraglidejs.com/basics#advanced-stay-on-the-current-document). It is for a fully client-rendered, non-URL surface that must preserve non-restorable in-memory work and transfers all reactive and document-state updates to the application.
 
@@ -317,7 +317,7 @@ m.items_in_cart({ count: 5 }); // "5 items in cart"
 // Works correctly for complex locales (Russian, Arabic, etc.)
 ```
 
-Message format is **plugin-based**. The [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) gives you the familiar **ICU MessageFormat** syntax (`{count, plural, one {# item} other {# items}}`). You can also keep your existing **i18next** or **JSON** files, or use the default inlang format. See [message syntax & pluralization](https://paraglidejs.com/variants).
+Message format is **plugin-based**. Prefer the familiar **ICU MessageFormat** syntax (`{count, plural, one {# item} other {# items}}`)? Use the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1). You can also keep your existing **i18next** or **JSON** files, or use the default inlang format. See [message syntax & pluralization](https://paraglidejs.com/variants).
 
 **[Formatting Docs →](https://paraglidejs.com/formatting)** · **[Pluralization & Variants Docs →](https://paraglidejs.com/variants)**
 
@@ -343,7 +343,7 @@ Paraglide needs message keys at build time. For a dynamic menu, map each menu ID
 
 ### Can I migrate from i18next?
 
-Yes. Paraglide can compile your i18next translation files through the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next). You keep your translation format and move app code from `i18next.t("key")` to typed message functions over time.
+Yes. Paraglide can compile your existing i18next translation files through the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next). You keep your translation format and move app code from `i18next.t("key")` to typed message functions over time.
 
 ## What Developers Say
 

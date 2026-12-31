@@ -24,8 +24,8 @@ Paraglide JS is maintained by [General Translation](https://generaltranslation.c
 
 ## TL;DR
 
-- **Choose Paraglide** for type-checked message keys and parameters, and tree-shaking of unused messages. It handles the locale per request in SvelteKit SSR, and it is still developed.
-- **Stay on svelte-i18n** if you need to change language without a page reload, or if your dictionaries are only known at runtime. It's also fine to stay if your app is stable and you don't want to touch it.
+- **Choose Paraglide** for type-checked message keys and parameters, and for unused-message tree-shaking. You also get per-request locale handling in SvelteKit SSR, and a library that is still developed.
+- **Stay on svelte-i18n** if you need to change language without a page reload, or if your dictionaries are only known at runtime. For example, they may come from an API. It's also fine to stay if your app is stable and you don't want to touch it.
 - **You can keep your ICU JSON.** The [ICU MessageFormat plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) compiles svelte-i18n's message syntax, including plurals, selects and `selectordinal`. Nested JSON needs flattening once; svelte-i18n reads flat dotted keys too, so both libraries can run on the same files during the migration.
 
 ## At a glance
@@ -73,7 +73,7 @@ Paraglide compiles messages to plain functions, so there is no message parser at
 
 ## SSR in SvelteKit
 
-svelte-i18n keeps the current locale in a module-level store. Its SvelteKit recipe sets that store from `Accept-Language` in `hooks.server.ts`. When a server handles several requests at once, they all share that one value. Requests in different languages can then render with the wrong one.
+svelte-i18n keeps the current locale in a module-level store. Its SvelteKit recipe sets that store from `Accept-Language` in `hooks.server.ts`. When a server handles several requests at once, they all share that one value. Concurrent requests in different languages can then render with the wrong one.
 
 Paraglide's [SvelteKit setup](/sveltekit) wraps each request in `paraglideMiddleware`, which resolves the locale from the URL, a cookie or headers and keeps it in request-scoped storage. `getLocale()` returns the right locale for each request, and the middleware can redirect to localized URLs.
 

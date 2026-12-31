@@ -185,20 +185,20 @@ The plugin regenerates output during development and builds. Its generated `.git
 ## Rich text, plurals, and existing catalogs
 
 - **Rich text:** use the [React markup adapter](https://paraglidejs.com/markup) when translators need to position links or emphasis. It maps named markup to React elements; avoid inserting translated HTML through `dangerouslySetInnerHTML`.
-- **Plurals and selection:** use [variants](https://paraglidejs.com/variants) for plural categories, gender, and other message choices. The default message format does not use ICU MessageFormat 1 syntax. To use it, add the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1).
+- **Plurals and selection:** use [variants](https://paraglidejs.com/variants) for plural categories, gender, and other message choices. ICU MessageFormat 1 syntax is available through the [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1). It is not the default message format's syntax.
 - **Existing i18next JSON:** configure the [i18next format plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next) and migrate call sites incrementally. You do not need to rewrite every translation before trying Paraglide. See [incremental migration](https://paraglidejs.com/incremental-migration).
 
 ## Bundle size and loading tradeoffs
 
 Import message functions by static key, such as `m.greeting()`. Vite can eliminate unreferenced message functions. Avoid `m[key]()` with an unrestricted runtime string, and don't copy the entire message catalog. Both can keep messages in the bundle that you never render. Use an explicit application-owned map for a finite set of dynamic choices; see [dynamic messages](https://paraglidejs.com/basics#dynamic-messages).
 
-Removing unused messages and loading only the active locale are different optimizations. The default output includes the configured locales for each retained message. For large locale sets, evaluate [experimental locale splitting](https://paraglidejs.com/compiling-messages) against your actual app. The [published benchmark](https://paraglidejs.com/benchmark) documents its configurations and measures total transferred bytes. Its results are not a library-only size, and they won't hold for every React app.
+Removing unused messages and loading only the active locale are different optimizations. The default output includes the configured locales for each retained message. For large locale sets, evaluate [experimental locale splitting](https://paraglidejs.com/compiling-messages) against your actual app. The [published benchmark](https://paraglidejs.com/benchmark) documents its configurations and measures total transferred bytes. Its results are not a fixed library-only size or a promise for every React app.
 
 ## When is Paraglide a good fit for React?
 
-Paraglide fits React + Vite apps whose UI messages are known at build time. You get typed function calls and static imports, and plain text needs no translation provider. It also lets you share the same message API with other frameworks.
+Paraglide fits React + Vite apps whose UI messages are known at build time. It suits teams that want typed function calls, static imports, and no translation provider for plain text. It also lets you share the same message API with other frameworks.
 
-Consider a runtime library if your app must add new translation keys without a rebuild. It also fits if you depend on certain i18next plugins, or if switching locale must keep all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
+Evaluate runtime-oriented alternatives if your app must introduce arbitrary new translation keys without rebuilding. They also fit if it depends on specific i18next runtime plugins, or requires an in-place locale transition that preserves all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
 
 ## Troubleshooting
 
@@ -216,5 +216,5 @@ Use the default `setLocale(locale)` navigation behavior. Check for hard-coded te
 
 ### I need server-rendered pages or localized routes
 
-Use the [TanStack Start](https://paraglidejs.com/tanstack-start) or [React Router](https://paraglidejs.com/react-router) integration for request-scoped locale handling. For a plain Vite SPA, your host also needs a history fallback for localized paths. The compiler does not configure your hosting routes.
+Use the [TanStack Start](https://paraglidejs.com/tanstack-start) or [React Router](https://paraglidejs.com/react-router) integration for request-scoped locale handling. For a plain Vite SPA, your host also needs the appropriate history fallback when using localized paths. The compiler does not configure your hosting routes.
 

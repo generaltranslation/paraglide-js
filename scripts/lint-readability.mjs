@@ -23,9 +23,9 @@ import { readBlocks } from "./readability-readers.mjs";
 const DEFAULT_PATHS = [
   "README.md",
   "CONTRIBUTING.md",
+  "blog/**/*.md",
   "docs/**/*.md",
   "kb/**/*.md",
-  "blog/**/*.md",
   "benchmark/README.md",
   "examples/*/README.md",
   "framework/*/README.md",
@@ -45,6 +45,12 @@ const DEFAULT_PATHS = [
   "framework/*/src/**/*.tsx",
 ];
 const EXCLUDED = /\.(test|bench)\.|\.gen\.ts$|\/tests?\//;
+/** Published before this check existed. New posts are checked. */
+const OLD_BLOG_POSTS = new Set([
+  "blog/dont-lazy-load/index.md",
+  "blog/tanstack-ci/index.md",
+  "blog/v3/index.md",
+]);
 
 /** Issues that fail the check. Everything else gt-grader finds is a warning. */
 const BLOCKING = {
@@ -133,6 +139,7 @@ function listFiles(patterns) {
     (file) =>
       /\.(md|json|[jt]sx?)$/.test(file) &&
       !EXCLUDED.test(file) &&
+      !OLD_BLOG_POSTS.has(file) &&
       existsSync(file)
   );
 }

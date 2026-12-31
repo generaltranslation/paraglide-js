@@ -209,6 +209,15 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The tests build and start the production app with Cache Components enabled. They check direct SSR, hydration, request headers, localized subpages, and unmatched routes. They cover switching locale on the client without replacing the document, switching from code, and browser back. They also check that request data and cached translations stay separate for each locale.
+The tests build and start the production app with Cache Components enabled. They check:
+
+- direct SSR and hydration
+- client locale navigation without document replacement
+- browser back
+- localized subpages
+- programmatic switching
+- request headers
+- concurrent cache isolation
+- unmatched routes
 
 [Learn more about messages, parameters, and locale management →](/basics)

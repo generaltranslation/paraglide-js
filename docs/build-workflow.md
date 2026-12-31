@@ -1,7 +1,7 @@
 ---
 title: Build Workflow
 og:title: Paraglide JS build workflow — generated files, Git, CI, and tree-shaking
-description: Learn what Paraglide generates and what Git ignores. Compile in CI, tree-shake unused messages, and update translations after you deploy.
+description: Understand Paraglide's generated output and default Git ignore. Covers compilation in CI, unused-message tree-shaking, and translation updates after deployment.
 ---
 
 # Build workflow, generated files, and tree-shaking
@@ -51,7 +51,7 @@ npm run build
 
 This assumes the compiler is installed in your app and that `project` and `outdir` match your configuration. The CLI command emits declarations for a TypeScript app; use your app's TypeScript checking command, such as `tsc -b` or `tsc --noEmit`. `npm ci` uses your committed npm lockfile; use the equivalent frozen installation for another package manager.
 
-Some projects set compiler options only in the Vite plugin. If yours does, run the Vite build before type checking, or pass the same options to the standalone compiler. See [compiler configuration](/compiling-messages) for the available options. The plugin continues to compile messages as part of normal builds.
+Your compilation may rely on options configured only in the Vite plugin. If so, run the Vite build before type checking instead, or pass the same options to the standalone compiler. See [compiler configuration](/compiling-messages) for the available options. The plugin continues to compile messages as part of normal builds.
 
 ## Does tree-shaking remove unused messages?
 
@@ -77,13 +77,13 @@ Run it from a checkout with the repository's frozen dependencies installed:
 pnpm --filter @inlang/paraglide-js-benchmark check:tree-shaking
 ```
 
-The probe uses the benchmark's pinned Paraglide and Vite versions. It checks that a minimal Vite production build removes unused messages. It does not cover every framework, import pattern, or compiler setting. Output and its JSON summary stay in the benchmark's ignored `.work/tree-shaking-probe` directory.
+The probe uses the benchmark's pinned Paraglide and Vite versions. It verifies unused-message removal in a minimal Vite production build. It does not verify every framework, import pattern, or compiler setting. Output and its JSON summary stay in the benchmark's ignored `.work/tree-shaking-probe` directory.
 
 ## Does this load only the current language?
 
 Unused-message removal and active-language delivery are different optimizations. In the default output, retained messages include translations for all configured locales. That can be useful for subsequent switches but costs more initial bytes than loading only the active language in some apps.
 
-The [benchmark](/benchmark) shows both the savings from eliminating unused messages and the scenarios where HTTP i18next transfers less data. It also compares [experimental per-locale builds](/compiling-messages#experimental-per-locale-builds) with message modules. To ship only the active language, we recommend per-locale builds. Check their deployment and framework limits before you adopt them. There is no universal locale-count threshold at which one loading strategy wins.
+The [benchmark](/benchmark) shows both the savings from eliminating unused messages and the scenarios where HTTP i18next transfers less data. It also compares [experimental per-locale builds](/compiling-messages#experimental-per-locale-builds) with message modules. Per-locale builds are the recommended approach for shipping only the active language. Check their deployment and framework constraints before adopting that configuration. There is no universal locale-count threshold at which one loading strategy wins.
 
 ## Can translations change without a deployment?
 

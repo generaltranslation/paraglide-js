@@ -231,8 +231,8 @@ Defined in: [compiler-options.ts:301](https://github.com/generaltranslation/para
 Emit `.d.ts` files directly for the generated output.
 
 Useful when you cannot set `allowJs: true` in your `tsconfig.json`, for
-example because it conflicts with other compiler options. It also helps when
-an editor language server caches stale JSDoc types for generated messages.
+example due to project constraints or conflicting compiler options. It also helps
+when an editor language server caches stale JSDoc types for generated messages.
 
 Declarations are generated from message metadata and runtime declaration
 templates. No TypeScript installation is required.
