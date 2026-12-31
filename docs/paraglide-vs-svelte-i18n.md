@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs svelte-i18n
 og:title: Paraglide JS vs svelte-i18n (2026) — compiled, type-safe i18n for Svelte and SvelteKit
-description: Compare Paraglide JS and svelte-i18n for Svelte 5 and SvelteKit — type safety, ICU messages, bundle loading, SSR, locale switching, and how to keep your existing ICU JSON while you migrate.
+description: Compare Paraglide JS and svelte-i18n for Svelte 5 and SvelteKit. See type safety, ICU messages, bundle loading, SSR, and locale switching. Keep your existing ICU JSON while you migrate.
 ---
 
 # Paraglide JS vs svelte-i18n

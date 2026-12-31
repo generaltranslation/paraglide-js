@@ -7,8 +7,8 @@ import { extractLocaleForStrategy } from "./extract-locale-from-request.js";
  * Asynchronously extracts a locale from a request.
  *
  * This function supports async custom server strategies, unlike the synchronous
- * `extractLocaleFromRequest`. Use this function when you have custom server strategies
- * that need to perform asynchronous operations (like database calls) in their getLocale method.
+ * `extractLocaleFromRequest`. Use this function when the `getLocale` method of a custom
+ * server strategy is asynchronous, for example because it calls a database.
  *
  * The function goes through the strategies in the order they are defined, awaiting
  * custom server strategies and resolving built-in strategies like `extractLocaleFromRequest`.

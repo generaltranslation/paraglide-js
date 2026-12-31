@@ -91,7 +91,7 @@ v2: messages -> JavaScript -> TypeScript compiler -> .d.ts
 v3: messages -> JavaScript + .d.ts
 ```
 
-The compiler already knows these types when writing the JavaScript: for `"Hello {name}"`, that `name` is required, which locales exist and what the return type is. v3 writes that into the declarations directly. The declarations of the runtime, server and registry come from static templates.
+The compiler already knows these types when writing the JavaScript. For `"Hello {name}"`, it knows that `name` is required, which locales exist and what the return type is. v3 writes that into the declarations directly. The declarations of the runtime, server and registry come from static templates.
 
 Declaration generation only, on a synthetic project with 6,400 messages and 3 locales (median of 3 runs):
 
@@ -110,7 +110,7 @@ v3 combines the declarations of all messages in one file: `messages.virtual.d.ts
 - `tsc --noEmit` drops from 2.59 s to 1.42 s.
 - Warm editor completions after `m.` drop from 1,071 ms to 107 ms.
 
-Shared type aliases help too. Each message declaration used to repeat the same `import("../runtime.js")` types, and TypeScript finds each `import()` by walking the file from the top, which gets quadratic. With shared aliases, `tsc` on the same file takes 0.65 s instead of 2.37 s with virtual modules (TypeScript 5.9).
+Shared type aliases help too. Each message declaration used to repeat the same `import("../runtime.js")` types. TypeScript finds each `import()` by walking the file from the top, which gets quadratic. With shared aliases, `tsc` on the same file takes 0.65 s instead of 2.37 s with virtual modules (TypeScript 5.9).
 
 The benchmark tables above combine these changes with others and do not isolate declaration generation.
 

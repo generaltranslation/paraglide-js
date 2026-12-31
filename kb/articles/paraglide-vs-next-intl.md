@@ -1,7 +1,7 @@
 ---
 title: "Paraglide JS vs. next-intl: which should you use for Next.js?"
-summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo, want compiled typed message functions with unused-message tree-shaking, or prefer explicit synchronous locale calls over provider hooks."
-description: "Compare Paraglide JS and next-intl for Next.js 16 App Router: Turbopack vs. Webpack, Server Components, routing, bundle size, and monorepo portability."
+summary: "Choose next-intl for Next.js-only App Router apps that rely on Turbopack, built-in navigation wrappers, and ICU formatting. Choose Paraglide JS when you share message catalogs across Next.js and Vite apps in a monorepo. It gives you typed message functions, tree-shakes unused messages, and takes the locale as an argument instead of from a provider."
+description: "Compare Paraglide JS and next-intl for the Next.js 16 App Router. See Turbopack vs. Webpack, Server Components, routing, bundle size, and use in a monorepo."
 date: "2026-12-09"
 category: comparisons
 related:
@@ -80,7 +80,7 @@ export default async function HomePage({
 }
 ```
 
-## Where the decision actually turns
+## Where the decision turns
 
 1. **Turbopack vs. Webpack in Next.js 16:** Next.js 16 uses Turbopack by default. `next-intl` works with Turbopack directly through `createNextIntlPlugin`. Paraglide's Next.js integration uses `paraglideWebpackPlugin`, so your `dev` and `build` scripts pass `--webpack`. If Turbopack build speed is a hard requirement for your Next.js repo, `next-intl` fits better today.
 2. **Cache Components and explicit locale calls:** Paraglide's message functions take `{ locale }` as a plain, synchronous argument. They don't need to read request headers or provider state. This means they work in Next.js 16 Cache Components (`cacheComponents: true`) and in utilities shared by Server and Client Components.

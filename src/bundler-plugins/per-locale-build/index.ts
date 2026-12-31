@@ -82,7 +82,7 @@ function validateExplicitCompilerOptions(
   };
   if (explicit.experimentalStaticLocale !== undefined) {
     throw new Error(
-      "experimentalPerLocaleBuild cannot be combined with experimentalStaticLocale because it controls the compiler's static locale expression."
+      "experimentalPerLocaleBuild cannot be combined with experimentalStaticLocale. It sets the compiler's static locale expression itself."
     );
   }
 }

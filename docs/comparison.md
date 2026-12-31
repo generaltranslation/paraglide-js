@@ -1,7 +1,7 @@
 ---
 title: Comparison
 og:title: Paraglide JS, i18next, and React Intl — architecture and loading trade-offs
-description: Compare generated message functions, typed parameters, catalog loading, locale switching, and SSR integration in Paraglide JS, i18next, and React Intl.
+description: Compare Paraglide JS, i18next, and React Intl. See how they handle message functions, typed parameters, catalog loading, locale switching, and SSR.
 ---
 
 # Compare Paraglide JS, i18next, and React Intl

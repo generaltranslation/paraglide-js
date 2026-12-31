@@ -1,7 +1,7 @@
 ---
 title: Build Workflow
 og:title: Paraglide JS build workflow — generated files, Git, CI, and tree-shaking
-description: Understand Paraglide's generated output, default Git ignore, compilation in CI, unused-message tree-shaking, and translation updates after deployment.
+description: Learn what Paraglide generates and what Git ignores. Compile in CI, tree-shake unused messages, and update translations after you deploy.
 ---
 
 # Build workflow, generated files, and tree-shaking

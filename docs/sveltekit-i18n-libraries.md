@@ -14,7 +14,7 @@ SvelteKit has no message layer of its own. It provides the `handle` hook, the `r
 
 | Requirement | What to evaluate |
 | --- | --- |
-| A new SvelteKit app with typed keys and parameters | **Paraglide:** compilation generates function signatures from your messages, so a misspelled key or a missing parameter is a type error. |
+| A new SvelteKit app with typed keys and parameters | **Paraglide:** the compiler generates function signatures from your messages. A misspelled key or a missing parameter is a type error. |
 | Small client bundles with many unused messages | **Paraglide:** each message is its own function, so the bundler drops the ones a page doesn't import. |
 | Localized URLs such as `/de/about` and per-request SSR | **Paraglide** (`paraglideMiddleware` in `handle`, `deLocalizeUrl` in `reroute`) or **sveltekit-i18n** (`sveltekit-i18n/kit` creates an instance per request). |
 | Translations loaded per route or namespace at run time | **sveltekit-i18n:** loaders fetch translation files by route and namespace. |

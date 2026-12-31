@@ -1,7 +1,7 @@
 ---
 title: Choosing a React i18n Library
 og:title: React + Vite i18n libraries — Paraglide, react-i18next, Lingui, and React Intl
-description: Choose a React + Vite i18n library by typed message parameters, translation workflow, bundle loading, rich text, and runtime catalog requirements.
+description: Choose an i18n library for React + Vite. Compare typed message parameters, translation workflow, bundle loading, rich text, and runtime catalogs.
 ---
 
 # Which i18n library should I choose for React + Vite?

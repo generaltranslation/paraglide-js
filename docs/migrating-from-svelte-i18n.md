@@ -1,7 +1,7 @@
 ---
 title: Migrating from svelte-i18n
 og:title: Paraglide JS migration from svelte-i18n — keep your ICU JSON, replace $_ calls
-description: Move a Svelte or SvelteKit app from svelte-i18n to Paraglide JS — compile your existing ICU MessageFormat JSON with the ICU plugin, flatten nested keys, replace $_ calls, and translate missing locales.
+description: Move a Svelte or SvelteKit app from svelte-i18n to Paraglide JS. Compile your ICU MessageFormat JSON with the ICU plugin, flatten nested keys, and replace $_ calls. Then translate missing locales.
 ---
 
 # Migrating from svelte-i18n

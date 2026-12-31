@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs typesafe-i18n
 og:title: Paraglide JS vs typesafe-i18n (2026) — a type-safe i18n alternative that is still developed
-description: Compare Paraglide JS and typesafe-i18n — type safety, message syntax, bundle loading, locale switching, and project activity — and see how to move typesafe-i18n dictionaries to Paraglide.
+description: Compare Paraglide JS and typesafe-i18n on type safety, message syntax, and bundle loading. See how each switches locale, which project is still active, and how to move typesafe-i18n dictionaries to Paraglide.
 ---
 
 # Paraglide JS vs typesafe-i18n

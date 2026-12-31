@@ -1,21 +1,50 @@
 /**
- * Checks the prose in the docs for readability with gt-grader.
+ * Checks the readability of everything Paraglide shows to its users with
+ * gt-grader: docs, website, CLI output, and error messages.
  *
- * Usage: node scripts/lint-readability.mjs [--warnings] [file or directory...]
+ * Usage: node scripts/lint-readability.mjs [--warnings] [path...]
  *
- * Exits with 1 if a paragraph has a blocking issue. Pass --warnings to also
- * list the advisory issues, which never fail the check.
+ * Exits with 1 if there is a blocking issue. Pass --warnings to also list the
+ * advisory issues, which never fail the check.
+ *
+ * To skip one block of text, put a comment with a reason on the line above it:
+ *
+ *   <!-- readability-ignore: quotes the specification -->
+ *   # readability-ignore: quotes the specification
+ *   // readability-ignore: quotes the specification
+ *
+ * Translations are not checked, because gt-grader only grades US English.
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { existsSync, readFileSync } from "node:fs";
 import { Grader } from "gt-grader";
-import { fromMarkdown } from "mdast-util-from-markdown";
-import { frontmatterFromMarkdown } from "mdast-util-frontmatter";
-import { gfmFromMarkdown } from "mdast-util-gfm";
-import { frontmatter } from "micromark-extension-frontmatter";
-import { gfm } from "micromark-extension-gfm";
+import { readBlocks } from "./readability-readers.mjs";
 
-const DEFAULT_PATHS = ["README.md", "docs", "kb"];
+const DEFAULT_PATHS = [
+  "README.md",
+  "CONTRIBUTING.md",
+  "docs/**/*.md",
+  "kb/**/*.md",
+  "blog/**/*.md",
+  "benchmark/README.md",
+  "examples/*/README.md",
+  "framework/*/README.md",
+  // Generated from the comments in src. Fix issues there, then rebuild.
+  "docs-api/**/*.md",
+  // The changelogs are generated from these.
+  ".changeset/*.md",
+  "website/messages/en.json",
+  "website/src/**/*.ts",
+  "website/src/**/*.tsx",
+  "package.json",
+  "framework/*/package.json",
+  "marketplace-manifest.json",
+  "src/**/*.ts",
+  "src/**/*.js",
+  "framework/*/src/**/*.ts",
+  "framework/*/src/**/*.tsx",
+];
+const EXCLUDED = /\.(test|bench)\.|\.gen\.ts$|\/tests?\//;
 
 /** Issues that fail the check. Everything else gt-grader finds is a warning. */
 const BLOCKING = {
@@ -34,19 +63,28 @@ const grader = new Grader();
 let errors = 0;
 let warnings = 0;
 
-const files = (paths.length > 0 ? paths : DEFAULT_PATHS).flatMap(markdownFiles);
+const files = listFiles(paths.length > 0 ? paths : DEFAULT_PATHS);
 if (files.length === 0) {
-  console.error("No Markdown files found.");
+  console.error("No files found.");
   process.exit(1);
 }
 
 for (const file of files) {
-  const tree = fromMarkdown(readFileSync(file, "utf8"), {
-    extensions: [gfm(), frontmatter()],
-    mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown()],
-  });
-  for (const paragraph of paragraphs(tree)) {
-    const { text, opaque, lines } = toPlainText(paragraph);
+  const source = readFileSync(file, "utf8");
+  const sourceLines = source.split("\n");
+  for (const [index, line] of sourceLines.entries()) {
+    if (/readability-ignore(?!:\s*\w)/.test(line)) {
+      report(
+        file,
+        index + 1,
+        "error: add a reason, as in",
+        "readability-ignore: reason"
+      );
+      errors++;
+    }
+  }
+  for (const { text, opaque, lines } of readBlocks(file, source)) {
+    if (isIgnored(sourceLines, lines[0]?.line)) continue;
     if (isQuotation(text, opaque)) continue;
     for (const { type, range } of grader.grade(text, { opaque }).issues) {
       const found = text.slice(range.start, range.end);
@@ -56,10 +94,13 @@ for (const file of files) {
       if (message) errors++;
       else warnings++;
       if (!message && !showWarnings) continue;
-      const line = lines.findLast(({ start }) => start <= range.start).line;
-      const label = message ? `error: ${message}` : "warning";
-      console.log(`${file}:${line} ${label} (${type})`);
-      console.log(`  ${found}\n`);
+      const { line } = lines.findLast(({ start }) => start <= range.start);
+      report(
+        file,
+        line,
+        `${message ? `error: ${message}` : "warning"} (${type})`,
+        found
+      );
     }
   }
 }
@@ -72,16 +113,43 @@ if (warnings > 0 && !showWarnings) {
 }
 process.exitCode = errors > 0 ? 1 : 0;
 
-function markdownFiles(path) {
-  if (statSync(path).isFile()) return [path];
-  return readdirSync(path, { recursive: true })
-    .filter((name) => name.endsWith(".md"))
-    .sort()
-    .map((name) => join(path, name));
+function listFiles(patterns) {
+  const output = execFileSync(
+    "git",
+    [
+      "ls-files",
+      "-z",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...patterns.map((pattern) =>
+        pattern.includes("*") ? `:(glob)${pattern}` : pattern
+      ),
+    ],
+    { encoding: "utf8" }
+  );
+  return [...new Set(output.split("\0"))].filter(
+    (file) =>
+      /\.(md|json|[jt]sx?)$/.test(file) &&
+      !EXCLUDED.test(file) &&
+      existsSync(file)
+  );
+}
+
+function report(file, line, message, text) {
+  console.log(`${file}:${line} ${message}\n  ${text}\n`);
+}
+
+/** Whether the closest line above that is not blank has an ignore comment. */
+function isIgnored(sourceLines, line) {
+  if (line === undefined) return false;
+  const above = sourceLines.slice(0, line - 1).findLast((text) => text.trim());
+  return /readability-ignore:\s*\w/.test(above ?? "");
 }
 
 /**
- * Whether the whole paragraph is a quotation, such as a testimonial. Those are
+ * Whether the whole block is a quotation, such as a testimonial. Those are
  * someone else's words. Quotation marks inside inline code don't count.
  */
 function isQuotation(text, opaque) {
@@ -90,48 +158,4 @@ function isQuotation(text, opaque) {
     prose = prose.slice(0, start) + "x".repeat(end - start) + prose.slice(end);
   }
   return /^["“][^"“”]*["”]$/.test(prose.trim());
-}
-
-/**
- * Prose only: headings, tables, code blocks and raw HTML blocks contain no
- * paragraph nodes.
- */
-function* paragraphs(node) {
-  if (node.type === "paragraph") yield node;
-  else for (const child of node.children ?? []) yield* paragraphs(child);
-}
-
-/**
- * Flattens a paragraph to the text a reader sees. Inline code is marked as
- * opaque, so it reads as one word. `lines` maps offsets to source lines.
- */
-function toPlainText(paragraph) {
-  let text = "";
-  const opaque = [];
-  const lines = [];
-
-  const visit = (node) => {
-    if (node.type === "text") {
-      let line = node.position.start.line;
-      for (const part of node.value.split("\n")) {
-        if (line > node.position.start.line) text += " ";
-        lines.push({ start: text.length, line });
-        // GitHub alert markers such as [!NOTE] are not prose.
-        text += part.replace(/^\[![A-Z]+\]$/, "");
-        line++;
-      }
-    } else if (node.type === "inlineCode") {
-      const start = text.length;
-      lines.push({ start, line: node.position.start.line });
-      text += node.value.replaceAll("\n", " ");
-      opaque.push({ start, end: text.length });
-    } else if (node.type === "break") {
-      text += " ";
-    } else {
-      node.children?.forEach(visit);
-    }
-  };
-  visit(paragraph);
-
-  return { text, opaque, lines };
 }

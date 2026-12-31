@@ -1,7 +1,7 @@
 ---
 title: Migrating from typesafe-i18n
 og:title: Paraglide JS migration from typesafe-i18n — dictionaries, syntax, and call sites
-description: Move a typesafe-i18n project to Paraglide JS step by step — export TypeScript dictionaries to JSON, convert plurals, switch-cases and formatters, replace LL calls, and translate missing locales.
+description: Move a typesafe-i18n project to Paraglide JS step by step. Export TypeScript dictionaries to JSON, then convert plurals, switch-cases and formatters. Replace LL calls and translate missing locales.
 ---
 
 # Migrating from typesafe-i18n

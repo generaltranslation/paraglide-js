@@ -9,7 +9,7 @@ og:type: article
 
 Paraglide JS is now part of TanStack's CI/CD pipeline. Every commit to TanStack Router runs e2e tests against Paraglide. If something breaks, it gets caught before release.
 
-Many thanks to [@juliomuhlbauer](https://github.com/juliomuhlbauer) for creating first class TanStack examples and [@schiller-manuel](https://github.com/schiller-manuel) for integrating Paraglide JS into TanStack's CI/CD pipeline ([TanStack/router#6201](https://github.com/TanStack/router/pull/6201)).
+Many thanks to [@juliomuhlbauer](https://github.com/juliomuhlbauer) for creating first class TanStack examples. Many thanks also to [@schiller-manuel](https://github.com/schiller-manuel) for integrating Paraglide JS into TanStack's CI/CD pipeline ([TanStack/router#6201](https://github.com/TanStack/router/pull/6201)).
 
 ## Background
 

@@ -1,7 +1,7 @@
 ---
 title: Paraglide JS vs react-i18next
 og:title: Paraglide JS vs react-i18next (2026) — compiler vs runtime i18n
-description: A side-by-side comparison of Paraglide JS and react-i18next for React + Vite apps — bundle size, type safety, locale switching, rich text, and how to migrate without rewriting your translation files.
+description: Compare Paraglide JS and react-i18next for React + Vite apps. See bundle size, type safety, locale switching, and rich text side by side. Learn how to migrate without rewriting your translation files.
 ---
 
 # Paraglide JS vs react-i18next
@@ -36,7 +36,7 @@ npx @inlang/paraglide-js init
 | **Pluralization / ICU** | ✅ `Intl.PluralRules` + [variants](https://paraglidejs.com/variants); [ICU plugin](https://inlang.com/m/p7c8m1d2/plugin-inlang-icu-messageformat-1) | ✅ Mature |
 | **Runtime / CMS-driven keys** | 🟠 Best when keys are known at build time | ✅ Strong |
 | **Translation workflow** | [General Translation](/translating-messages) through the inlang CLI (recommended), or the Fink editor | Edit translation files with any tool that supports i18next JSON |
-| **Ecosystem maturity** | Newer, growing | ✅ Very mature, huge community |
+| **Ecosystem maturity** | Newer, growing | ✅ Mature, huge community |
 | **Frameworks** | React, Vite, TanStack Start, SvelteKit, React Router, Astro, Vue, Solid, vanilla | React (with wrappers for other frameworks) |
 
 ## Architecture: compiler vs runtime

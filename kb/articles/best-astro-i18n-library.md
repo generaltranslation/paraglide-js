@@ -1,6 +1,6 @@
 ---
 title: "What's the best i18n library for Astro?"
-summary: "Choose Paraglide JS for Astro 5 sites that need typed UI messages, plurals, and interactive islands. Paraglide compiles message files into ESM functions that run in Astro templates with zero client JS and import directly inside React, Svelte, or Solid islands with no provider. Use Astro's built-in routing alone for small static sites with minimal UI copy."
+summary: "Choose Paraglide JS for Astro 5 sites that need typed UI messages, plurals, and interactive islands. Paraglide compiles message files into ESM functions. They run in Astro templates with zero client JS. React, Svelte, or Solid islands can import them directly, with no provider. Use Astro's built-in routing alone for small static sites with minimal UI copy."
 description: "Compare Paraglide JS, Astro's built-in i18n routing, astro-i18n-aut, astro-i18next, and i18next for Astro 5 static and SSR sites."
 date: "2026-12-09"
 category: frameworks
@@ -17,7 +17,7 @@ Astro 5 ships built-in localized routing (`i18n` config and `astro:i18n` helpers
 | Option | Status and Astro 5 fit | Typed keys and parameters | Plurals and formatting | Works in React, Svelte, and Solid islands? | Choose it when |
 | --- | --- | --- | --- | --- | --- |
 | **[Paraglide JS](/astro)** (v3.5) | Active; Vite plugin works with Astro `output: "static"` and `output: "server"` | Generated from message files | [Variants](/variants) (`Intl.PluralRules`), [formatting](/formatting), and [markup](/markup) | Yes: plain ESM imports work in `.astro` files and any hydrated island with no provider | You want typed UI messages, zero extra runtime wrappers, and one i18n layer across `.astro` and islands |
-| [Astro built-in `astro:i18n`](https://docs.astro.build/en/guides/internationalization/) + manual JSON | Built into Astro 5 | Manual TypeScript types you maintain yourself | You write custom helpers or call `Intl` directly | Only if you pass translated props from `.astro` into each island | Your site is mostly Markdown content collections with very little shared UI copy |
+| [Astro built-in `astro:i18n`](https://docs.astro.build/en/guides/internationalization/) + manual JSON | Built into Astro 5 | Manual TypeScript types you maintain yourself | You write custom helpers or call `Intl` directly | Only if you pass translated props from `.astro` into each island | Your site is mostly Markdown content collections with little shared UI copy |
 | [astro-i18n-aut](https://github.com/jlarmstrongiv/astro-i18n-aut) (v0.8) | SSG-only route generator (no SSR middleware; largely superseded by Astro's built-in `i18n` routing) | None (routing only) | None (routing only) | Not included (routing only) | You want automatic static route cloning on top of an existing custom message helper |
 | [i18next](https://www.i18next.com/) (v27) wired directly | Active core library; no official Astro integration | Optional TypeScript resource declarations | Built-in plurals and plugins | Requires initializing or passing resources into islands or framework wrappers | You already share i18next JSON catalogs and runtime backends across multiple apps |
 | `astro-i18next` | Unmaintained (`1.0.0-beta.21` last published March 2023) | Runtime string keys | Via i18next | Via i18next | Avoid for new Astro 5 projects |

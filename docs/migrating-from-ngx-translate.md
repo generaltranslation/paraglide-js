@@ -1,7 +1,7 @@
 ---
 title: Migrating from ngx-translate
 og:title: Paraglide JS migration from ngx-translate — typed Angular translations without rewriting your JSON
-description: Compare ngx-translate and Paraglide JS for Angular, then migrate step by step — compile your existing ngx-translate JSON, replace the translate pipe and TranslateService calls, and translate missing locales.
+description: Compare ngx-translate and Paraglide JS for Angular, then migrate step by step. Compile your ngx-translate JSON, replace the translate pipe and TranslateService calls, and translate missing locales.
 ---
 
 # Migrating from ngx-translate

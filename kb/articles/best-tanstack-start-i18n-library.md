@@ -1,7 +1,7 @@
 ---
 title: "What's the best i18n library for TanStack Start?"
-summary: "Choose Paraglide JS for most TanStack Start apps. TanStack's official i18n guide and CLI add-on support it directly, and Paraglide compiles message files into typed functions with request-scoped SSR middleware and localized URL rewriting. Use react-i18next when you need runtime HTTP catalog loading, or Lingui when translators work in PO catalogs."
-description: "Compare Paraglide JS, react-i18next, Lingui, use-intl, and Intlayer for TanStack Start SSR, localized routing, TypeScript types, and translation workflows."
+summary: "Choose Paraglide JS for most TanStack Start apps. TanStack's official i18n guide and CLI add-on support it directly. Paraglide compiles message files into typed functions. It also includes localized URLs and SSR middleware that keeps each request's locale separate. Use react-i18next when you need runtime HTTP catalog loading, or Lingui when translators work in PO catalogs."
+description: "Compare i18n libraries for TanStack Start: Paraglide JS, react-i18next, Lingui, use-intl, and Intlayer. See SSR, localized routing, types, and translation workflows."
 date: "2026-12-09"
 category: frameworks
 related:
@@ -17,7 +17,7 @@ TanStack Start builds on TanStack Router and Vite. It renders full documents on 
 
 | Library | Message authoring and types | TanStack Start SSR and routing | Production bundle loading | Choose it when |
 | --- | --- | --- | --- | --- |
-| **[Paraglide JS](/tanstack-start)** (v3.5) | JSON message files compiled to typed ESM functions (`m.greeting({ name })`) | Official [TanStack Router i18n guide](https://tanstack.com/router/latest/docs/guide/internationalization-i18n) and CLI add-on; `paraglideMiddleware` with `AsyncLocalStorage` and router `rewrite` helpers | Vite drops unused message functions; default retained messages include all configured locales | You want the setup TanStack documents, typed parameters without extra configuration, and Vite build-time compilation |
+| **[Paraglide JS](/tanstack-start)** (v3.5) | JSON message files compiled to typed ESM functions (`m.greeting({ name })`) | Official [TanStack Router i18n guide](https://tanstack.com/router/latest/docs/guide/internationalization-i18n) and CLI add-on; `paraglideMiddleware` with `AsyncLocalStorage` and router `rewrite` helpers | Vite drops unused message functions; default retained messages include all configured locales | You want the setup TanStack documents, with typed parameters and no extra configuration. Vite compiles messages at build time |
 | [react-i18next](https://react.i18next.com/) (v18) | JSON namespaces looked up with `t('key')`; TypeScript module augmentation optional | Manual per-request `i18next` instance, client store hydration, and custom URL prefix handling | Depends on manual namespace splitting and backend loading | You already maintain i18next catalogs or must load new message keys at runtime without redeploying |
 | [Lingui](https://lingui.dev/) (v6) | Inline `<Trans>` macros extracted to PO catalogs via `@lingui/vite-plugin` | Manual per-request `i18n` activation in server middleware and client entry | Compiles one catalog per locale; route splitting depends on your dynamic imports | Your translators prefer Gettext PO files and your team wants source text inline in JSX |
 | [use-intl](https://next-intl.dev/docs/environments/core-library) (v4) | ICU JSON messages via `IntlProvider` and `useTranslations` | No built-in routing or SSR middleware; you wire locale detection, URLs, and loader serialization yourself | Catalog loading and splitting are application code | You already share `next-intl` message catalogs with a Next.js app and want the same formatting API |

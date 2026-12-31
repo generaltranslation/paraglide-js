@@ -6,7 +6,7 @@ og:title: "Paraglide JS: Hono i18n for Node.js and Cloudflare Workers"
 
 # Hono, Cloudflare Workers & Node.js i18n with Paraglide JS
 
-Servers send text too: API error messages, validation errors, emails, push notifications. Paraglide JS compiles your translation files into typed functions, `m.error_email_invalid({ email })`, that run anywhere JavaScript runs. There is no dictionary to load at startup and no file system access at runtime, so the same code runs on Node.js and Cloudflare Workers.
+Servers send text too: API error messages, validation errors, emails, push notifications. Paraglide JS compiles your translation files into typed functions, `m.error_email_invalid({ email })`, that run anywhere JavaScript runs. They load no dictionary at startup and don't touch the file system at runtime. The same code runs on Node.js and Cloudflare Workers.
 
 This guide builds one Hono app that runs on both Node.js and Cloudflare Workers. It detects each request's locale from a cookie or the `Accept-Language` header and renders emails in the recipient's language.
 
@@ -137,7 +137,7 @@ app.get("/", (c) => {
 });
 ```
 
-`paraglideMiddleware` detects the locale and runs the rest of the request inside an [AsyncLocalStorage](https://paraglidejs.com/middleware#asynclocalstorage) context. Route handlers, services, and validators called from `next()` get the request's locale from `getLocale()` and `m.*()` without passing it around, and concurrent requests never see each other's locale.
+`paraglideMiddleware` detects the locale and runs the rest of the request inside an [AsyncLocalStorage](https://paraglidejs.com/middleware#asynclocalstorage) context. Route handlers, services, and validators called from `next()` get the request's locale from `getLocale()` and `m.*()`. You don't need to pass it around. Concurrent requests never see each other's locale.
 
 ```sh
 curl -H "Accept-Language: de" http://localhost:3000/
