@@ -26,6 +26,7 @@ Paraglide JS compiles translations into type-safe functions. Use them in JavaScr
 - [Translating messages: General Translation through the inlang CLI (recommended), Fink, or by hand](https://paraglidejs.com/en/translating-messages)
 - [Checking translations locally and in CI](https://paraglidejs.com/en/checking-translations)
 - [React + Vite](https://paraglidejs.com/en/react)
+- [Vue + Vite](https://paraglidejs.com/en/vue)
 - [SvelteKit](https://paraglidejs.com/en/sveltekit)
 - [TanStack Router](https://paraglidejs.com/en/tanstack-router)
 - [TanStack Start](https://paraglidejs.com/en/tanstack-start)

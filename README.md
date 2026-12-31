@@ -89,7 +89,7 @@ See the [benchmark](https://paraglidejs.com/benchmark) for load times and transf
 
 <p>
   <a href="https://paraglidejs.com/react"><img src="https://cdn.simpleicons.org/react/61DAFB" alt="React" width="18" height="18" /> React</a> ·
-  <a href="https://paraglidejs.com/vite"><img src="https://cdn.simpleicons.org/vuedotjs/4FC08D" alt="Vue" width="18" height="18" /> Vue</a> ·
+  <a href="https://paraglidejs.com/vue"><img src="https://cdn.simpleicons.org/vuedotjs/4FC08D" alt="Vue" width="18" height="18" /> Vue</a> ·
   <a href="https://paraglidejs.com/tanstack-start"><img src="https://tanstack.com/images/logos/logo-color-100.png" alt="TanStack" width="18" height="18" /> TanStack Start</a> ·
   <a href="https://paraglidejs.com/sveltekit"><img src="https://cdn.simpleicons.org/svelte/FF3E00" alt="Svelte" width="18" height="18" /> SvelteKit</a> ·
   <a href="https://paraglidejs.com/react-router"><img src="https://cdn.simpleicons.org/reactrouter/CA4245" alt="React Router" width="18" height="18" /> React Router</a> ·
@@ -98,6 +98,7 @@ See the [benchmark](https://paraglidejs.com/benchmark) for load times and transf
 </p>
 
 - **[React + Vite guide](https://paraglidejs.com/react)** — plain React SPA with the Vite plugin, messages, and a language switcher.
+- **[Vue + Vite guide](https://paraglidejs.com/vue)** — localized Vue Router links, language switching, and migration from vue-i18n.
 - **[TanStack Start guide](https://paraglidejs.com/tanstack-start)** — SSR, localized routing, and TanStack Router integration.
 - **[SvelteKit guide](https://paraglidejs.com/sveltekit)** — SvelteKit's official i18n integration.
 - **[React Router guide](https://paraglidejs.com/react-router)** — SSR and client routing.

@@ -1,5 +1,7 @@
 Vue component for rendering [Paraglide JS](https://github.com/generaltranslation/paraglide-js) messages that contain markup.
 
+For plain text, import your generated message functions directly. See the [Vue + Vite guide](https://paraglidejs.com/vue) for setup and localized routes.
+
 ```vue
 <script setup lang="ts">
 import { ParaglideMessage } from "@inlang/paraglide-js-vue";
