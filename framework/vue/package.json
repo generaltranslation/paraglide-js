@@ -18,25 +18,40 @@
   ],
   "types": "./dist/index.d.ts",
   "exports": {
-    ".": "./dist/index.js"
+    ".": "./dist/index.js",
+    "./nuxt": "./dist/nuxt/module.js"
   },
   "scripts": {
     "compile:messages": "paraglide-js compile --project ./project.inlang --outdir ./src/paraglide --emit-ts-declarations",
     "prebuild": "pnpm run compile:messages",
-    "build": "tsc --project tsconfig.json",
+    "build": "tsc --project tsconfig.build.json",
     "pretest": "pnpm run compile:messages",
     "test": "tsc --noEmit && vitest run --exclude \"dist/**\""
   },
   "peerDependencies": {
     "@inlang/paraglide-js": ">=2.11.0 <4",
-    "vue": "^3.4.0"
+    "nuxt": "^4.7.1",
+    "vue": "^3.4.0",
+    "vue-router": "^4 || ^5"
   },
   "devDependencies": {
     "@inlang/paraglide-js": "workspace:*",
     "@inlang/plugin-message-format": "^4.6.0",
     "@vue/server-renderer": "^3.5.13",
+    "nuxt": "^4.7.1",
+    "rolldown": "^1.1.5",
     "typescript": "5.8.3",
+    "vite": "^8.4.0",
     "vitest": "4.1.12",
-    "vue": "^3.5.13"
+    "vue": "^3.5.13",
+    "vue-router": "^5.6.1"
+  },
+  "peerDependenciesMeta": {
+    "nuxt": {
+      "optional": true
+    },
+    "vue-router": {
+      "optional": true
+    }
   }
 }

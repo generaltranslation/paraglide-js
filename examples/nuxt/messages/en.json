@@ -1,0 +1,22 @@
+{
+  "$schema": "https://inlang.com/schema/inlang-message-format",
+  "site_title": "Paraglide JS + Nuxt",
+  "nav_home": "Home",
+  "nav_about": "About",
+  "greeting": "Hello {name}!",
+  "intro": "This page is rendered on the server in the locale from the URL.",
+  "about_title": "About this example",
+  "about_body": "Each message is a typed function. Unused messages are removed from the bundle.",
+  "items_in_cart": [
+    {
+      "declarations": ["input count", "local countPlural = count: plural"],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "You have {count} item in your cart.",
+        "countPlural=other": "You have {count} items in your cart."
+      }
+    }
+  ],
+  "docs_cta": "{#link to=|https://paraglidejs.com/nuxt|}Read the Nuxt guide{/link}",
+  "switch_language": "Language"
+}
