@@ -47,8 +47,7 @@ for (const file of files) {
   });
   for (const paragraph of paragraphs(tree)) {
     const { text, opaque, lines } = toPlainText(paragraph);
-    // Quotations, such as testimonials, are someone else's words.
-    if (/^["“][^"“”]*["”]$/.test(text.trim())) continue;
+    if (isQuotation(text, opaque)) continue;
     for (const { type, range } of grader.grade(text, { opaque }).issues) {
       const message = BLOCKING[type];
       if (message) errors++;
@@ -78,7 +77,22 @@ function markdownFiles(path) {
     .map((name) => join(path, name));
 }
 
-/** Prose only: headings, tables and code blocks contain no paragraph nodes. */
+/**
+ * Whether the whole paragraph is a quotation, such as a testimonial. Those are
+ * someone else's words. Quotation marks inside inline code don't count.
+ */
+function isQuotation(text, opaque) {
+  let prose = text;
+  for (const { start, end } of opaque) {
+    prose = prose.slice(0, start) + "x".repeat(end - start) + prose.slice(end);
+  }
+  return /^["“][^"“”]*["”]$/.test(prose.trim());
+}
+
+/**
+ * Prose only: headings, tables, code blocks and raw HTML blocks contain no
+ * paragraph nodes.
+ */
 function* paragraphs(node) {
   if (node.type === "paragraph") yield node;
   else for (const child of node.children ?? []) yield* paragraphs(child);
