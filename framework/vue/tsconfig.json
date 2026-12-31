@@ -22,6 +22,9 @@
     "noFallthroughCasesInSwitch": true,
     "noImplicitOverride": true,
     "allowUnreachableCode": false,
-    "noUnusedLocals": true
+    "noUnusedLocals": true,
+    "paths": {
+      "#paraglide/runtime": ["./src/paraglide/runtime.d.ts"]
+    }
   }
 }

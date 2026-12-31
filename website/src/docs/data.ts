@@ -267,6 +267,7 @@ export function formatNavTitle(slug: string, locale?: string) {
 
   const directMap: Record<string, string> = {
     sveltekit: "SvelteKit",
+    nuxt: "Nuxt",
     react: "React + Vite",
     "react-router": "React Router",
     "next-js": "Next.js",
