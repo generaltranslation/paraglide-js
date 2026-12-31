@@ -83,9 +83,9 @@ export type CompilerOptions = {
    * first tried to be detected in the url, then in a cookie, and finally
    * fallback to the base locale.
    *
-   * By default, the browser uses the cookie. The server uses the
-   * globalVariable, because the cookie is unavailable there. Both fall back
-   * to the base locale.
+   * By default, the browser and the server middleware read the cookie. If it
+   * has no valid locale, they try the globalVariable, then the base locale.
+   * Server code that runs outside the middleware can't read the cookie.
    *
    * Custom strategies with the pattern `custom-[A-Za-z0-9_-]+` are supported.
    *

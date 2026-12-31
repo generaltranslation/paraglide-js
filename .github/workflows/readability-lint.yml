@@ -34,5 +34,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --filter @inlang/paraglide-js --ignore-scripts
 
+      # Comments in src are only checked through the API reference built from them.
+      - name: Generate API reference
+        run: pnpm generate-api-docs
+
       - name: Lint readability
         run: pnpm lint:readability
