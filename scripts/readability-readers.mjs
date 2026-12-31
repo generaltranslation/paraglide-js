@@ -121,21 +121,33 @@ function inlineText(block, firstLine) {
   return { text, opaque, lines };
 }
 
+/** Blanks out HTML that readers don't see, but keeps the line breaks. */
+function hideInvisible(html) {
+  return html
+    .replace(/<!--[\s\S]*?-->/g, blank)
+    .replace(/<(script|style|pre)\b[\s\S]*?<\/\1>/gi, blank);
+}
+
+function blank(text) {
+  return text.replace(/[^\n]/g, " ");
+}
+
 function* htmlAltTexts(html, firstLine) {
-  for (const { 2: alt, index } of html.matchAll(/\balt=(["'])([\s\S]+?)\1/g)) {
-    yield plainText(
-      alt.replace(/\s+/g, " "),
-      firstLine + countLines(html.slice(0, index))
-    );
+  const images = /<img\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi;
+  const attributes = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  for (const { 0: tag, index } of hideInvisible(html).matchAll(images)) {
+    for (const attribute of tag.matchAll(attributes)) {
+      const [, name, double, single] = attribute;
+      const alt = (double ?? single).replace(/\s+/g, " ").trim();
+      if (name.toLowerCase() !== "alt" || !alt) continue;
+      const before = html.slice(0, index + attribute.index);
+      yield plainText(alt, firstLine + countLines(before));
+    }
   }
 }
 
 function* htmlBlocks(html, firstLine) {
-  // Blank out what is not text, but keep the line breaks.
-  const blank = (match) => match.replace(/[^\n]/g, " ");
-  const visible = html
-    .replace(/<!--[\s\S]*?-->/g, blank)
-    .replace(/<(script|style|pre)\b[\s\S]*?<\/\1>/gi, blank);
+  const visible = hideInvisible(html);
 
   yield* htmlAltTexts(visible, firstLine);
 
