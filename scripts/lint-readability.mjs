@@ -13,12 +13,14 @@
  *   # readability-ignore: quotes the specification
  *   // readability-ignore: quotes the specification
  *
+ * JSON has no comments, so nothing in it can be skipped.
+ *
  * Translations are not checked, because gt-grader only grades US English.
  */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { Grader } from "gt-grader";
-import { readBlocks } from "./readability-readers.mjs";
+import { readBlocks, readComments } from "./readability-readers.mjs";
 
 const DEFAULT_PATHS = [
   "README.md",
@@ -78,11 +80,15 @@ if (files.length === 0) {
 for (const file of files) {
   const source = readFileSync(file, "utf8");
   const sourceLines = source.split("\n");
-  for (const [index, line] of sourceLines.entries()) {
-    if (/readability-ignore(?!:\s*\w)/.test(line)) {
+  const ignoreLines = new Set();
+  for (const { text, line, endLine } of readComments(file, source)) {
+    if (!text.includes("readability-ignore")) continue;
+    if (/readability-ignore:\s*\w/.test(text)) {
+      ignoreLines.add(endLine);
+    } else {
       report(
         file,
-        index + 1,
+        line,
         "error: add a reason, as in",
         "readability-ignore: reason"
       );
@@ -90,12 +96,12 @@ for (const file of files) {
     }
   }
   for (const { text, opaque, lines } of readBlocks(file, source)) {
-    if (isIgnored(sourceLines, lines[0]?.line)) continue;
+    if (isIgnored(sourceLines, ignoreLines, lines[0]?.line)) continue;
     if (isQuotation(text, opaque)) continue;
     for (const { type, range } of grader.grade(text, { opaque }).issues) {
       const found = text.slice(range.start, range.end);
       // "Fails to compile" describes a real failure, so it is not indirect.
-      if (/^fail(s|ed|ing)? to$/i.test(found)) continue;
+      if (/^fail(s|ed|ing)?\s+to$/i.test(found)) continue;
       const message = BLOCKING[type];
       if (message) errors++;
       else warnings++;
@@ -148,11 +154,13 @@ function report(file, line, message, text) {
   console.log(`${file}:${line} ${message}\n  ${text}\n`);
 }
 
-/** Whether the closest line above that is not blank has an ignore comment. */
-function isIgnored(sourceLines, line) {
+/** Whether the closest line above that is not blank ends an ignore comment. */
+function isIgnored(sourceLines, ignoreLines, line) {
   if (line === undefined) return false;
-  const above = sourceLines.slice(0, line - 1).findLast((text) => text.trim());
-  return /readability-ignore:\s*\w/.test(above ?? "");
+  const above = sourceLines
+    .slice(0, line - 1)
+    .findLastIndex((text) => text.trim());
+  return ignoreLines.has(above + 1);
 }
 
 /**

@@ -80,7 +80,7 @@ export default function PricingPage({ loaderData }: Route.ComponentProps) {
 }
 ```
 
-At call sites, Paraglide skips `entry.server.tsx` customization and React context plumbing. If you rename the key or pass the wrong parameter type, `m.pricing_seats({ count: 5 })` fails to compile in TypeScript.
+At call sites, Paraglide skips `entry.server.tsx` customization and React context plumbing. The call `m.pricing_seats({ count: 5 })` fails to compile in TypeScript if you rename the key or omit the required `count` parameter.
 
 ## Handling localized URLs and translated pathnames in `routes.ts`
 

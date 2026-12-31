@@ -12,6 +12,7 @@ import { gfmFromMarkdown } from "mdast-util-gfm";
 import { frontmatter } from "micromark-extension-frontmatter";
 import { gfm } from "micromark-extension-gfm";
 import ts from "typescript";
+import { isMap, isScalar, LineCounter, parseDocument } from "yaml";
 
 /** @returns {Block[]} */
 export function readBlocks(file, source) {
@@ -20,14 +21,50 @@ export function readBlocks(file, source) {
   return [...codeBlocks(file, source)];
 }
 
+/**
+ * Reads the comments out of a file. Comments in code samples and strings are
+ * not comments. JSON has none.
+ *
+ * @returns {{ text: string, line: number, endLine: number }[]}
+ */
+export function readComments(file, source) {
+  if (file.endsWith(".md")) return [...markdownComments(source)];
+  if (file.endsWith(".json")) return [];
+  return [...codeComments(file, source)];
+}
+
 // Markdown
 
-function* markdownBlocks(source, firstLine = 1) {
-  const tree = fromMarkdown(source, {
+function parseMarkdown(source) {
+  return fromMarkdown(source, {
     extensions: [gfm(), frontmatter()],
     mdastExtensions: [gfmFromMarkdown(), frontmatterFromMarkdown()],
   });
-  yield* visit(tree);
+}
+
+function* markdownComments(source, firstLine = 1) {
+  yield* visit(parseMarkdown(source));
+
+  function* visit(node) {
+    const line = node.position.start.line + firstLine - 1;
+    if (node.type === "html") {
+      for (const { 0: text, index } of node.value.matchAll(
+        /<!--[\s\S]*?-->/g
+      )) {
+        yield comment(text, line + countLines(node.value.slice(0, index)));
+      }
+    } else if (node.type === "yaml") {
+      for (const [index, text] of node.value.split("\n").entries()) {
+        // Text that spans lines is indented, so this can't be part of a value.
+        if (text.startsWith("#")) yield comment(text, line + 1 + index);
+      }
+    }
+    for (const child of node.children ?? []) yield* visit(child);
+  }
+}
+
+function* markdownBlocks(source, firstLine = 1) {
+  yield* visit(parseMarkdown(source));
 
   function* visit(node) {
     const line = node.position.start.line + firstLine - 1;
@@ -44,8 +81,11 @@ function* markdownBlocks(source, firstLine = 1) {
   }
 
   function* altTexts(node) {
-    if (node.type === "image" && node.alt) {
-      yield plainText(node.alt, node.position.start.line + firstLine - 1);
+    const line = node.position.start.line + firstLine - 1;
+    if (["image", "imageReference"].includes(node.type) && node.alt) {
+      yield plainText(node.alt, line);
+    } else if (node.type === "html") {
+      yield* htmlAltTexts(node.value, line);
     }
     for (const child of node.children ?? []) yield* altTexts(child);
   }
@@ -81,6 +121,15 @@ function inlineText(block, firstLine) {
   return { text, opaque, lines };
 }
 
+function* htmlAltTexts(html, firstLine) {
+  for (const { 2: alt, index } of html.matchAll(/\balt=(["'])([\s\S]+?)\1/g)) {
+    yield plainText(
+      alt.replace(/\s+/g, " "),
+      firstLine + countLines(html.slice(0, index))
+    );
+  }
+}
+
 function* htmlBlocks(html, firstLine) {
   // Blank out what is not text, but keep the line breaks.
   const blank = (match) => match.replace(/[^\n]/g, " ");
@@ -88,9 +137,7 @@ function* htmlBlocks(html, firstLine) {
     .replace(/<!--[\s\S]*?-->/g, blank)
     .replace(/<(script|style|pre)\b[\s\S]*?<\/\1>/gi, blank);
 
-  for (const { 1: alt, index } of visible.matchAll(/\balt="([^"]+)"/g)) {
-    yield plainText(alt, firstLine + countLines(visible.slice(0, index)));
-  }
+  yield* htmlAltTexts(visible, firstLine);
 
   const inline = /^<\/?(a|b|code|em|i|img|kbd|small|span|strong|sub|sup)\b/i;
   const pieces = visible
@@ -110,11 +157,18 @@ function* htmlBlocks(html, firstLine) {
 }
 
 function* frontmatterBlocks(yaml, firstLine) {
-  const field =
-    /^["']?(?:og:)?(?:title|description|summary|image:alt)["']?:\s+(.+)$/;
-  for (const [index, line] of yaml.split("\n").entries()) {
-    const value = line.match(field)?.[1].replace(/^(["'])(.*)\1$/, "$2");
-    if (value) yield plainText(value, firstLine + index);
+  const lineCounter = new LineCounter();
+  const { contents, errors } = parseDocument(yaml, { lineCounter });
+  if (errors.length > 0) throw errors[0];
+  if (!isMap(contents)) return;
+  for (const { key, value } of contents.items) {
+    if (!/^(og:)?(title|description|summary|image:alt)$/.test(key.value)) {
+      continue;
+    }
+    if (!isScalar(value) || typeof value.value !== "string") continue;
+    const text = value.value.replace(/\s+/g, " ").trim();
+    const { line } = lineCounter.linePos(key.range[0]);
+    if (text) yield plainText(text, firstLine + line - 1);
   }
 }
 
@@ -147,23 +201,62 @@ function strings(value) {
 // TypeScript and JavaScript
 
 const MESSAGE_CALLS =
-  /^(argument|box|confirm|description|error|info|log|option|prompt|requiredOption|success|warn)$/;
+  /^(argument|box|confirm|description|error|info|log|option|prompt\w*|requiredOption|success|warn)$/;
+const MESSAGE_CLASSES = /(Error|^Option)$/;
+/** CLI choices and ESLint rule messages. */
+const MESSAGE_PROPERTIES = /^(description|hint|label|messages)$/;
 const TEXT_ATTRIBUTES = /^(alt|aria-label|placeholder|title)$/;
+
+function parseCode(file, source) {
+  return ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+}
+
+/** Text that starts with a heading or contains a link is Markdown. */
+function isMarkdown(text) {
+  return /^# .*\n|\]\(https?:/.test(text);
+}
+
+function* codeComments(file, source) {
+  const tree = parseCode(file, source);
+  const lineAt = (position) =>
+    tree.getLineAndCharacterOfPosition(position).line + 1;
+  const seen = new Set();
+  yield* visit(tree);
+
+  function* visit(node) {
+    const text = stringValue(node);
+    if (text !== undefined && isMarkdown(text)) {
+      yield* markdownComments(text, lineAt(node.getStart()));
+    }
+    const children = node.getChildren();
+    // Text between tags can contain "//", which is not a comment.
+    if (children.length === 0 && !ts.isJsxText(node)) {
+      for (const { pos, end } of [
+        ...(ts.getLeadingCommentRanges(source, node.pos) ?? []),
+        ...(ts.getTrailingCommentRanges(source, node.pos) ?? []),
+      ]) {
+        if (seen.has(pos)) continue;
+        seen.add(pos);
+        yield comment(source.slice(pos, end), lineAt(pos));
+      }
+    }
+    for (const child of children) yield* visit(child);
+  }
+}
 
 /**
  * Finds text that people read: arguments of errors, log calls and CLI options,
  * JSX text, and any other string that looks like a sentence.
  */
 function* codeBlocks(file, source) {
-  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true);
+  const tree = parseCode(file, source);
   yield* visit(tree, false);
 
   function* visit(node, isMessage) {
     const line = tree.getLineAndCharacterOfPosition(node.getStart()).line + 1;
     const text = stringValue(node);
     if (text !== undefined) {
-      // Text that starts with a heading or contains a link is Markdown.
-      if (/^# .*\n|\]\(https?:/.test(text)) {
+      if (isMarkdown(text)) {
         yield* markdownBlocks(text, line);
       } else if (isMessage ? /\S\s+\S/.test(text) : looksLikeSentence(text)) {
         yield plainText(text.replace(/\s+/g, " ").trim(), line);
@@ -180,7 +273,9 @@ function* codeBlocks(file, source) {
       const name = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
       isMessage ||= MESSAGE_CALLS.test(name.getText());
     } else if (ts.isNewExpression(node)) {
-      isMessage = /Error$/.test(node.expression.getText());
+      isMessage = MESSAGE_CLASSES.test(node.expression.getText());
+    } else if (ts.isPropertyAssignment(node)) {
+      isMessage ||= MESSAGE_PROPERTIES.test(node.name.getText());
     } else if (ts.isFunctionLike(node)) {
       isMessage = false;
     }
@@ -214,6 +309,10 @@ function looksLikeSentence(text) {
 }
 
 // Shared
+
+function comment(text, line) {
+  return { text, line, endLine: line + countLines(text) };
+}
 
 /** Text without markup. Code, placeholders and URLs read as one word. */
 function plainText(text, line) {

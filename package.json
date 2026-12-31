@@ -108,7 +108,8 @@
     "typedoc-plugin-missing-exports": "4.0.0",
     "typescript": "5.9.2",
     "vite": "8.1.7",
-    "vitest": "4.1.12"
+    "vitest": "4.1.12",
+    "yaml": "2.9.1"
   },
   "pnpm": {
     "overrides": {
