@@ -2,4 +2,4 @@
 "@inlang/paraglide-js": minor
 ---
 
-Export `loadParaglideConfig()` and its result type so framework integrations can read the same project settings as the bundler plugins.
+Export `loadParaglideConfig()`, its result type and `clearParaglideConfigCache()` so framework integrations can refresh project settings between builds.

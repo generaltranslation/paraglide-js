@@ -39,6 +39,8 @@ export default defineNuxtModule<ParaglideNuxtOptions>({
 
     const { rootDir, srcDir } = nuxt.options;
     const project = resolve(rootDir, options.project ?? "./project.inlang");
+    // Nuxt can restart in the same process after a config change.
+    paraglide.clearParaglideConfigCache({ projectDir: project });
     const loaded = await paraglide.loadParaglideConfig({ projectDir: project });
     const config = loaded?.config;
     const outdir = resolve(
