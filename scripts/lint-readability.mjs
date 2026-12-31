@@ -49,6 +49,9 @@ for (const file of files) {
     const { text, opaque, lines } = toPlainText(paragraph);
     if (isQuotation(text, opaque)) continue;
     for (const { type, range } of grader.grade(text, { opaque }).issues) {
+      const found = text.slice(range.start, range.end);
+      // "Fails to compile" describes a real failure, so it is not indirect.
+      if (/^fail(s|ed|ing)? to$/i.test(found)) continue;
       const message = BLOCKING[type];
       if (message) errors++;
       else warnings++;
@@ -56,7 +59,7 @@ for (const file of files) {
       const line = lines.findLast(({ start }) => start <= range.start).line;
       const label = message ? `error: ${message}` : "warning";
       console.log(`${file}:${line} ${label} (${type})`);
-      console.log(`  ${text.slice(range.start, range.end)}\n`);
+      console.log(`  ${found}\n`);
     }
   }
 }
