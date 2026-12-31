@@ -181,7 +181,8 @@ function* jsonBlocks(file, source) {
     ? Object.entries(json)
         .filter(([key]) => key !== "$schema")
         .flatMap(([, value]) => strings(value))
-    : strings(json.description);
+    : // The marketplace description has one entry for each language.
+      strings(json.description?.en ?? json.description);
   const sourceLines = source.split("\n");
   for (const value of values) {
     const quoted = JSON.stringify(value);
