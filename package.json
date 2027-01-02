@@ -92,7 +92,7 @@
     "@vitest/coverage-v8": "4.1.12",
     "eslint": "10.17.0",
     "eslint9": "npm:eslint@^9.39.5",
-    "gt-grader": "0.0.1",
+    "gt-grader": "0.x",
     "mdast-util-from-markdown": "2.0.2",
     "mdast-util-frontmatter": "2.0.1",
     "mdast-util-gfm": "3.1.0",
