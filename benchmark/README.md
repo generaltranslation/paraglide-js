@@ -4,14 +4,14 @@ description: "Compare Paraglide JS and i18next: translated DOM readiness, Brotli
 
 # Paraglide JS vs i18next benchmark
 
-Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app. It compares default and per-locale Paraglide JS, bundled i18next, and two HTTP-backend configurations.
+Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app: default and per-locale Paraglide JS, bundled i18next, and two HTTP-backend configurations.
 
 ## Main findings
 
 - **Per-locale Paraglide reaches translated DOM readiness sooner in 45/45 pairwise comparisons** against i18next. Initial and journey transfer are smaller in 45/45 and 45/45 comparisons, respectively.
 - **Default Paraglide has transfer tradeoffs.** Its initial or journey bytes exceed an i18next configuration in 6/45 comparisons. All results remain visible below.
 
-Take ten locales, 200 messages used per route, and a 1,000-message catalog. Per-locale Paraglide reaches readiness in 180 ms with 10.2 KiB initial transfer. Route-based HTTP i18next takes 232 ms and 25.8 KiB. These are 3-run medians from one host and network profile, not universal rankings.
+With ten locales, 200 messages used per route, and a 1,000-message catalog, per-locale Paraglide reaches readiness in 180 ms with 10.2 KiB initial transfer. Route-based HTTP i18next takes 232 ms and 25.8 KiB. These are 3-run medians from one host and network profile, not universal rankings.
 
 ## Interactive examples
 

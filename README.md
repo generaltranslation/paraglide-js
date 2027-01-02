@@ -133,7 +133,7 @@ export default defineConfig({
 
 `emitTsDeclarations` generates declarations directly and keeps editor types in sync when message files change. No TypeScript installation is required. Set it to `false` to use JavaScript/JSDoc inference instead.
 
-The `Greeting` component shown above is all the app code you need. By default, `setLocale()` updates the selection through your configured strategies, then performs a full document navigation. With URL routing enabled, it navigates to the localized URL. Otherwise, it reloads the current document. The new document renders the app and any document-level locale settings together, with no i18n provider or framework reactivity to wire up.
+The `Greeting` component shown above is all the app code you need. By default, `setLocale()` updates the selection through your configured strategies and performs a full document navigation: it navigates to the localized URL when URL routing is enabled, or reloads the current document otherwise. The new document renders the app and any document-level locale settings together, with no i18n provider or framework reactivity to wire up.
 
 For the deliberately narrow browser-only `setLocale(locale, { reload: false })` escape hatch, see [the warning in Basics](https://paraglidejs.com/basics#advanced-stay-on-the-current-document). It is for a fully client-rendered, non-URL surface that must preserve non-restorable in-memory work and transfers all reactive and document-state updates to the application.
 
@@ -270,7 +270,7 @@ export function ContactCta() {
 }
 ```
 
-The markup names come from your message and are type-checked. Translators control where links and emphasis appear. Your React app controls how they render.
+The markup names come from your message and are type-checked, so translators control where links and emphasis appear while your React app controls how they render.
 
 **[Markup Docs →](https://paraglidejs.com/markup)** · **[React](https://www.npmjs.com/package/@inlang/paraglide-js-react)** · **[Svelte](https://www.npmjs.com/package/@inlang/paraglide-js-svelte)** · **[Vue](https://www.npmjs.com/package/@inlang/paraglide-js-vue)** · **[Solid](https://www.npmjs.com/package/@inlang/paraglide-js-solid)**
 
@@ -343,7 +343,7 @@ Paraglide needs message keys at build time. For a dynamic menu, map each menu ID
 
 ### Can I migrate from i18next?
 
-Yes. Paraglide can compile your existing i18next translation files through the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next). You keep your translation format and move app code from `i18next.t("key")` to typed message functions over time.
+Yes. Paraglide can compile your existing i18next translation files through the [i18next plugin](https://inlang.com/m/3i8bor92/plugin-inlang-i18next), so you can keep your translation format while moving app code from `i18next.t("key")` to typed message functions over time.
 
 ## What Developers Say
 

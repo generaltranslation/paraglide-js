@@ -185,7 +185,7 @@ export const onRequest = defineMiddleware((context, next) => {
 });
 ```
 
-Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`). The other locales come from a `[locale]` route. Its `getStaticPaths()` skips the base locale, so no `/en/` copy is generated. Put the page content in a component so both routes render the same markup:
+Each localized page has to exist at build time. With this config, the base locale's pages stay unprefixed in `src/pages/` (`/`, `/about`), and the other locales come from a `[locale]` route whose `getStaticPaths()` skips the base locale, so no `/en/` copy is generated. Put the page content in a component so both routes render the same markup:
 
 ```astro
 ---

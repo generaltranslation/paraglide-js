@@ -6,7 +6,7 @@ description: Move a typesafe-i18n project to Paraglide JS step by step. Export T
 
 # Migrating from typesafe-i18n
 
-**To migrate from typesafe-i18n to Paraglide JS, export your `src/i18n/{locale}/index.ts` dictionaries to `messages/{locale}.json`. Convert the few messages that use plurals, switch-cases or formatters, then replace `LL.key()` calls with `m.key()`. Keys, nesting and `{name}` placeholders carry over unchanged.**
+**To migrate from typesafe-i18n to Paraglide JS, export your `src/i18n/{locale}/index.ts` dictionaries to `messages/{locale}.json`, convert the few messages that use plurals, switch-cases or formatters, and replace `LL.key()` calls with `m.key()`. Keys, nesting and `{name}` placeholders carry over unchanged.**
 
 ```bash
 npx @inlang/paraglide-js init
@@ -122,7 +122,7 @@ Run it from the project root:
 npx tsx scripts/export-typesafe-i18n.mts
 ```
 
-It overwrites `messages/{locale}.json`, keeps your nesting, and strips argument types (`{name:string}` → `{name}`). It also lists each message that needs a manual conversion in the next step, with the reason. For example:
+It overwrites `messages/{locale}.json`, keeps your nesting, strips argument types (`{name:string}` → `{name}`), and lists each message that needs a manual conversion in the next step, with the reason. For example:
 
 ```ts
 // src/i18n/en/index.ts

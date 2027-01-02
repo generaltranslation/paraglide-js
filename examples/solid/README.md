@@ -6,7 +6,7 @@ og:title: "Paraglide JS: SolidJS + Vite i18n"
 
 # SolidJS + Vite i18n with Paraglide JS
 
-Paraglide JS is a compiler-first internationalization library for SolidJS. It compiles translation files into typed JavaScript functions that you call directly in your components: `m.greeting({ name })`. There is no provider, context, or translation primitive to set up. Plain-text messages add no Solid-specific runtime, and Vite tree-shakes messages you never use. For rich text, the small `@inlang/paraglide-js-solid` package renders links and emphasis as Solid elements.
+Paraglide JS is a compiler-first internationalization library for SolidJS. It compiles translation files into typed JavaScript functions that you call directly in your components: `m.greeting({ name })`. There is no provider, context, or translation primitive to set up, so plain-text messages add no Solid-specific runtime, and Vite tree-shakes messages you never use. For rich text, the small `@inlang/paraglide-js-solid` package renders links and emphasis as Solid elements.
 
 This guide builds a client-rendered Solid app with JSON translation files, a language switcher, and a translated link.
 
@@ -97,7 +97,7 @@ export default defineConfig({
 
 The cookie remembers a language the user picked; `preferredLanguage` uses the browser's language on the first visit; `baseLocale` is the fallback. Use the [URL strategy](https://paraglidejs.com/strategy#url) when each language needs its own URL.
 
-`emitTsDeclarations` (TypeScript 5.6+) writes `.d.ts` files next to the generated JavaScript. They give your editor and `tsc` the message keys and parameters. The template's `tsconfig` needs no changes. The plugin also writes a `.gitignore` into `src/paraglide`, so the generated output stays out of Git.
+`emitTsDeclarations` (TypeScript 5.6+) writes `.d.ts` files next to the generated JavaScript, which gives your editor and `tsc` the message keys and parameters. The template's `tsconfig` needs no changes. The plugin also writes a `.gitignore` into `src/paraglide`, so the generated output stays out of Git.
 
 ## 5. Render translations and switch languages
 

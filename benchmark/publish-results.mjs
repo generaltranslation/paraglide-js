@@ -166,14 +166,14 @@ description: "Compare Paraglide JS and i18next: translated DOM readiness, Brotli
 
 # Paraglide JS vs i18next benchmark
 
-Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app. It compares default and per-locale Paraglide JS, bundled i18next, and two HTTP-backend configurations.
+Compare **translated DOM readiness** and **Brotli transfer** for the same Vite 8 app: default and per-locale Paraglide JS, bundled i18next, and two HTTP-backend configurations.
 
 ## Main findings
 
 - **Per-locale Paraglide reaches translated DOM readiness sooner in ${stats.initialReadyWins}/${stats.comparisonCount} pairwise comparisons** against i18next. Initial and journey transfer are smaller in ${stats.initialByteWins}/${stats.comparisonCount} and ${stats.journeyByteWins}/${stats.comparisonCount} comparisons, respectively.
 - **Default Paraglide has transfer tradeoffs.** Its initial or journey bytes exceed an i18next configuration in ${data.overview.byteLosses}/${data.overview.comparisonCount} comparisons. All results remain visible below.
 
-Take ten locales, 200 messages used per route, and a 1,000-message catalog. Per-locale Paraglide reaches readiness in ${ms(perLocale.steps.initial.readyMs.median)} with ${kib(perLocale.initialWire.median)} initial transfer. Route-based HTTP i18next takes ${ms(httpRoutes.steps.initial.readyMs.median)} and ${kib(httpRoutes.initialWire.median)}. These are ${data.settings.repeats}-run medians from one host and network profile, not universal rankings.
+With ten locales, 200 messages used per route, and a 1,000-message catalog, per-locale Paraglide reaches readiness in ${ms(perLocale.steps.initial.readyMs.median)} with ${kib(perLocale.initialWire.median)} initial transfer. Route-based HTTP i18next takes ${ms(httpRoutes.steps.initial.readyMs.median)} and ${kib(httpRoutes.initialWire.median)}. These are ${data.settings.repeats}-run medians from one host and network profile, not universal rankings.
 
 ## Interactive examples
 

@@ -215,7 +215,7 @@ export default {
 
 To skip i18n for specific routes (for example API endpoints), use `routeStrategies` with `exclude: true` in your compiler config.
 
-This is useful when public pages are URL-prefixed but private routes like `/dashboard` are intentionally unprefixed. Those private routes should use cookie-based locale detection.
+This is useful when public pages are URL-prefixed but private routes like `/dashboard` are intentionally unprefixed and should use cookie-based locale detection.
 
 ```ts
 compile({
@@ -273,7 +273,7 @@ With this option, a client that accepts HTML can reach the localized URL instead
 
 In this mode, when `url` is first, the URL resolves a locale and no custom strategy is configured, the middleware adds `Vary` only for a pending redirect. Canonicalization redirects then vary by `Accept` and `Sec-Fetch-Dest`, without the preference headers.
 
-Other GET/HEAD routes using the URL strategy receive the navigation fields. Redirects also vary by `Cookie` and `Accept-Language` when those strategies are configured. Callback responses use those preference fields if the preferences precede the URL strategy or the URL supplies no locale. They also use them if you configure a custom strategy. This separates cached 200 and 307 responses while avoiding unnecessary variants on canonical pages. Existing `Vary` fields, including `*`, are preserved. The `onRedirect` callback runs only for middleware redirects.
+Other GET/HEAD routes using the URL strategy receive the navigation fields. Redirects also vary by `Cookie` and `Accept-Language` when those strategies are configured. Callback responses use those preference fields when the preferences precede the URL strategy, the URL supplies no locale, or a custom strategy is configured. This separates cached 200 and 307 responses while avoiding unnecessary variants on canonical pages. Existing `Vary` fields, including `*`, are preserved. The `onRedirect` callback runs only for middleware redirects.
 
 When `Vary` fields are missing and the callback `Response` has mutable headers, the middleware updates them in place. This preserves response identity, subclass properties, and runtime-specific state such as Cloudflare Workers body encoding. If the headers are immutable, the middleware rebuilds the response with the original as the constructor options. The status, headers and body are preserved, but subclass properties are not copied. Immutable responses that cannot be rebuilt keep their existing headers. Integrations that handle responses outside the callback must set these fields themselves. Custom strategies must also account for any additional headers they read.
 

@@ -93,7 +93,7 @@ m["nav.home"](); // a string literal key
 const label = m.save_button; // a reference, called later
 ```
 
-If you build a message key at runtime, the analysis is incomplete. The analyzer can't know which messages the key refers to:
+Building a message key at runtime makes the analysis incomplete, because the analyzer can't know which messages the key refers to:
 
 ```ts
 m[`${fieldName}_label`](); // ❌ dynamic key
@@ -122,7 +122,7 @@ labels[fieldName](); // ✅ every message is referenced directly
 
 This also keeps the messages tree-shakable, as in [dynamic messages](./basics#dynamic-messages).
 
-Some constructs make the analysis incomplete in any analyzed file, even when they don't touch messages. They can load or pass on message modules unseen. These are re-exports from another module (`export * from "./x"`, `export { A } from "./A"`), dynamic `import()`, `import.meta.glob`, `require` and `eval`. Files the matcher can't analyze, such as `.vue`, `.astro`, `.svx`, `.mdx` or CommonJS files, make it incomplete too. The output names each location. You can then pass `--source` with the directories that use messages. Or accept that unused messages aren't reported for that project.
+Some constructs make the analysis incomplete in any analyzed file, even when they don't touch messages, because they can load or pass on message modules unseen. These are re-exports from another module (`export * from "./x"`, `export { A } from "./A"`), dynamic `import()`, `import.meta.glob`, `require` and `eval`. Files the matcher can't analyze, such as `.vue`, `.astro`, `.svx`, `.mdx` or CommonJS files, make it incomplete too. The output names each location, so you can pass `--source` with the directories that use messages, or accept that unused messages aren't reported for that project.
 
 ## Run checks in CI
 

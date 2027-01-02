@@ -16,7 +16,7 @@ npm install -D @inlang/paraglide-js
 
 [ngx-translate](https://ngx-translate.org/) is a widely used runtime i18n library for Angular. It is actively maintained. Version 18 supports Angular 18 through 22 and adds signal-based APIs. It loads JSON files at runtime (usually over HTTP) and resolves keys when the template renders. Paraglide compiles the same messages at build time into typed functions.
 
-- **Choose Paraglide** for compile-time checks on keys and parameters. Translations are bundled with the code, so there is no HTTP loader and no loading state. You also get unused-message tree-shaking and built-in plurals and selects.
+- **Choose Paraglide** for compile-time checks on keys and parameters, translations bundled with the code (no HTTP loader, no loading state), unused-message tree-shaking, and built-in plurals and selects.
 - **Stay on ngx-translate** if translations must change without a rebuild, or if you switch language without reloading and need to keep in-memory state. Also stay if you depend on its plugin ecosystem. That includes custom loaders, compilers, and missing-translation handlers.
 
 | | Paraglide JS | ngx-translate |

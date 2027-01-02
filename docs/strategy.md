@@ -25,7 +25,7 @@ compile({
 })
 ```
 
-**Strategy order matters**: because the array is a fallthrough list, earlier strategies have priority. Some strategies always resolve a locale, like `baseLocale` or `url` with wildcards. These should typically be placed last as fallbacks, since they prevent subsequent strategies from being evaluated. For example, placing `preferredLanguage` before `localStorage` means the browser's language will always win and a user's manual selection in `localStorage` will never take effect.
+**Strategy order matters**: because the array is a fallthrough list, earlier strategies have priority. Strategies that always resolve a locale (like `url` with wildcards or `baseLocale`) should typically be placed last as fallbacks, since they prevent subsequent strategies from being evaluated. For example, placing `preferredLanguage` before `localStorage` means the browser's language will always win and a user's manual selection in `localStorage` will never take effect.
 
 ## Common Strategy Patterns
 
@@ -85,7 +85,7 @@ compile({
 
 Returns the `baseLocale` defined in the settings.
 
-It is useful as a fallback strategy if no other strategy returns a locale. For example, a cookie may not have been set yet.
+It is useful as a fallback strategy if no other strategy returns a locale, for example, if a cookie has not been set yet.
 
 ```diff
 compile({
@@ -99,7 +99,7 @@ compile({
 
 Uses a global variable to determine the locale.
 
-This strategy is only useful in testing environments or to get started quickly. In server-side environments, setting a global variable can lead to cross-request issues. In client-side environments, the locale is not persisted between page reloads.
+This strategy is only useful in testing environments or to get started quickly. Setting a global variable can lead to cross-request issues in server-side environments, and the locale is not persisted between page reloads in client-side environments.
 
 ```diff
 compile({
@@ -215,7 +215,7 @@ Use `overwriteGetLocale()` to read the locale from a cookie, HTTP header, or i18
 
 If you need `overwriteSetLocale()` to persist a locale outside the configured strategies, make the client-side locale change a full document navigation after persisting it. Do not use an override to turn ordinary URL-routed or SSR locale changes into a reactive application re-render. Document navigation keeps document-level state, server rendering, and client state in sync.
 
-The built-in `setLocale(locale, { reload: false })` option is a deliberately narrow escape hatch. It is for a fully client-rendered surface that owns its complete reactive shell and whose active strategy does not include `url`. It is not a reason to recreate reactive locale switching with an override. See [the warning in Basics](./basics#advanced-stay-on-the-current-document).
+The built-in `setLocale(locale, { reload: false })` option is a deliberately narrow escape hatch for a fully client-rendered surface whose active strategy does not include `url` and that owns its complete reactive shell. It is not a reason to recreate reactive locale switching with an override. See [the warning in Basics](./basics#advanced-stay-on-the-current-document).
 
 _Read the [architecture documentation](https://paraglidejs.com/architecture) to learn more about's Paraglide's inner workings._
 
@@ -262,7 +262,7 @@ In addition to overwriting the `getLocale()` and `setLocale()` functions, Paragl
 
 Custom strategies must follow the naming pattern `custom-<name>` where `<name>` can contain any characters (including hyphens, underscores, etc.).
 
-You can define them in both client- and server-side environments. This lets you develop reusable locale resolution logic that integrates with Paraglide's runtime. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
+You can define them in both client- and server-side environments, enabling you to develop reusable locale resolution logic that integrates with Paraglide's runtime. Use the `defineCustomClientStrategy()` and `defineCustomServerStrategy()` functions to write strategies for each environment. Follow the examples below to define your own custom strategies.
 
 To use them, you need to include them in the `strategy` array when configuring your project.
 

@@ -6,7 +6,7 @@ description: Move a Svelte or SvelteKit app from svelte-i18n to Paraglide JS. Co
 
 # Migrating from svelte-i18n
 
-**To migrate from svelte-i18n to Paraglide JS, point Paraglide's ICU MessageFormat plugin at your existing locale JSON files. Flatten nested keys once, then replace `$_("key", { values })` with `m["key"](values)`. Your ICU messages, including plurals and selects, compile unchanged, and svelte-i18n keeps working on the same files until the last call site is gone.**
+**To migrate from svelte-i18n to Paraglide JS, point Paraglide's ICU MessageFormat plugin at your existing locale JSON files, flatten nested keys once, and replace `$_("key", { values })` with `m["key"](values)`. Your ICU messages, including plurals and selects, compile unchanged, and svelte-i18n keeps working on the same files until the last call site is gone.**
 
 ```bash
 npx @inlang/paraglide-js init
@@ -205,7 +205,7 @@ Because both libraries read the same flattened files, you can move one component
     });
   ```
 
-  On the server, svelte-i18n's `locale` store is still one value shared by every request. As before the migration, concurrent requests in different languages can render the remaining `$_` calls in the wrong language. Calls you have moved to `m.*` are request-scoped. The limitation ends with the last `$_` call.
+  On the server, svelte-i18n's `locale` store is still one value shared by every request, so concurrent requests in different languages can render the remaining `$_` calls in the wrong language, as before the migration. Calls you have moved to `m.*` are request-scoped. The limitation ends with the last `$_` call.
 
 See [incremental migration](/incremental-migration) for the general pattern.
 

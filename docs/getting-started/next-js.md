@@ -16,7 +16,7 @@ Choose the setup that matches your application:
 | SSR   | `/`, `/de`, `/de/subpage` | Prerendered locale shells with request-time content inside Suspense; Cache Components and Partial Prefetching enabled |
 | SSG   | `/en`, `/de`              | Localized pages generated at build time; no proxy required                                                            |
 
-Both setups use a `[locale]` root layout and await route parameters. They pass the locale explicitly to message functions and client components. This keeps server rendering, hydration, and client locale navigation consistent. The Webpack plugin requires `--webpack` for development and builds.
+Both setups use a `[locale]` root layout, await route parameters, and pass the locale explicitly to message functions and client components. This keeps server rendering, hydration, and client locale navigation consistent. The Webpack plugin requires `--webpack` for development and builds.
 
 <markdown-wc-embed src="https://cdn.jsdelivr.net/gh/generaltranslation/paraglide-js@latest/examples/next-js-ssr/README.md"></markdown-wc-embed>
 

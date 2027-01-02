@@ -1,14 +1,14 @@
 ---
 title: Choosing a React i18n Library
 og:title: React + Vite i18n libraries — Paraglide, react-i18next, Lingui, and React Intl
-description: Choose an i18n library for React + Vite. Compare typed message parameters, translation workflow, bundle loading, and rich text. Also covers when you need a runtime catalog.
+description: Choose a React + Vite i18n library by typed message parameters, translation workflow, bundle loading, rich text, and runtime catalog requirements.
 ---
 
 # Which i18n library should I choose for React + Vite?
 
-**Choose Paraglide JS for a new React + Vite app when your UI translations ship with application builds. It suits you if you want generated, typed message functions with unused-message tree-shaking.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react).
+**Choose Paraglide JS for a new React + Vite app when your UI translations ship with application builds and you want generated, typed message functions with unused-message tree-shaking.** Start with the [complete React + Vite guide](/react) and its [runnable example](https://github.com/generaltranslation/paraglide-js/tree/main/examples/react).
 
-Choose a runtime dictionary library such as react-i18next when translators must introduce arbitrary new message keys after deployment. It is also the better choice when existing i18next integrations are a central requirement. Lingui is another build-time option with an extraction and catalog workflow; React Intl focuses on ICU messages and formatting. There is no universal winner across these requirements.
+Choose a runtime dictionary library such as react-i18next when translators must introduce arbitrary new message keys after deployment, or when existing i18next integrations are a central requirement. Lingui is another build-time option with an extraction and catalog workflow; React Intl focuses on ICU messages and formatting. There is no universal winner across these requirements.
 
 ## Choose by your application's requirements
 
