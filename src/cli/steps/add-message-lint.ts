@@ -3,6 +3,7 @@ import nodePath from "node:path";
 import { promptSelection } from "../utils.js";
 import type { Logger } from "../../services/logger/index.js";
 import { updatePackageJson } from "./update-package-json.js";
+import { mayBeOlderThan } from "./add-inlang-check.js";
 
 export type MessageLint = "none" | "eslint" | "oxlint";
 export async function chooseMessageLint(ctx: {
@@ -101,14 +102,11 @@ export async function preflightMessageLint(ctx: {
     throw new Error(
       "Message linting requires ESLint 9 or 10. Update the existing ESLint dependency first."
     );
-  const oxVersion = String(deps.oxlint ?? "").match(
-    /^(?:[~^]|>=)?(\d+)\.(\d+)/
-  );
   if (
     ctx.lint === "oxlint" &&
-    oxVersion &&
-    Number(oxVersion[1]) === 1 &&
-    Number(oxVersion[2]) < 88
+    typeof deps.oxlint === "string" &&
+    deps.oxlint.trim().length > 0 &&
+    mayBeOlderThan(deps.oxlint, { major: 1, minor: 88 })
   )
     throw new Error(
       "Message lint setup requires Oxlint 1.88 or later. Update the existing dependency first."
