@@ -1169,3 +1169,46 @@ test.each(["never", "always"] as const)(
     expect(deLocalize("/en/about")).toBe(jaAbout);
   }
 );
+
+test("handles explicit port numbers with dynamic protocol and subdomain parameters", async () => {
+  const runtime = await createParaglide({
+    blob: await newProject({
+      settings: {
+        baseLocale: "en",
+        locales: ["en", "de"],
+      },
+    }),
+    strategy: ["url"],
+    urlPatterns: [
+      {
+        pattern: ":protocol://localhost:5173/posts/:id",
+        localized: [
+          ["de", ":protocol://localhost:5173/de/beitraege/:id"],
+          ["en", ":protocol://localhost:5173/posts/:id"],
+        ],
+      },
+      {
+        pattern: "https://:tenant.localhost:5173/items/:id",
+        localized: [
+          ["de", "https://:tenant.localhost:5173/de/artikel/:id"],
+          ["en", "https://:tenant.localhost:5173/items/:id"],
+        ],
+      },
+    ],
+  });
+
+  expect(
+    runtime.localizeUrl("http://localhost:5173/posts/42", { locale: "de" }).href
+  ).toBe("http://localhost:5173/de/beitraege/42");
+  expect(
+    runtime.deLocalizeUrl("http://localhost:5173/de/beitraege/42").href
+  ).toBe("http://localhost:5173/posts/42");
+
+  expect(
+    runtime.localizeUrl("https://acme.localhost:5173/items/7", { locale: "de" })
+      .href
+  ).toBe("https://acme.localhost:5173/de/artikel/7");
+  expect(
+    runtime.deLocalizeUrl("https://acme.localhost:5173/de/artikel/7").href
+  ).toBe("https://acme.localhost:5173/items/7");
+});
