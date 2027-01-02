@@ -260,13 +260,23 @@ export function createVirtualMessagesPlugins(
     // transform keeps importing a virtual id that is no longer served after
     // the output structure changes outside the Vite config file.
     configureVitest(context) {
-      context.defineCacheKeyGenerator?.(() =>
-        createHash("sha256")
-          .update(directory && transport ? virtualMessagePrefix(directory) : "")
-          .update("\0")
-          .update([...messages].sort().flat().join("\0"))
-          .digest("hex")
-      );
+      // Vitest calls the generator once per module, so hash each publication
+      // only once. Every publication assigns a new `messages` map.
+      let hashed: typeof messages | undefined;
+      let key: string | undefined;
+      context.defineCacheKeyGenerator?.(() => {
+        if (hashed !== messages) {
+          key = createHash("sha256")
+            .update(
+              directory && transport ? virtualMessagePrefix(directory) : ""
+            )
+            .update("\0")
+            .update([...messages].sort().flat().join("\0"))
+            .digest("hex");
+          hashed = messages;
+        }
+        return key;
+      });
     },
     async transform(code, id) {
       if (
