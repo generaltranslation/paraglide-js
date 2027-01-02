@@ -40,7 +40,19 @@ test("falls back when Intl.Locale text info is unavailable", () => {
     expect(runtime.getTextDirection("ug")).toBe("rtl");
     expect(runtime.getTextDirection("sd")).toBe("rtl");
     expect(runtime.getTextDirection("ks")).toBe("rtl");
+    expect(runtime.getTextDirection("ckb")).toBe("rtl");
+    expect(runtime.getTextDirection("ar-SA")).toBe("rtl");
     expect(runtime.getTextDirection("en")).toBe("ltr");
+    expect(runtime.getTextDirection("ku-IQ")).toBe("rtl");
+    expect(runtime.getTextDirection("ku-Latn")).toBe("ltr");
+    expect(runtime.getTextDirection("ku-Latn-IQ")).toBe("ltr");
+    expect(runtime.getTextDirection("ku-Arab")).toBe("rtl");
+    expect(runtime.getTextDirection("ku-arab")).toBe("rtl");
+    expect(runtime.getTextDirection("pa-Arab")).toBe("rtl");
+    expect(runtime.getTextDirection("sd-Deva")).toBe("ltr");
+    expect(runtime.getTextDirection("rhg-Rohg")).toBe("rtl");
+    expect(runtime.getTextDirection("mid-Mand")).toBe("rtl");
+    expect(runtime.getTextDirection("ff-Adlm")).toBe("rtl");
   } finally {
     Object.defineProperty(Intl, "Locale", {
       value: OriginalLocale,
