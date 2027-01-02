@@ -87,7 +87,7 @@ importers:
         specifier: npm:eslint@^9.39.5
         version: eslint@9.39.5(jiti@2.7.0)
       gt-grader:
-        specifier: 0.0.2
+        specifier: 0.x
         version: 0.0.2
       mdast-util-from-markdown:
         specifier: 2.0.2
