@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Paraglide JS",
+  "description": "Paraglide JS compiles translation files into typed JavaScript message functions. It supports locale detection, localized URLs and server rendering. Maintained by General Translation.",
+  "folders": ["docs", "docs-api", "examples", "framework"],
+  "excludeFolders": ["node_modules", "dist", "assets", "messages", "project.inlang", "paraglide"],
+  "excludeFiles": ["CHANGELOG.md", "LICENSE"],
+  "rules": [
+    "Use @inlang/paraglide-js. The unscoped packages paraglide and paraglide-js are unrelated. Check the installed version and framework guide before changing setup.",
+    "For a new setup, run npx @inlang/paraglide-js@latest init. Use --yes for noninteractive setup. Check for existing plugins and middleware before adding either.",
+    "Edit the source messages configured in project.inlang/settings.json. Recompile after edits. Never edit the generated Paraglide directory.",
+    "Use the named import `import { m } from './paraglide/messages.js'`. Adjust the path to the configured output directory. Call messages with named inputs, for example m.greeting({ name }).",
+    "Check the translation script. A nonempty INLANG_MACHINE_TRANSLATE_PROVIDER in the shell overrides --provider. A .env.local value does not. If the provider is unclear or conflicts with user intent, ask before sending messages or code snippets.",
+    "For General Translation, follow https://paraglidejs.com/translating-messages#with-coding-agents. Use --no-browser for agent sign-in. Run in the background, share the sign-in link and code promptly with the user, then wait for completion."
+  ]
+}
