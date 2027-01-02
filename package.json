@@ -40,7 +40,8 @@
     "build:website": "pnpm run build && pnpm --filter @inlang/paraglide-js-website build",
     "build": "npm run env-variables && tsc --build && node ./scripts/copy-declaration-templates.js && npm run generate-api-docs",
     "changeset": "changeset",
-    "version-packages": "changeset version",
+    "version-packages": "changeset version && pnpm install --lockfile-only --no-frozen-lockfile",
+    "release": "changeset publish",
     "generate-api-docs": "node --import ./scripts/typedoc-minimatch-compat.js ./node_modules/typedoc/bin/typedoc",
     "test:framework": "pnpm -r --filter \"./framework/**\" --if-present --workspace-concurrency=1 test",
     "test:examples": "pnpm -r --filter \"./examples/**\" --if-present test",
@@ -81,7 +82,8 @@
     }
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.7",
+    "@changesets/changelog-github": "^2.0.0",
+    "@changesets/cli": "^3.1.0",
     "@inlang/plugin-message-format": "^4.6.0",
     "@rollup/plugin-virtual": "3.0.2",
     "@ts-morph/bootstrap": "0.26.0",
