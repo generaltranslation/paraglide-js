@@ -242,7 +242,7 @@ With this setup:
 - Other routes like `/about` use URL-based locale (`/de/about`)
 
 > [!TIP]
-> For routes that don't need i18n at all (like `/api`), bypass the middleware entirely instead. See [Excluding Routes from Middleware](./middleware#excluding-routes-from-middleware).
+> For routes that don't need i18n at all (like `/api`), bypass the middleware instead. See [Excluding Routes from Middleware](./middleware#excluding-routes-from-middleware).
 
 ### Translated pathnames
 
