@@ -1,0 +1,52 @@
+{
+  "name": "@inlang/paraglide-astro",
+  "type": "module",
+  "version": "2.0.0",
+  "description": "Compile Paraglide messages and serve localized routes in Astro.",
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "tag": "latest"
+  },
+  "author": "General Translation, Inc. (https://generaltranslation.com)",
+  "homepage": "https://paraglidejs.com/astro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/generaltranslation/paraglide-js"
+  },
+  "bugs": {
+    "url": "https://github.com/generaltranslation/paraglide-js/issues"
+  },
+  "keywords": [
+    "astro-integration",
+    "withastro",
+    "astro",
+    "i18n",
+    "internationalization",
+    "paraglide",
+    "inlang"
+  ],
+  "files": [
+    "./dist"
+  ],
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "pretest": "pnpm run build",
+    "test": "node --test test/integration.test.mjs"
+  },
+  "peerDependencies": {
+    "@inlang/paraglide-js": ">=3.6.0 <4",
+    "astro": "^7.5.0"
+  },
+  "devDependencies": {
+    "@astrojs/node": "^11.2.0",
+    "@inlang/paraglide-js": "workspace:*",
+    "@inlang/plugin-message-format": "^4.6.0",
+    "astro": "^7.5.0",
+    "typescript": "5.8.3"
+  }
+}

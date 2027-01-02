@@ -22,7 +22,7 @@ import { m } from "../paraglide/messages.js";
       <a href={localizeHref("/nested")}>go to /nested</a>
       <hr />
       <h2>POST request</h2>
-      <form method="post" action="/api/post">
+      <form method="post" action={localizeHref("/api/post")}>
         <label>
           Message
           <input name="message" value="hello from form" />

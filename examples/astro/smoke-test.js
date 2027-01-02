@@ -1,28 +1,19 @@
-// Starts the built server (`astro build` with @astrojs/node) and requests a
-// page per locale through paraglideMiddleware().
-import { spawn } from "node:child_process";
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer } from "node:http";
 
-const port = 4329;
-const origin = `http://127.0.0.1:${port}`;
-const server = spawn("node", ["./dist/server/entry.mjs"], {
-  env: { ...process.env, HOST: "127.0.0.1", PORT: String(port) },
-  stdio: "inherit",
-});
+process.env.ASTRO_NODE_AUTOSTART = "disabled";
+const { handler } = await import("./dist/server/entry.mjs");
+const server = createServer(handler).listen(0, "127.0.0.1");
+await once(server, "listening");
+const origin = `http://127.0.0.1:${server.address().port}`;
 
 async function get(path) {
-  for (let attempt = 0; ; attempt++) {
-    try {
-      const response = await fetch(origin + path, {
-        signal: AbortSignal.timeout(5000),
-      });
-      assert.equal(response.status, 200, `GET ${path}`);
-      return await response.text();
-    } catch (error) {
-      if (attempt > 50 || error instanceof assert.AssertionError) throw error;
-      await new Promise((resolve) => setTimeout(resolve, 100));
-    }
-  }
+  const response = await fetch(origin + path, {
+    signal: AbortSignal.timeout(5000),
+  });
+  assert.equal(response.status, 200, `GET ${path}`);
+  return response.text();
 }
 
 try {
@@ -38,6 +29,7 @@ try {
   const de = await get("/de/");
   assert.match(de, /<html lang="de" dir="ltr"/);
   assert.match(de, /Hallo, Astronaut!/);
+  assert.match(de, /action="\/de\/api\/post"/);
 
   assert.match(await get("/de/nested"), /Dies ist eine verschachtelte Route/);
 
@@ -55,5 +47,5 @@ try {
     "smoke test passed: /, /de/ and /de/nested render per locale; POST /de/api/post keeps body and locale"
   );
 } finally {
-  server.kill();
+  server.close();
 }
