@@ -102,7 +102,7 @@ export function WelcomeBanner({ user }: { user: string }) {
 
 Unused-message removal and active-locale splitting are separate properties:
 
-- **Unused-message removal vs. locale payload:** Paraglide exports each message as its own function, so Vite drops messages your routes never import. Default output includes all configured locales for each retained message. Compare your route count, message count, and locale count against the client-rendered Vite figures in the [Paraglide benchmark](/benchmark) and [compiler options](/compiling-messages). (Experimental per-locale builds target standalone Vite 8+ client apps, not TanStack Start.)
+- **Unused-message removal vs. locale payload:** Paraglide exports each message as its own function, so Vite drops messages your routes never import. Default output includes all configured locales for each retained message. Compare your route count, message count, and locale count against the client-rendered Vite figures in the [Paraglide benchmark](/benchmark). Experimental [per-locale builds](/compiling-messages#experimental-per-locale-builds) target standalone Vite 8+ client apps, not TanStack Start.
 - **Hydration and language switching:** Paraglide's default `setLocale()` uses document navigation so server-rendered HTML, URL prefix, and hydrated client locale stay aligned. If your app must preserve unsaved client form state during a language change, read [getting and setting the locale](/basics#getting-and-setting-the-locale) or evaluate a provider-driven runtime library such as `react-i18next`.
 
 ## When should you choose another library for TanStack Start?
