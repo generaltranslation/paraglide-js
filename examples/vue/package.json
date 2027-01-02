@@ -1,0 +1,25 @@
+{
+  "name": "@inlang/paraglide-js-example-vue",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vue-tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@inlang/paraglide-js-vue": "workspace:*",
+    "vue": "^3.5.46",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@inlang/paraglide-js": "workspace:*",
+    "@inlang/plugin-message-format": "4.6.0",
+    "@inlang/plugin-m-function-matcher": "2.3.0",
+    "@vitejs/plugin-vue": "^6.1.1",
+    "typescript": "5.8.3",
+    "vite": "^8.4.6",
+    "vue-tsc": "^3.4.0"
+  }
+}
