@@ -64,6 +64,35 @@ async function withRuntime(
 }
 
 for (const [engineName, ctor] of engines) {
+  test(`${engineName} URLPattern honors route strategy order on localized URLs`, async () => {
+    await withRuntime(
+      {
+        urlPatterns: [
+          {
+            pattern: "/dashboard",
+            localized: [
+              ["en", "/dashboard"],
+              ["de", "/de/dashboard"],
+            ],
+          },
+        ],
+        routeStrategies: [
+          { match: "/dashboard", strategy: ["cookie"] },
+          { match: "/:path(.*)", strategy: ["url"] },
+        ],
+      },
+      ctor,
+      async (runtime) => {
+        expect(runtime.getStrategyForUrl("/dashboard")).toEqual(["cookie"]);
+        expect(runtime.getStrategyForUrl("/de/dashboard")).toEqual(["cookie"]);
+
+        runtime.routeStrategies.reverse();
+        expect(runtime.getStrategyForUrl("/de/dashboard")).toEqual(["url"]);
+        expect(runtime.getStrategyForUrl("/dashboard")).toEqual(["url"]);
+      }
+    );
+  });
+
   test(`${engineName} URLPattern keeps ordered routing and URL parts`, async () => {
     await withRuntime(
       {
