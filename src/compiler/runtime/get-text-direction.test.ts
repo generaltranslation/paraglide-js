@@ -23,7 +23,34 @@ test("uses current locale when no locale is provided", () => {
   expect(runtime.getTextDirection()).toBe("ltr");
 });
 
-test("falls back when Intl.Locale text info is unavailable", () => {
+test.each([
+  ["az-Arab", "rtl"],
+  ["ar-Latn", "ltr"],
+  ["ckb", "rtl"],
+  ["en", "ltr"],
+])(
+  "uses the locale script for %s without Intl.Locale text info",
+  (locale, direction) => {
+    const prototype = Intl.Locale.prototype;
+    const getTextInfo = Object.getOwnPropertyDescriptor(
+      prototype,
+      "getTextInfo"
+    );
+    const textInfo = Object.getOwnPropertyDescriptor(prototype, "textInfo");
+    Reflect.deleteProperty(prototype, "getTextInfo");
+    Reflect.deleteProperty(prototype, "textInfo");
+
+    try {
+      expect(runtime.getTextDirection(locale)).toBe(direction);
+    } finally {
+      if (getTextInfo)
+        Object.defineProperty(prototype, "getTextInfo", getTextInfo);
+      if (textInfo) Object.defineProperty(prototype, "textInfo", textInfo);
+    }
+  }
+);
+
+test("falls back to the language when the script is unavailable", () => {
   const OriginalLocale = Intl.Locale;
 
   class MockLocale {
