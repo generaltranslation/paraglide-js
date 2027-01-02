@@ -372,6 +372,103 @@ test("replacing the virtual output reloads each Vite environment once", async ()
   }
 });
 
+test("switching from physical to virtual output reloads cached Vite modules", async () => {
+  const root = await fs.realpath(
+    await fs.mkdtemp(path.join(tmpdir(), "paraglide-virtual-replace-"))
+  );
+  const originalEnv = process.env.NODE_ENV;
+  let server: Awaited<ReturnType<typeof createServer>> | undefined;
+  try {
+    process.env.NODE_ENV = "development";
+    const project = path.join(root, "project.inlang");
+    const config = path.join(project, "paraglide.config.js");
+    await fs.mkdir(project);
+    await fs.writeFile(path.join(root, "package.json"), '{"type":"module"}');
+    await fs.writeFile(
+      path.join(project, "settings.json"),
+      JSON.stringify({
+        baseLocale: "en",
+        locales: ["en", "de"],
+        modules: ["./plugin.js"],
+      })
+    );
+    await fs.writeFile(path.join(root, "messages.json"), "{}");
+    await fs.writeFile(
+      path.join(root, "plugin.js"),
+      `export default {key:"plugin.fixture.replace",toBeImportedFiles:async()=>[{path:"./messages.json",locale:"en"}],importFiles:()=>({bundles:[{id:"greeting"}],messages:[{bundleId:"greeting",locale:"en"},{bundleId:"greeting",locale:"de"}],variants:[{messageBundleId:"greeting",messageLocale:"en",pattern:[{type:"text",value:"HELLO"}]},{messageBundleId:"greeting",messageLocale:"de",pattern:[{type:"text",value:"HALLO"}]}]})};`
+    );
+    await fs.writeFile(
+      config,
+      'export default { outdir: "./out", outputStructure: "message-modules" };'
+    );
+    await fs.writeFile(
+      path.join(root, "entry.js"),
+      'import { greeting } from "./out/messages.js"; export const text = greeting();'
+    );
+    server = await createServer({
+      root,
+      configFile: false,
+      logLevel: "silent",
+      plugins: [
+        paraglideVitePlugin({
+          project,
+          strategy: ["baseLocale"],
+          emitGitIgnore: false,
+          emitReadme: false,
+          emitPrettierIgnore: false,
+        }),
+      ],
+      environments: {
+        custom: {
+          consumer: "server",
+          dev: {
+            createEnvironment: (name, config) =>
+              createRunnableDevEnvironment(name, config),
+          },
+        },
+      },
+      optimizeDeps: { noDiscovery: true },
+      server: { port: 0, watch: { ignored: path.join(root, "out/**") } },
+    });
+    await server.listen();
+    if (!server.watcher.getWatched()[project]) {
+      await new Promise<void>((resolve) =>
+        server!.watcher.once("ready", resolve)
+      );
+    }
+    const custom = server.environments.custom as ReturnType<
+      typeof createRunnableDevEnvironment
+    >;
+    expect((await custom.runner.import("/entry.js")).text).toBe("HELLO");
+    const initial = (await server.transformRequest("/entry.js"))?.code;
+    expect(initial).toContain("/out/messages.js");
+    await fs.writeFile(
+      config,
+      'export default { outdir: "./out", outputStructure: "virtual-modules", experimentalStaticLocale: JSON.stringify("de") };'
+    );
+    await expect
+      .poll(
+        async () =>
+          (
+            await server!.pluginContainer.resolveId(
+              path.join(root, "out/messages.js")
+            )
+          )?.id
+      )
+      .toContain("\0virtual:paraglide/");
+    await expect
+      .poll(async () => (await custom.runner.import("/entry.js")).text)
+      .toBe("HALLO");
+    await expect
+      .poll(async () => (await server!.transformRequest("/entry.js"))?.code)
+      .toContain("virtual:paraglide");
+  } finally {
+    await server?.close();
+    process.env.NODE_ENV = originalEnv;
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test("the first virtual output does not reload Vite environments", async () => {
   const root = await fs.realpath(
     await fs.mkdtemp(path.join(tmpdir(), "paraglide-virtual-first-"))
@@ -404,6 +501,7 @@ test("the first virtual output does not reload Vite environments", async () => {
           project: path.join(root, "project.inlang"),
           outdir: path.join(root, "paraglide"),
           strategy: ["baseLocale"],
+          outputStructure: "virtual-modules",
           emitGitIgnore: false,
           emitPrettierIgnore: false,
           emitReadme: false,
