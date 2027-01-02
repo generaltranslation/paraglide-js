@@ -91,7 +91,7 @@ A plural selector returns a category (`zero`, `one`, `two`, `few`, `many`, `othe
 This is the shape the ICU MessageFormat 1 plugin imports `{count, plural, =0 {…} one {…} other {…}}` as. A numeric key on an alias of an input matches both the number `0` and the string `"0"`.
 
 > [!NOTE]
-> Un-annotated locals like `local countPluralExact = count` need a message format plugin version that supports them ([generaltranslation/inlang#4440](https://github.com/generaltranslation/inlang/pull/4440)). Older versions also sort selectors alphabetically on export. This puts `countPlural` before `countPluralExact`, so the exact match loses to a category that also covers the number.
+> Un-annotated locals like `local countPluralExact = count` need a message format plugin version that supports them ([generaltranslation/inlang#4440](https://github.com/generaltranslation/inlang/pull/4440)). Older versions also sort selectors alphabetically on export, which puts `countPlural` before `countPluralExact`, so the exact match loses to a category that also covers the number.
 
 ### Plural offset
 

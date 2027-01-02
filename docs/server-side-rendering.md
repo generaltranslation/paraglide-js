@@ -47,7 +47,7 @@ Each concurrent request has its own isolated locale context, preventing race con
 Client-side hydration works automatically. The middleware sets the locale on the server, and the client runtime reads it from the URL or a cookie on hydration.
 
 > [!NOTE]
-> Server and client must agree on the locale source. If the server reads locale from the URL but the client reads from `localStorage`, hydration mismatches can occur. `localStorage` is not available during the initial SSR document request. If the persisted locale must affect the first response, use a server-visible strategy such as `cookie`.
+> Server and client must agree on the locale source. If the server reads locale from the URL but the client reads from `localStorage`, hydration mismatches can occur. `localStorage` is not available during the initial SSR document request, so use a server-visible strategy such as `cookie` when the persisted locale must affect the first response.
 
 ## Streaming SSR (React 18, Solid)
 

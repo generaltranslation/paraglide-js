@@ -12,13 +12,13 @@ There are three ways to invoke the Paraglide JS compiler:
 3. Programmatically
 
 > [!TIP]
-> **We recommend the bundler plugins.** They automatically recompile when translation files change and integrate with your existing build process. They require no separate watch command. CLI compilation is better suited for CI/CD pipelines or projects without a bundler.
+> **Bundler plugins are recommended** because they automatically recompile when translation files change, integrate with your existing build process, and require no separate watch command. CLI compilation is better suited for CI/CD pipelines or projects without a bundler.
 
 For all available options, see the [Compiler Options Reference](./compiler-options). Options can also be centralized in a `paraglide.config.js/ts` file that is used by the CLI and all bundler plugins — see [Configuration File](./configuration).
 
 ## Runtime diagnostics
 
-The generated runtime uses the bundler-independent `isDevelopment` flag for development-only diagnostics. For example, it warns when a locale override cannot change a locale-specialized build. Vite sets this flag from its resolved development/production mode. Other bundler plugins default to `NODE_ENV !== "production"`. Explicit plugin or project configuration takes precedence.
+The generated runtime uses the bundler-independent `isDevelopment` flag for development-only diagnostics, such as warning when a locale override cannot change a locale-specialized build. Vite sets this flag from its resolved development/production mode. Other bundler plugins default to `NODE_ENV !== "production"`. Explicit plugin or project configuration takes precedence.
 
 Standalone compilation enables diagnostics by default. Set the compiler option `isDevelopment: "false"`, or pass `--is-development false` to the CLI, to remove these diagnostics from production bundles. Like `isServer`, the option accepts a JavaScript expression as a string; no Vite-specific globals are required.
 
@@ -69,7 +69,7 @@ See [unplugin](https://unplugin.unjs.io/) for the full list of supported bundler
 
 > [!TIP]
 > **Vite is the ideal bundler for Paraglide.** Vite's built-in tree-shaking
-> automatically eliminates unused messages. HMR gives you instant feedback
+> automatically eliminates unused messages, and HMR gives you instant feedback
 > when editing translations. Setup is just one plugin—no extra configuration
 > needed.
 
@@ -90,9 +90,9 @@ export default defineConfig({
 
 #### Virtual message modules for large catalogs
 
-The Vite plugin defaults to [virtual message modules](./virtual-messages). They
-keep public generated entry points while reducing emitted files. They also reduce
-the Vite module graph for static message imports.
+The Vite plugin defaults to [virtual message modules](./virtual-messages), which
+keep public generated entry points while reducing emitted files and the Vite
+module graph for static message imports.
 
 #### Stop serving stale translations during development
 

@@ -6,7 +6,7 @@ description: Compare Paraglide JS and typesafe-i18n on type safety, message synt
 
 # Paraglide JS vs typesafe-i18n
 
-**Paraglide JS is an actively developed alternative to typesafe-i18n. It keeps what typesafe-i18n users chose it for: generated types for every message, and a build step instead of runtime key lookups. Messages compile to typed functions (`m.hi({ name })` instead of `LL.HI({ name })`), and unused ones are tree-shaken.**
+**Paraglide JS is an actively developed alternative to typesafe-i18n that keeps what typesafe-i18n users chose it for: generated types for every message, and a build step instead of runtime key lookups. Messages compile to typed functions (`m.hi({ name })` instead of `LL.HI({ name })`), and unused ones are tree-shaken.**
 
 ```bash
 npx @inlang/paraglide-js init
@@ -14,7 +14,7 @@ npx @inlang/paraglide-js init
 
 [Migration guide →](/migrating-from-typesafe-i18n) · [Full comparison →](/comparison)
 
-[typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) is a small, fully type-safe i18n library created by Ivan Hofer (1995–2023). Its generator watches a base-locale TypeScript dictionary and emits types. The compiler can then check calls like `LL.HI({ name: "Ada" })`. Paraglide takes a similar "generate code from your messages" approach, and goes one step further: each message becomes its own ES module function.
+[typesafe-i18n](https://github.com/codingcommons/typesafe-i18n) is a small, fully type-safe i18n library created by Ivan Hofer (1995–2023). Its generator watches a base-locale TypeScript dictionary and emits types, so calls like `LL.HI({ name: "Ada" })` are checked by the compiler. Paraglide takes a similar "generate code from your messages" approach, and goes one step further: each message becomes its own ES module function.
 
 ## Project status
 
@@ -24,7 +24,7 @@ Paraglide JS is maintained by [General Translation](https://generaltranslation.c
 
 ## TL;DR
 
-- **Choose Paraglide** if you want typesafe-i18n's compile-time safety on a library that is still developed. You also get tree-shaking of unused messages and a JSON message format that translation tools understand. [Machine translation is available through the inlang CLI](/translating-messages).
+- **Choose Paraglide** if you want typesafe-i18n's compile-time safety on a library that is still developed, plus tree-shaking of unused messages, a JSON message format that translation tools understand, and [machine translation through the inlang CLI](/translating-messages).
 - **Stay on typesafe-i18n** if your app works, you don't need new framework support, and you rely on something Paraglide does differently. That could be typed argument values (`{count:number}`, custom types), in-place locale switching without a page reload, or translations stored as TypeScript.
 - **Migration is mechanical.** Your nested dictionaries become nested JSON (`auth.login` → `m["auth.login"]()`). Placeholders keep the same `{name}` syntax. Plurals and switch-cases map to [variants](/variants). See [Migrating from typesafe-i18n](/migrating-from-typesafe-i18n).
 
@@ -89,7 +89,7 @@ Paraglide has no dictionary. Each message is a function, so the bundler drops me
 
 ## Locale switching
 
-typesafe-i18n's adapters update `LL` reactively when you call `setLocale()`, without a reload. Paraglide's `setLocale()` [navigates to the localized URL or reloads the document](/basics#getting-and-setting-the-locale). The server and client render the new locale together, so you don't need a locale store. If your app depends on switching languages without losing in-memory state, test this first.
+typesafe-i18n's adapters update `LL` reactively when you call `setLocale()`, without a reload. Paraglide's `setLocale()` [navigates to the localized URL or reloads the document](/basics#getting-and-setting-the-locale), so the server and client render the new locale together and no locale store is needed. If your app depends on switching languages without losing in-memory state, test this first.
 
 ## Message syntax side by side
 

@@ -109,7 +109,7 @@ In a client-rendered app, set `document.documentElement.lang` and `document.docu
 
 Run your app's `dev` and `build` scripts as usual. The Vite plugin generates message functions during development and builds and watches translation files. Start Vite before expecting generated imports to exist after a fresh checkout. Run your TypeScript check separately: a successful Vite build alone does not validate message parameter types.
 
-Tree-shaking depends on static references such as `m.greeting()`. Unrestricted dynamic access such as `m[key]()` can retain the whole catalog. Removing unused messages is different from loading only the current locale; default output includes all configured locales for retained messages. Before you compare bundle sizes, read about [dynamic messages](https://paraglidejs.com/basics#dynamic-messages) and [compiler options](https://paraglidejs.com/compiling-messages). Check the [benchmark methodology](https://paraglidejs.com/benchmark) too.
+Tree-shaking depends on static references such as `m.greeting()`. Unrestricted dynamic access such as `m[key]()` can retain the whole catalog. Removing unused messages is different from loading only the current locale; default output includes all configured locales for retained messages. See [dynamic messages](https://paraglidejs.com/basics#dynamic-messages), [compiler options](https://paraglidejs.com/compiling-messages), and the [benchmark methodology](https://paraglidejs.com/benchmark) before comparing bundle sizes.
 
 ## Translate your messages
 

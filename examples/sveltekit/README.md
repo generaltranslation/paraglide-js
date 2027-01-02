@@ -191,7 +191,7 @@ Enable [pre-rendering](https://svelte.dev/docs/kit/page-options#prerender) by ad
 +export const prerender = true;
 ```
 
-Then add a locale switcher to `src/routes/+layout.svelte`. SvelteKit crawls links during the build, so a switcher that links to every locale prerenders every localized page. `data-sveltekit-reload` makes a locale switch load a new document. This keeps the URL, the server-rendered HTML and the runtime locale in sync (see [paraglide-js#472](https://github.com/generaltranslation/paraglide-js/issues/472)). `setLocale()` already reloads by default.
+Then add a locale switcher to `src/routes/+layout.svelte`. SvelteKit crawls links during the build, so a switcher that links to every locale prerenders every localized page. `data-sveltekit-reload` makes a locale switch load a new document, so the URL, the server-rendered HTML and the runtime locale stay in sync (see [paraglide-js#472](https://github.com/generaltranslation/paraglide-js/issues/472)). `setLocale()` already reloads by default.
 
 ```svelte
 <!-- src/routes/+layout.svelte -->

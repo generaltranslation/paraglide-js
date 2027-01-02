@@ -171,7 +171,7 @@ pattern wins.
 **Why the wildcard pattern always resolves**: The pattern `/:path(.*)?` matches **any path not already handled by the exact root rule**. When a user visits `/about` (without a locale prefix), it matches the English pattern and resolves to `en`. Paraglide's built-in default routing also uses a wildcard when you don't specify `urlPatterns`.
 
 > [!NOTE]
-> `extractLocaleFromUrl()` is case-insensitive only in Paraglide's built-in default routing mode. That mode reads the locale from the first path segment and canonicalizes it, so `/DE/about` resolves to `de`. Once you provide custom `urlPatterns`, matching follows normal `URLPattern` semantics instead, so path casing must match your configured patterns exactly.
+> `extractLocaleFromUrl()` is case-insensitive only for Paraglide's built-in default routing mode, where the locale is read from the first path segment and canonicalized (so `/DE/about` resolves to `de`). Once you provide custom `urlPatterns`, matching follows normal `URLPattern` semantics instead, so path casing must match your configured patterns exactly.
 
 #### Prefixing all locales (SvelteKit, Next.js)
 
@@ -457,7 +457,7 @@ export const beforeLoad = async ({ location }) => {
 
 If you need to re-sync the URL after client-side navigations in SvelteKit, put `shouldRedirect()` in the root `+layout.svelte`. This only affects the client after hydration. The initial SSR document request is still handled by `paraglideMiddleware()`.
 
-Treat every resulting redirect as a document navigation, including same-origin URLs. Do not use SvelteKit's `goto()` for a redirect that changes the locale. A full navigation ensures that everything matches the new locale. That includes document-level state such as `<html lang>` and `dir`, server-rendered data, and client state.
+Treat every resulting redirect as a document navigation, including same-origin URLs. Do not use SvelteKit's `goto()` for a locale-changing redirect: a full navigation ensures document-level state such as `<html lang>` and `dir`, server-rendered data, and client state all match the new locale.
 
 > [!WARNING]
 > This is intentionally not a use case for `setLocale(..., { reload: false })`. A locale-changing URL must load a new document; that escape hatch or SvelteKit's `goto()` can retain a stale document shell.
@@ -555,9 +555,9 @@ In SSR apps, this only applies to strategies the server can read on the initial 
 
 ### Excluding paths in URL patterns
 
-[URLPattern](https://developer.mozilla.org/en-US/docs/Web/API/URL_Pattern_API#regex_matchers_limitations) does not support negative lookahead in regex patterns. This means you cannot exclude paths like `/api/*` directly inside `urlPatterns`.
+[URLPattern](https://developer.mozilla.org/en-US/docs/Web/API/URL_Pattern_API#regex_matchers_limitations) does not support negative lookahead in regex patterns, so you cannot exclude paths like `/api/*` directly inside `urlPatterns`.
 
-Use `routeStrategies` instead. This pattern is common when public pages are localized by URL but private pages are not. Unprefixed private pages (like `/dashboard`) should then resolve the locale from cookies.
+Use `routeStrategies` instead. This pattern is common when public pages are localized by URL, while unprefixed private pages (like `/dashboard`) should resolve locale from cookies.
 
 ```ts
 compile({
@@ -679,10 +679,9 @@ paraglideVitePlugin({
 Omitting `trailingSlash` preserves trailing slashes with default routing (`/about/` becomes `/de/about/`, while `/about` becomes `/de/about`). With custom `urlPatterns`, matching remains exact and the configured patterns determine the generated path. This is useful when your framework already owns trailing slash normalization.
 
 Framework normalization does not change URLs produced by `localizeHref()` or
-`localizeUrl()`. Say you omit `trailingSlash` and Paraglide generates
-`/de/`, but your framework treats `/de` as canonical. Following `/de/#section`
-can then cause an unnecessary navigation or redirect instead of a fragment-only
-update.
+`localizeUrl()`. If you omit `trailingSlash` and Paraglide generates `/de/`
+while your framework considers `/de` canonical, following `/de/#section` can
+cause an unnecessary navigation or redirect instead of a fragment-only update.
 Use an exact root pattern before the wildcard, as shown in
 [Locale prefixing](#locale-prefixing), or configure `trailingSlash` to match the
 framework's canonical URL policy.

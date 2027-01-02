@@ -180,7 +180,7 @@ See [Translating messages](https://paraglidejs.com/translating-messages) for sig
 
 ## Generated files and CI
 
-The plugin regenerates output during development and builds. Its generated `.gitignore` ignores the output directory by default. Commit your source translations and configuration, not the generated JavaScript. On a fresh checkout, compile before a TypeScript check that needs the generated imports. See [build workflow, Git, and CI](https://paraglidejs.com/build-workflow) for the exact sequence and a reproducible tree-shaking probe.
+The plugin regenerates output during development and builds. Its generated `.gitignore` ignores the output directory by default, so commit your source translations and configuration rather than regenerated JavaScript. On a fresh checkout, compile before a TypeScript check that needs the generated imports. See [build workflow, Git, and CI](https://paraglidejs.com/build-workflow) for the exact sequence and a reproducible tree-shaking probe.
 
 ## Rich text, plurals, and existing catalogs
 
@@ -196,9 +196,9 @@ Removing unused messages and loading only the active locale are different optimi
 
 ## When is Paraglide a good fit for React?
 
-Paraglide fits React + Vite apps whose UI messages are known at build time. It suits teams that want typed function calls, static imports, and no translation provider for plain text. It also lets you share the same message API with other frameworks.
+Paraglide fits React + Vite apps whose UI messages are known at build time and whose teams want typed function calls, static imports, and no translation provider for plain text. It also lets you share the same message API with other frameworks.
 
-Evaluate runtime-oriented alternatives if your app must introduce arbitrary new translation keys without rebuilding. They also fit if it depends on specific i18next runtime plugins, or requires an in-place locale transition that preserves all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
+Evaluate runtime-oriented alternatives if your app must introduce arbitrary new translation keys without rebuilding, depends on specific i18next runtime plugins, or requires an in-place locale transition that preserves all React state. See the [React i18n comparison](https://paraglidejs.com/paraglide-vs-react-i18next) for the tradeoffs.
 
 ## Troubleshooting
 
